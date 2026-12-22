@@ -1,43 +1,36 @@
 name: yuzdekacbiz
+x-safe: &safe
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 100
+  logging: { driver: json-file, options: { max-size: 5m, max-file: "2" } }
 services:
   web:
+    <<: *safe
     build: .
     image: yuzdekacbiz-web
     container_name: yuzdekacbiz
-    restart: unless-stopped
-    mem_limit: 64m
-    cpus: 0.25
-    read_only: true
-    tmpfs: [/data, /config, /tmp]
+    mem_limit: 96m
+    cpus: 0.5
+    tmpfs: ["/data:uid=1000,mode=700", "/config:uid=1000,mode=700", "/tmp:uid=1000,mode=700"]
     volumes: [counts:/counts]
-    cap_drop: [ALL]
-    cap_add: [NET_BIND_SERVICE]
-    security_opt: ["no-new-privileges:true"]
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
-      interval: 30s
-      timeout: 3s
-      retries: 3
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"], interval: 30s, timeout: 3s, retries: 3, start_period: 5s }
     networks: [games_proxy, inner]
-  # Live rooms: relays encrypted messages between two phones, memory only.
+  # Live rooms: relays encrypted messages between two phones, memory only, no way out to the internet.
   rooms:
+    <<: *safe
     build: { context: ., dockerfile: server/Dockerfile }
     image: yuzdekacbiz-rooms
     container_name: yuzdekacbiz-rooms
-    restart: unless-stopped
-    mem_limit: 128m
-    cpus: 0.25
-    read_only: true
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
-      interval: 30s
-      timeout: 3s
-      retries: 3
+    mem_limit: 192m
+    cpus: 0.5
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"], interval: 30s, timeout: 3s, retries: 3, start_period: 5s }
     networks: [inner]
 networks:
   inner:
+    internal: true
   games_proxy:
     external: true
 volumes:

@@ -4,10 +4,14 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { analyze, decodeLink, demoChat, encodeLink, newGame, parseChat, pickPair, readExport, reduce, score, verdict } from "../public/core.js";
-import { MODES } from "../public/content.js";
+import { deflateRawSync } from "node:zlib";
+import { cleanCustom, coupleType, decodeLink, draw, encodeLink, newGame, reduce, score, verdict } from "../public/core.js";
+import { analyze, demoChat, looksLikePhone, parseChat, pickPair, readExport } from "../public/chat.js";
+import { DARES, MODES } from "../public/content.js";
 
 const x = MODES.karne.questions.map(() => 0);
+// Processor time, so a busy computer cannot fail the speed tests.
+const cpu = () => { const c = process.cpuUsage(); return (c.user + c.system) / 1000; };
 const get = (r, id) => r.rounds.find((m) => m.id === id);
 
 test("links round-trip Turkish names and emoji", () => {
@@ -102,9 +106,9 @@ test("reads plain text and zipped exports", async () => {
 
 test("40k messages are analysed quickly", () => {
   const one = demoChat().split("\n"), big = Array.from({ length: 12 }, () => one).flat().join("\n");
-  const t = performance.now(), m = parseChat(big);
+  const t = cpu(), m = parseChat(big);
   analyze(m, pickPair(m).pair, null);
-  assert.ok(m.length > 35000 && performance.now() - t < 4000);
+  assert.ok(m.length > 35000 && cpu() - t < 4000);
 });
 
 test("every mode is complete in both languages", () => {
@@ -119,10 +123,10 @@ test("every mode is complete in both languages", () => {
 
 test("live game: picks lock, stale and duplicate messages are ignored", () => {
   let s = newGame();
-  const go = (from, m) => (s = reduce(s, from, m));
+  const go = (from, m) => (s = reduce(s, from, m)), base = { n: 10, s: 7, guess: false };
   go(0, { t: "name", n: "Ece" }); go(1, { t: "name", n: "Mert" });
-  go(0, { t: "start", g: 1, mode: "love" }); go(0, { t: "start", g: 1, mode: "daily" });
-  assert.equal(s.mode, "love");
+  go(0, { t: "start", g: 1, mode: "love", ...base }); go(0, { t: "start", g: 1, mode: "daily", ...base });
+  assert.equal(s.game.m, "love");
   go(0, { t: "pick", g: 1, q: 0, n: 2 }); go(0, { t: "pick", g: 1, q: 0, n: 3 });
   go(0, { t: "next", g: 1, q: 0 });
   assert.deepEqual([s.q, s.picks[0][0]], [0, 2]);
@@ -130,6 +134,69 @@ test("live game: picks lock, stale and duplicate messages are ignored", () => {
   go(1, { t: "pick", g: 1, q: 0, n: 1 });
   go(0, { t: "next", g: 1, q: 0 }); go(1, { t: "next", g: 1, q: 0 });
   assert.equal(s.q, 1);
-  go(1, { t: "start", g: 2, mode: "travel" });
+  go(1, { t: "start", g: 2, mode: "travel", ...base });
   assert.deepEqual([s.g, s.q, s.picks[0].length, s.names[1]], [2, 0, 0, "Mert"]);
+  for (const bad of [{ n: 1e9 }, { s: -1 }, { s: 1.5 }, { mode: "__proto__" }, { mode: "custom", custom: "x" }]) assert.equal(reduce(s, 0, { t: "start", g: 3, mode: "love", ...base, ...bad }), s);
+});
+
+test("guessing: a pick needs a valid guess", () => {
+  let s = reduce(newGame(), 0, { t: "start", g: 1, mode: "love", n: 10, s: 1, guess: true });
+  assert.equal(reduce(s, 0, { t: "pick", g: 1, q: 0, n: 1 }), s);
+  s = reduce(s, 0, { t: "pick", g: 1, q: 0, n: 1, p: 3 });
+  assert.deepEqual([s.picks[0][0], s.guesses[0][0]], [1, 3]);
+  assert.equal(new Set([[90, 90], [90, 10], [10, 90], [10, 10]].map((x) => coupleType(...x).name[0])).size, 4);
+});
+
+test("the same seed draws the same questions, without repeats", () => {
+  assert.deepEqual(draw("love", 10, 42), draw("love", 10, 42));
+  assert.notDeepEqual(draw("love", 10, 42), draw("love", 10, 43));
+  assert.equal(new Set(draw("love", 20, 4294967295)).size, 20);
+  assert.deepEqual(draw("karne", 10, 5), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+});
+
+test("new links carry the draw and the guesses", () => {
+  const z = Array(10).fill(1), d = { v: 2, m: "duel", a: "Ece", b: "Mert", n: 10, s: 9, x: z, y: z, p: z, r: z };
+  assert.deepEqual(decodeLink(encodeLink(d)), d);
+  for (const bad of [{ n: 7 }, { s: "1" }, { m: "night" }, { m: "custom", custom: [] }, { p: [1] }, { r: undefined }]) assert.equal(decodeLink(encodeLink({ ...d, ...bad })), null);
+});
+
+test("self-written questions are cleaned and bounded", () => {
+  assert.equal(cleanCustom("x"), null);
+  assert.equal(cleanCustom([{ q: "a", o: ["tek"] }]), null);
+  const c = cleanCustom(Array(50).fill({ q: "q\u202e\u0000".repeat(200), o: Array(9).fill("o".repeat(500)), extra: 1 }));
+  assert.equal(c.length, 10); assert.equal(c[0].o.length, 4); assert.equal(c[0].o[0][0].length, 60);
+  assert.ok(c[0].q[0].length <= 140 && !/[\u202e\u0000]/.test(c[0].q[0]));
+  assert.deepEqual(Object.keys(c[0]), ["q", "o"]);
+});
+
+test("dares are complete", () => assert.ok(DARES.length > 5 && DARES.every((d) => d.length === 2 && d.every(Boolean))));
+
+// ---------------------------------------------------------------- Hostile files
+
+function zip(name, data, { full = data.length, packed, method = 8, flags = 0, offset = 0 } = {}) {
+  const n = Buffer.from(name), body = method === 8 ? deflateRawSync(data) : data, size = packed ?? body.length;
+  const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50); local.writeUInt16LE(n.length, 26);
+  const dir = Buffer.alloc(46); dir.writeUInt32LE(0x02014b50); dir.writeUInt16LE(flags, 8); dir.writeUInt16LE(method, 10); dir.writeUInt32LE(size, 20); dir.writeUInt32LE(full, 24); dir.writeUInt16LE(n.length, 28); dir.writeUInt32LE(offset, 42);
+  const at = 30 + n.length + body.length, end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50); end.writeUInt32LE(46 + n.length, 12); end.writeUInt32LE(at, 16);
+  return new Blob([local, n, body, dir, n, end]);
+}
+const small = { text: 1e6, dir: 1e5 };
+test("a ZIP bomb that lies about its size is stopped", async () => {
+  await assert.rejects(readExport(zip("a.txt", Buffer.alloc(50e6), { full: 100 }), small), /size/);
+  assert.equal(await readExport(zip("a.txt", Buffer.from("selam")), small), "selam");
+});
+test("broken, encrypted and out-of-range ZIPs are refused", async () => {
+  const d = Buffer.from("selam");
+  for (const z of [zip("a.txt", d, { flags: 1 }), zip("a.txt", d, { method: 99 }), zip("a.txt", d, { offset: 4e9 }), zip("a.txt", d, { packed: 4e9 }), zip("a.exe", d), new Blob(["PK\x03\x04"]), zip("a.txt", d).slice(0, 60)])
+    await assert.rejects(readExport(z, small));
+  await assert.rejects(readExport(new Blob([Buffer.alloc(2e6, 97)]), small), /size/);
+});
+test("text built to slow the parser down stays fast", () => {
+  const t = cpu(), l = "01.01.2026 10:00 - Ece: ", big = 3e5;
+  for (const x of [".".repeat(big) + "x", "ah".repeat(big), "a".repeat(big), "<medya" + " ".repeat(big), "😂\u200d".repeat(big / 4), " ".repeat(big)]) analyze(parseChat(l + x + "\n01.01.2026 10:01 - Mert: a"), ["Ece", "Mert"]);
+  parseChat("1".repeat(big) + "\n" + "[1.1.2026 " + " ".repeat(big));
+  assert.ok(cpu() - t < 3000, `${cpu() - t}`);
+});
+test("unsaved contacts are recognised as phone numbers", () => {
+  assert.ok(looksLikePhone("+90 532 000 00 00")); assert.ok(!looksLikePhone("Ece 2026"));
 });

@@ -1,0 +1,117 @@
+// Shared interface helpers for both pages. No network calls in this file.
+import { drawCard } from "./card.js";
+import * as music from "./music.js";
+
+export const $ = (id) => document.getElementById(id);
+const app = $("app"), toastEl = $("toast"), sheet = $("sheet");
+export const BG = { karne: "#ffd84d", duel: "#bdeeea", newyear: "#ffe0b8", daily: "#bfebcf", love: "#ffc3d3", travel: "#b5e1ff", future: "#dccfff", night: "#1a1030", custom: "#e9e4f5", chat: "#d9f26e" };
+
+export let lang = "tr";
+try { lang = localStorage.getItem("lang") === "es" || (!localStorage.getItem("lang") && navigator.language.startsWith("es")) ? "es" : "tr"; } catch { /* storage blocked */ }
+export const L = (tr, es) => (lang === "es" ? es : tr);
+export const P = (pair) => L(...pair);
+export const num = (n) => n.toLocaleString(L("tr-TR", "es-ES"));
+export const pctText = (n) => L(`%${n}`, `${n}%`);
+
+// ---------------------------------------------------------------- DOM helpers
+
+// Text always goes through text nodes, so names from links or chats can never become markup.
+export function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) if (k in el) el[k] = v; else el.setAttribute(k, v);
+  el.append(...kids.flat(2).filter((x) => x !== null && x !== undefined && x !== false));
+  return el;
+}
+export function svg(tag, attrs, ...kids) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  el.append(...kids); return el;
+}
+export const btn = (text, onclick, className = "") => h("button", { type: "button", onclick, className }, text);
+export const stack = (...kids) => h("div", { className: "stack" }, ...kids);
+export const mute = (text, small) => h("p", { className: small ? "mute small" : "mute" }, text);
+
+let redraw = () => {};
+export const refresh = () => redraw();
+export function go(render, { mode = "", wide = false, keep = false } = {}) {
+  redraw = () => {
+    document.body.dataset.mode = mode;
+    document.querySelector("meta[name=theme-color]").content = BG[mode] ?? "#ffffff";
+    app.className = wide ? "wide" : "";
+    app.replaceChildren(...[render()].flat(2).filter(Boolean));
+  };
+  redraw();
+  if (keep) return;
+  scrollTo(0, 0);
+  const t = app.querySelector("h1,h2");
+  if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+}
+let toastTimer;
+export function toast(t) { toastEl.textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => (toastEl.textContent = ""), 3500); }
+
+export function venn(text, overlap, from) {
+  const el = h("div", { className: "venn" }, h("i"), h("i"), h("b", { className: text.length > 4 ? "long" : "" }, text));
+  el.style.setProperty("--d", 1 - (from ?? overlap));
+  if (from !== undefined) setTimeout(() => el.style.setProperty("--d", 1 - overlap), 60);
+  return el;
+}
+export const who = (a, b) => h("p", { className: "who" }, h("span", {}, a), h("span", {}, b));
+export function progress(f) { const i = h("i"); i.style.width = `${Math.max(3, f * 100)}%`; return h("div", { className: "bar", ariaHidden: "true" }, i); }
+
+// Every mode is a different relation between the same two circles.
+const GLYPHS = {
+  karne: [[18, 20, 13], [46, 44, 13]], daily: [[22, 32, 17], [42, 32, 17]], love: [[26, 32, 21], [38, 32, 21]],
+  travel: [[13, 50, 9], [42, 24, 18]], future: [[17, 47, 11], [40, 27, 22]], night: [[30, 34, 24], [41, 25, 20]], chat: [[20, 26, 15], [43, 38, 18]],
+  duel: [[17, 32, 14], [47, 32, 14]], newyear: [[32, 20, 12], [32, 42, 17]], custom: [[22, 40, 14], [40, 40, 14]],
+};
+export function glyph(id) {
+  const [[x, y, r], [X, Y, R]] = GLYPHS[id], extra = { karne: "M46 11 18 53", travel: "M17 40C20 30 24 26 28 25", custom: "M31 26 V8 M22 17 H40", newyear: "M32 6 V3 M46 12 L49 9 M18 12 L15 9" }[id];
+  return svg("svg", { viewBox: "0 0 64 64", class: "glyph", "aria-hidden": "true" },
+    ...(id === "chat" ? [svg("path", { d: "M7 32 5 47 20 40Z", fill: "#ff4b3a" }), svg("path", { d: "M58 46 61 61 44 55Z", fill: "#3d5afe" })] : []),
+    svg("circle", { cx: x, cy: y, r, fill: "#ff4b3a" }), svg("circle", { cx: X, cy: Y, r: R, fill: "#3d5afe", class: id === "night" ? "blend s" : "blend" }),
+    ...(extra ? [svg("path", { d: extra, fill: "none", stroke: "#1a1030", "stroke-width": id === "karne" ? 6 : 3.5, "stroke-linecap": "round", "stroke-dasharray": id === "travel" ? "1 7" : "none" })] : []));
+}
+
+// ---------------------------------------------------------------- Sharing
+
+export async function sendLink(text, url) {
+  if (navigator.share) {
+    try { return await navigator.share({ text, url }); } catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(`${text} ${url}`); toast(L("Link kopyalandı", "Enlace copiado")); }
+  catch { prompt(L("Linki kopyala:", "Copia el enlace:"), url); }
+}
+export async function shareCard(card) {
+  const blob = await drawCard({ ...card, host: location.host });
+  const file = new File([blob], "yuzde-kac-biz.png", { type: "image/png" });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === "AbortError") return; }
+  }
+  save(blob, file.name); toast(L("Kart indirildi", "Tarjeta descargada"));
+}
+export function save(blob, name) {
+  const url = URL.createObjectURL(blob);
+  h("a", { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+// ---------------------------------------------------------------- Header
+
+function drawHeader() {
+  document.documentElement.lang = lang;
+  $("lang").textContent = lang === "tr" ? "ES" : "TR";
+  $("lang").ariaLabel = lang === "tr" ? "Cambiar a español" : "Türkçeye geç";
+  $("music").className = music.playing ? "tool on" : "tool";
+  $("music").ariaLabel = L("Müzik", "Música");
+  $("music").replaceChildren(svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { d: "M9 18V6l11-2v12", fill: "none", stroke: "currentColor", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }), svg("circle", { cx: 6.5, cy: 18, r: 3, fill: "currentColor" }), svg("circle", { cx: 17.5, cy: 16, r: 3, fill: "currentColor" })));
+}
+$("lang").onclick = () => { lang = lang === "tr" ? "es" : "tr"; try { localStorage.setItem("lang", lang); } catch { /* storage blocked */ } drawHeader(); redraw(); };
+$("music").onclick = () => {
+  const choose = (id) => { id ? music.play(id) : music.stop(); sheet.close(); drawHeader(); };
+  sheet.replaceChildren(h("h3", {}, L("Müzik", "Música")), stack(
+    Object.entries(music.TRACKS).map(([id, t]) => btn(P(t.name), () => choose(id), music.playing === id ? "main" : "")),
+    btn(music.playing ? L("Müziği kapat", "Apagar música") : L("Sessiz devam et", "Seguir sin música"), () => choose(null))));
+  sheet.showModal();
+};
+sheet.onclick = (e) => { if (e.target === sheet) sheet.close(); };
+drawHeader();
