@@ -1,0 +1,3 @@
+yuzdekacbiz.92-5-50-141.sslip.io {
+	reverse_proxy yuzdekacbiz:8080
+}

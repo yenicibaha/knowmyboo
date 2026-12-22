@@ -1,0 +1,49 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+:8080 {
+	root * /srv
+	encode gzip
+
+	# Anonymous counter: only the event path and time are written, no IP, headers or query.
+	log {
+		output file /counts/events.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>headers delete
+				request>tls delete
+				resp_headers delete
+				request>uri regexp \?.* ""
+			}
+		}
+	}
+	@event path /c/visit /c/start /c/send /c/partner /c/finish /c/share
+	@unlogged not path /c/visit /c/start /c/send /c/partner /c/finish /c/share /whatsapp
+	log_skip @unlogged
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cache-Control "no-cache"
+		-Server
+	}
+	@chat path /whatsapp /whatsapp.html
+	@rest not path /whatsapp /whatsapp.html
+	header @chat Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+	header @rest Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+
+	respond @event 204
+	respond /health 200
+	rewrite /whatsapp /whatsapp.html
+	file_server
+}
