@@ -10,6 +10,8 @@
 .dot{width:44px;height:44px;border-radius:50%;flex:none}.bar{position:absolute;left:80px;height:96px;border-radius:60px}
 .logo{position:absolute;left:80px;display:flex;align-items:center;gap:20px;font-weight:850;font-size:42px}
 .pill{position:absolute;left:80px;width:900px;text-align:center;background:#1a1030;color:#fff;border-radius:60px;padding:38px;font-size:52px;font-weight:850}
+.phone{position:absolute;border-radius:74px;background:#1a1030;padding:15px;box-shadow:0 40px 90px #1a103038}.phone div{overflow:hidden;border-radius:60px;width:100%;height:100%;position:relative}.phone img{position:absolute;left:0;top:0;width:100%}
+.li{display:flex;justify-content:space-between;font-size:46px;font-weight:700;padding:20px 0;border-bottom:4px solid #1a103018}.li b{color:#0f6b3f}
 </style><div id="f"></div><script>
 const R="#ff4b3a",B="#3d5afe",C={karne:"#ffd84d",chat:"#d9f26e",love:"#ffc3d3",daily:"#bfebcf",travel:"#b5e1ff",future:"#dccfff"};
 const k=(t,a,d=.45)=>{const x=Math.min(1,Math.max(0,(t-a)/d));return 1-(1-x)**3};
@@ -23,6 +25,12 @@ const A=(y,c,text,o=1)=>`<div class="card" style="top:${y}px;opacity:${o};transf
 const CTA=(t,head,sub="")=>LOGO(230)+V(760,250,.25+.45*k(t,.1,1.1),"%?",.75)+T(1090,104,head,k(t,.2),"c")+S(1240,46,sub,k(t,.4),"c")+`<div class="pill" style="top:1370px;transform:scale(${pop(t,.7)})">Link profilde</div>`;
 const seat=(t,at,x,name,c)=>{const f=t>at;return `<div style="position:absolute;left:${x}px;top:360px;display:flex;gap:20px;align-items:center;font-size:46px;font-weight:850"><span style="width:76px;height:76px;border-radius:50%;box-shadow:inset 0 0 0 10px ${c};background:${f?c:"none"};transform:scale(${f?pop(t,at):1})"></span><span>${name}<br><small style="font-size:32px;font-weight:650;opacity:.7">${f?"seçti":"düşünüyor"}</small></span></div>`};
 
+// A real app screen in a phone frame. pan = share of the picture scrolled up.
+const PH=(img,x,y,w,h,pan=0,extra="")=>`<div class="phone" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra}"><div><img src="../ekranlar/${img}.png" decoding="sync" style="transform:translateY(${-pan}px)"></div></div>`;
+const rise=(t,a=0)=>`transform:translateY(${(1-k(t,a,.6))*500}px)`;
+const NUM=(cy,r,n)=>V(cy,r,.35,n,1);
+const METER=(y,name,n,c,o)=>`<div style="position:absolute;left:80px;width:900px;top:${y}px"><div style="display:flex;justify-content:space-between;font-size:56px;font-weight:850"><span>${name}</span><span>${Math.round(n*o)} / 10</span></div><div style="margin-top:14px;height:84px;border-radius:60px;background:${c};width:${84+81.6*n*o}px"></div></div>`;
+C.duel="#bdeeea";C.newyear="#ffe0b8";C.ink="#1a1030";
 const VIDEOS={
 "1-kim-trip-atti":{track:"lofi",scenes:[
  [2.6,C.karne,t=>T(420,150,"Bu yıl en çok kim trip attı?",1)+V(1220,210,.12+.3*Math.sin(t*2.2)**2)],
@@ -36,13 +44,42 @@ const VIDEOS={
  [2.8,C.chat,t=>T(420,140,"Sevgilin mi çok “tamam.” yazıyor, sen mi?")+V(1250,200,.1+.3*Math.sin(t*2.2)**2)],
  [2.6,C.chat,t=>S(300,42,"Önce tahmin et")+T(370,92,"Kim daha çok “tamam.” ve “neyse” yazıyor?")+(()=>{const p=t>1.5?1+.07*Math.sin(Math.min(1,(t-1.5)/.35)*Math.PI):1;const q=(x,c,n,f,s)=>`<div style="position:absolute;left:${x}px;top:850px;width:440px;height:440px;border-radius:50%;background:${c};color:${f};display:grid;place-items:center;font-size:64px;font-weight:850;transform:scale(${s})">${n}</div>`;return q(95,R,"Ece","#1a1030",1)+q(515,B,"Mert","#fff",p)})()],
  [3.2,C.chat,t=>T(330,150,"Yanıldın",k(t,0,.3))+S(510,50,"Sohbet dosyası sayıldı:")+[["Ece",1064,R,680],["Mert",0,B,900]].map(([n,v,c,y])=>`<div style="position:absolute;left:80px;width:900px;top:${y-70}px;display:flex;justify-content:space-between;font-size:52px;font-weight:850"><span>${n}</span><span>${Math.round(v*k(t,.4,1.3)).toLocaleString("tr")} kez</span></div><div class="bar" style="top:${y}px;background:${c};width:${v?96+804*k(t,.4,1.3):28}px"></div>`).join("")+S(1090,36,"Örnek sohbetten alınan sayılar.",.75)],
- [3.8,"#1a1030",t=>`<div style="color:#fff">`+T(400,124,"Mesajların telefonundan çıkmaz.")+S(840,56,"Dosya tarayıcının içinde sayılır, bize yüklenmez.",k(t,.5))+`</div><div class="pill" style="top:1090px;background:${C.chat};color:#1a1030;opacity:${k(t,1.4)}">Sayfa açılınca interneti kapat, yine çalışır.</div>`],
+ [4.6,C.ink,t=>`<div style="color:#fff">`+T(250,108,"Mesajların telefonundan çıkmaz.")+S(640,52,"Sayfa, dışarı veri göndermeyi deneyince:",k(t,.4))+`</div><div class="card" style="top:800px;display:block;padding:26px 48px">${["Veri isteği","Arka plan gönderimi","Gizli görsel isteği","Canlı bağlantı"].map((x,n)=>`<div class="li"><span>${x}</span><b style="opacity:${k(t,1+n*.4,.2)}">engellendi</b></div>`).join("")}</div>`+`<div style="color:#fff">`+S(1300,50,"Sen de sayfada deneyebilirsin.",k(t,2.8))+`</div>`],
  [3.2,"#fff",t=>CTA(t,"Sen kaç bilirsin?","İkiniz de istiyorsanız deneyin.")]]},
 "3-ayni-anda-soyleyin":{track:"dream",scenes:[
  [3.4,C.future,t=>T(400,140,"Sevgilinin yanına geç.")+T(800,88,"Süre bitince cevabı aynı anda söyleyin.",k(t,1))],
  ...[["Kim daha kıskanç?",C.love,["Ben","Sen"]],["Bu yıl en çok neye para harcadık?",C.karne,["Yemek","Gezme","Kıyafet","Nereye gitti bilmiyoruz"]],["2027'de ilk ne olur?",C.travel,["Tatile gideriz","Tatil planlarız, gitmeyiz","Büyük bir karar alırız","Aynen devam"]]].map(([q,c,o],i)=>[5,c,t=>{const n=3-Math.floor(t-1);return S(270,42,`${i+1} / 3`)+T(330,100,q)+o.map((x,j)=>`<div class="card" style="top:${650+j*128}px;padding:26px 40px;font-size:42px">${x}</div>`).join("")+(t<1?"":V(1330,125,t<4?.35+.2*Math.abs(Math.sin(t*Math.PI)):.92,t<4?n:"Söyle!",t<4?1:.44))}]),
  [2.4,C.daily,t=>T(520,170,"Kaç tane tuttu?")+S(960,60,"Üçte üç diyen yorumlara yazsın.",k(t,.5))],
- [3.2,"#fff",t=>CTA(t,"Kalan sorular bizde")]]}};
+ [3.2,"#fff",t=>CTA(t,"Kalan sorular bizde")]]},
+"4-beni-taniyor-musun":{track:"romance",scenes:[
+ [2.8,C.love,t=>T(400,150,"Sevgilin seni gerçekten tanıyor mu?")+V(1290,190,.1+.3*Math.sin(t*2.2)**2)],
+ [3,C.duel,t=>S(250,56,"Önce kendi cevabını veriyorsun.")+PH("3-soru",225,430,630,1060,0,rise(t))],
+ [3.2,C.duel,t=>S(250,56,"Sonra partnerinin ne diyeceğini tahmin ediyorsun.")+PH("4-tahmin",225,430,630,1060,0,rise(t,-.4))],
+ [4.2,C.duel,t=>T(270,96,"Kim kimi daha iyi tanıyor?")+METER(600,"Ece bildi",7,R,k(t,.4,1.2))+METER(860,"Mert bildi",3,B,k(t,.7,1.2))+T(1140,84,"Kaybeden: Mert",k(t,2),"c")+S(1260,54,"Bu gece bulaşıkları yıkar.",k(t,2.4),"c")],
+ [3.2,"#fff",t=>CTA(t,"Seni kaç bilir?","Tahmin turu, iki telefonda ya da tek telefonda.")]]},
+"5-mesajlarimi-goruyor-mu":{track:"night",scenes:[
+ [2.8,C.ink,t=>`<div style="color:#fff">`+T(420,150,"Bu site mesajlarımı görüyor mu?")+`</div>`],
+ [3,C.chat,t=>S(230,58,"Sayfada bir düğme var: “Göndermeyi dene.”")+PH("7-whatsapp",225,430,630,1060,120*k(t,.8,1.2),rise(t))],
+ [3.8,C.chat,t=>S(230,58,"Basınca tarayıcı dört yolu da engelliyor.")+PH("8-whatsapp-kanit",225,430,630,1060,300,"transform-origin:50% 0;transform:scale("+(1+.12*k(t,.5,1.4))+")")],
+ [3.4,C.ink,t=>`<div style="color:#fff">`+T(400,120,"Yine de inanma.")+S(620,66,"Sayfayı aç, interneti kapat, dosyayı öyle seç.",k(t,.4))+`</div><div class="pill" style="top:960px;background:${C.chat};color:#1a1030;transform:scale(${pop(t,1.3)})">Yine çalışır.</div>`],
+ [3.2,"#fff",t=>CTA(t,"Kendin dene","Partnerinin haberi olsun, mesajların yarısı onun.")]]},
+"6-yilbasi-masasi":{track:"acoustic",scenes:[
+ [2.8,C.newyear,t=>T(400,150,"Bu gece masada bunu oynayın.")+S(1080,62,"Soru gelince parmağınla göster.",k(t,.8))],
+ ...[["Kim daha inatçı?",C.duel],["Kim sır tutmakta daha kötü?",C.love],["Kim gece yarısından önce sızar?",C.travel],["Kim 2027 sözünü ilk hafta bozar?",C.karne]].map(([q,c],i)=>[3.8,c,t=>S(290,46,`${i+1} / 4`)+T(370,136,q)+(t<2.9?NUM(1150,190,3-Math.floor(t/.97)):V(1150,190,.94,"Göster!",.4))]),
+ [2.2,C.daily,t=>T(500,150,"Kavga çıkmadı mı?")+S(860,62,"Sorular yetmedi demek ki.",k(t,.5))],
+ [3.2,"#fff",t=>CTA(t,"Devamı burada","Ücretsiz, üyelik yok.")]]},
+"7-tanitim":{track:"lofi",scenes:[
+ [2.6,C.karne,t=>T(420,150,"Aynı yılı mı yaşadınız?")+V(1200,210,.05+.5*k(t,.5,1.6))],
+ [3.2,"#fff",t=>T(230,84,"9 mod. Aynı sorular, ayrı cevaplar.")+PH("1-ana-sayfa",225,500,630,1000,420*k(t,.9,1.7),rise(t))],
+ [3.4,C.love,t=>T(230,84,"İki telefonda, aynı anda.")+PH("6-canli-a",60,480,470,980,0,rise(t))+PH("6-canli-b",550,480,470,980,0,rise(t,.2))],
+ [3.2,C.karne,t=>T(230,84,"Birbirinizi tahmin edin.")+PH("5-sonuc",225,420,630,1080,470*k(t,1,1.4),rise(t))],
+ [3.2,C.future,t=>T(230,84,"Soruları siz yazın.")+PH("11-kendi-sorulari",225,420,630,1080,0,rise(t))],
+ [3.6,C.chat,t=>T(230,84,"WhatsApp da konuşsun. Mesajlar telefondan çıkmaz.")+PH("10-whatsapp-karne",225,560,630,940,260*k(t,1.2,1.6),rise(t))+S(1530,38,"Örnek sohbetten alınan sayılar.",k(t,.8),"c")],
+ [3.6,"#fff",t=>CTA(t,"Siz yüzde kaçsınız?","Ücretsiz. Üyelik yok, uygulama yok.")]]},
+"8-reklam-6sn":{track:"lofi",scenes:[
+ [2,C.karne,t=>T(400,160,"Kim daha çok trip atıyor?")+V(1200,210,.1+.3*Math.sin(t*2.6)**2)],
+ [1.6,C.love,t=>A(620,R,"Ece: “Mert.”",k(t,.1,.25))+A(790,B,"Mert: “Ece.”",k(t,.4,.25))+T(1020,120,"%40",k(t,.8,.3),"c")],
+ [2.4,"#fff",t=>CTA(t+.3,"Siz yüzde kaçsınız?")]]}};
 
 const mini=(items,y)=>items.map(([a,c],i)=>`<div class="card" style="top:${y+i*136}px;background:${c};padding:32px 40px">${a}</div>`).join("");
 const STILLS={
@@ -51,12 +88,15 @@ const STILLS={
 "hikaye-3-anket":[1920,C.love,()=>LOGO(230)+T(360,140,"Bu yıl en çok kim trip attı?")+S(800,52,"Dürüst olun.")],
 "gonderi-1-kapak":[1350,C.karne,()=>T(80,140,"2026'da yüzde kaç biz?")+V(910,290,.5,"%?",.75)],
 "gonderi-2-nasil":[1350,C.daily,()=>T(90,110,"Aynı soruları ayrı ayrı cevaplayın.")+A(470,R,"Ece: “En çok Mert trip attı.”")+A(630,B,"Mert: “En çok Ece trip attı.”")+S(820,60,"Seçimler, ikiniz de cevaplayınca açılır.")+V(1130,140,0)],
-"gonderi-3-modlar":[1350,"#fff",()=>T(90,110,"6 modu var")+mini([["2026 Karnesi",C.karne],["Günlük Yaşam",C.daily],["Sevgi ve Romantizm",C.love],["Tatil ve Macera",C.travel],["Gelecek ve Para",C.future]],270)+`<div class="card" style="top:950px;background:#1a1030;color:#fff;padding:32px 40px">Gece Modu, 18+</div>`+S(1130,50,"İki telefonda canlı ya da tek telefonda.")],
+"gonderi-3-modlar":[1350,"#fff",()=>T(90,110,"9 modu var")+mini([["2026 Karnesi",C.karne],["Yılbaşı Gecesi",C.newyear],["Kim Daha?",C.duel],["Sevgi ve Romantizm",C.love],["Tatil ve Macera",C.travel],["Kendi Sorularınız",C.future]],270)+S(1120,50,"Üç mod daha var. İki telefonda canlı ya da tek telefonda.")],
+"gonderi-3b-tahmin":[1350,C.duel,()=>T(90,116,"Partnerinin cevabını da tahmin et.")+METER(500,"Ece bildi",7,R,1)+METER(740,"Mert bildi",3,B,1)+S(1020,58,"Kaybeden bulaşıkları yıkar.")],
 "gonderi-4-whatsapp":[1350,C.chat,()=>T(90,120,"İsterseniz WhatsApp da konuşsun.")+S(520,56,"Kim geç cevap veriyor, kim özür diliyor, kim gece yazıyor?")+`<div class="card" style="top:780px;display:block;font-size:50px;line-height:1.3">Mesajların telefonundan çıkmaz.<br><span style="font-weight:600">Sayfa açılınca interneti kapat, yine çalışır.</span></div>`],
 "gonderi-5-cagri":[1350,"#fff",()=>T(90,150,"Siz yüzde kaçsınız?")+V(760,270,.62,"%?",.75)+`<div class="pill" style="top:1120px">Link profilde</div>`],
 "profil-fotografi":[1080,"#fff",()=>`<svg style="position:absolute;left:190px;top:190px" width="700" viewBox="0 0 64 64"><circle cx="19" cy="20" r="13" fill="${R}"/><circle cx="45" cy="44" r="13" fill="${B}"/><path d="M47 10 17 54" stroke="#1a1030" stroke-width="7" stroke-linecap="round"/></svg>`]};
 const f=document.getElementById("f");
 function frame(id,t){f.style.height="1920px";for(const [d,bg,fn] of VIDEOS[id].scenes){if(t<d||fn===VIDEOS[id].scenes.at(-1)[2]){f.style.background=bg;f.innerHTML=fn(t);return}t-=d}}
 function still(id){const [h,bg,fn]=STILLS[id];f.style.height=h+"px";f.style.background=bg;f.innerHTML=fn();return h}
-const info=()=>({videos:Object.entries(VIDEOS).map(([id,v])=>({id,track:v.track,len:v.scenes.reduce((a,s)=>a+s[0],0)})),stills:Object.keys(STILLS)});
+const cues=(id)=>{const out=[];let at=0;VIDEOS[id].scenes.forEach(([d],i)=>{if(i)out.push([at,"hit"]);if(id[0]==="3"&&d===5)out.push([at+1,"tick"],[at+2,"tick"],[at+3,"tick"],[at+4,"ding"]);if(id[0]==="6"&&d===3.8)out.push([at+.97,"tick"],[at+1.94,"tick"],[at+2.9,"ding"]);at+=d});out.push([at-2.5,"ding"]);return out};
+const ready=()=>Promise.all([...new Set(document.documentElement.innerHTML.match(/PH\("[^"]+"/g))].map(x=>{const i=new Image();i.src=`../ekranlar/${x.slice(4,-1)}.png`;return i.decode().then(()=>(window.keep??=[]).push(i))}));
+const info=()=>({videos:Object.entries(VIDEOS).map(([id,v])=>({id,track:v.track,cues:cues(id),len:v.scenes.reduce((a,s)=>a+s[0],0)})),stills:Object.keys(STILLS)});
 </script>

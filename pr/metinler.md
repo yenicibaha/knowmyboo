@@ -39,7 +39,39 @@ Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz
 
 **Sabit yorum:** 3/3 yapan var mı?
 
-## Gönderi (5 kare, `gorseller/gonderi-1` ile `gonderi-5`)
+### 4. `videolar/4-beni-taniyor-musun.mp4`
+> Önce kendi cevabını ver, sonra onun ne diyeceğini tahmin et. Kim kimi daha iyi tanıyor?
+> Kaybeden bulaşıkları yıkar. Link profilde.
+>
+> #sevgili #çift #çiftoyunu
+
+**Sabit yorum:** Sevgilin seni 10 soruda kaç bilir? Oynamadan önce tahminini yaz.
+
+### 5. `videolar/5-mesajlarimi-goruyor-mu.mp4`
+> "Mesajlarımı görüyor musunuz?" Hayır. Sayfadaki düğmeye bas, tarayıcının engellediğini gör. İkna olmadıysan interneti kapat, dosyayı öyle seç.
+> Partnerinin haberi olmadan deneme. Link profilde.
+>
+> #sevgili #whatsapp #gizlilik
+
+**Sabit yorum:** Merak ettiğin teknik soruyu yaz, cevaplayalım.
+
+### 6. `videolar/6-yilbasi-masasi.mp4` (31 Aralık)
+> Bu gece masada bunu açın. Soru gelince herkes parmağıyla göstersin.
+> Devamı profildeki linkte.
+>
+> #yılbaşı #yılbaşıoyunu #2027
+
+**Sabit yorum:** Masada en çok kim gösterildi?
+
+### 7. `videolar/7-tanitim.mp4` (profile sabitle)
+> Yüzde Kaç Biz? Aynı soruları ayrı ayrı cevaplıyorsunuz, tek bir yüzde çıkıyor. Tahmin turu, canlı oyun, kendi sorularınız ve WhatsApp karnesi var. Ücretsiz.
+>
+> #sevgili #çift #çiftoyunu
+
+### 8. `videolar/8-reklam-6sn.mp4` (reklam için)
+**Reklam metni:** İkiniz de aynı cevabı mı vereceksiniz? Ücretsiz, üyelik yok.
+
+## Gönderi (6 kare, `gorseller/gonderi-1` ile `gonderi-5`, `3b` dördüncü sırada)
 > 2026'yı birlikte geçirdiniz ama aynı yılı mı yaşadınız?
 >
 > 10 soruyu ayrı ayrı cevaplayın, karneniz çıksın. Üyelik yok, ücretsiz.
@@ -87,7 +119,7 @@ Bunlar gerçek bir çiftle çekilmeli; en çok işe yarayacak içerik muhtemelen
 
 *[ŞEHİR], [TARİH]*: Yüzde Kaç Biz?, çiftlerin aynı soruları ayrı ayrı cevaplayıp ne kadar aynı düşündüklerini gördüğü ücretsiz bir web oyunu. "Bu yıl en çok kim trip attı?" ve "Yılın kavga konusu neydi?" gibi sorulardan sonra ortaya tek bir yüzde ve paylaşılabilir bir karne çıkıyor.
 
-Oyunda 2026 Karnesi dahil altı mod var. Çiftler iki telefonda canlı, tek telefonda sırayla ya da link göndererek oynayabiliyor. Uygulama indirmek veya üye olmak gerekmiyor.
+Oyunda 2026 Karnesi dahil dokuz mod var; birinde soruları çift kendisi yazıyor. İsteyenler partnerinin cevabını da tahmin edip kimin kimi daha iyi tanıdığını görebiliyor. Çiftler iki telefonda canlı, tek telefonda sırayla ya da link göndererek oynayabiliyor. Uygulama indirmek veya üye olmak gerekmiyor.
 
 İsteyen çiftler WhatsApp'tan dışa aktardıkları sohbet dosyasıyla "Kim daha geç cevap veriyor?" gibi soruların cevabını da görebiliyor. Dosya siteye yüklenmiyor, tarayıcının içinde sayılıyor. Sayfa açıldıktan sonra internet kapatıldığında da çalışıyor.
 
@@ -101,10 +133,10 @@ Oyunda 2026 Karnesi dahil altı mod var. Çiftler iki telefonda canlı, tek tele
 
 ## Gelebilecek sorular
 **Mesajlarımı görüyor musunuz?**
-Hayır. Dosya tarayıcının içinde sayılıyor, bize gönderilmiyor. Sayfa açılınca interneti kapatıp deneyebilirsin.
+Hayır. Dosya tarayıcının içinde sayılıyor, bize gönderilmiyor. Sayfadaki "Göndermeyi dene" düğmesi, tarayıcının dışarı gönderimi engellediğini gösterir. Emin olmak istersen sayfa açılınca interneti kapat, dosyayı öyle seç.
 
 **Quiz cevaplarımı saklıyor musunuz?**
-Hayır. Canlı oyunda cevaplar şifreli olarak sunucudan geçiyor ve diske yazılmıyor. Linkle oynarsan cevapların linkin içinde taşınıyor, bu yüzden linki yalnızca partnerine gönder.
+Hayır. Canlı oyunda cevaplar şifreli olarak sunucudan geçiyor ve diske yazılmıyor. Eski karnelerinizin özeti yalnızca kendi telefonunda duruyor, oradan silebilirsin. Linkle oynarsan cevapların linkin içinde taşınıyor, bu yüzden linki yalnızca partnerine gönder.
 
 **Hiç mi veri tutmuyorsunuz?**
 Kaç kez oynandığını anonim olarak sayıyoruz. İsim, cevap ve IP adresi kaydetmiyoruz.
@@ -126,13 +158,20 @@ Listeden ayrıldığınız soruları açıp konuşun. Oyunun asıl eğlencesi or
 |---|---|
 | 23-25 Aralık | Alan adı, gerçek telefon testi, arkadaşlara mesaj, A ve B çekimi |
 | 26-27 Aralık | Çıkan hataları düzelt, çift hesaplarına mesaj gönder |
-| 28 Aralık Pazartesi | Video 1, 5 kareli gönderi, `hikaye-1` |
-| 29 Aralık Salı | Video A, `hikaye-3` anketi |
-| 30 Aralık Çarşamba | Video 2 veya B, `hikaye-2`, basın bülteni |
-| 31 Aralık Perşembe | Öğlen video 3, akşam video C |
+| 28 Aralık Pazartesi | Video 1, 6 kareli gönderi, `hikaye-1`; video 7'yi profile sabitle |
+| 29 Aralık Salı | Video 4, video A, `hikaye-3` anketi |
+| 30 Aralık Çarşamba | Video 2, video 5 veya B, `hikaye-2`, basın bülteni |
+| 31 Aralık Perşembe | Öğlen video 3, akşam video 6 ve C |
 | 1-3 Ocak | İzin veren çiftlerin karneleri, yorumlara cevap |
 
 Her akşam `./stats.sh` ile bak: başlayanların kaçı link gönderdi ya da canlı oda açtı, kaçı kartı paylaştı? Çok izlenip az başlanıyorsa videonun sonunu, başlanıp az paylaşılıyorsa sonuç ekranını değiştir.
+
+## Küçük reklam denemesi
+Yıl sonunda reklam pahalı olabilir, bu yüzden bunu öğrenmek için yap, büyümek için değil. Asıl bütçeyi 14 Şubat'a sakla.
+- **Ne zaman:** 29-31 Aralık, ancak paylaşımlardan gelenler oyunu bitiriyorsa.
+- **Ne:** Video 8, 1 ve 4; her gün biri, kaybetmeyi göze aldığın küçük bir günlük bütçeyle.
+- **Kime:** Türkiye, 18-34 yaş, geniş hedefleme.
+- **Karar:** Tıklamaya değil, `./stats.sh` içindeki "start" sayısındaki artışa bak. Sitede takip kodu olmadığı için reklam panelinde yalnızca tıklama görünür. Her gün tek reklam çalıştırmanın sebebi bu; yine de günler birbirinden farklı olduğu için sonucu kaba bir ipucu say.
 
 ## Paylaşmadan önce
 - Kullanıcı sayısı, yorum veya karne uydurma. Videolardaki Ece ve Mert örnektir.

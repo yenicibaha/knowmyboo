@@ -1,31 +1,26 @@
-// Renders the launch videos and images. Usage: node pr/source/build.mjs [stills|screens|preview|<video id>]
-// Needs ffmpeg and a Playwright headless shell. "screens" also needs `node dev.js` running.
+// Renders the launch videos and images. Usage: node pr/source/build.mjs screens | stills | preview <dir> [video id] | <video id>
+// Needs ffmpeg and a Playwright headless shell. Run "screens" first.
 import { spawn, execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync, readdirSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { launch } from "../../test/browser.mjs";
 const here = import.meta.dirname, out = join(here, ".."), what = process.argv[2] ?? "stills", FPS = 30;
-const cache = join(homedir(), "Library/Caches/ms-playwright");
-const shell = readdirSync(cache).filter((d) => d.startsWith("chromium_headless_shell")).at(-1);
-const bin = execFileSync("find", [join(cache, shell), "-type", "f", "-name", "*headless*shell*", "-perm", "+111"]).toString().split("\n")[0];
-const chrome = spawn(bin, ["--remote-debugging-port=0", "--hide-scrollbars", "--force-color-profile=srgb", `--user-data-dir=${mkdtempSync(join(tmpdir(), "pr-"))}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
-const port = await new Promise((ok) => chrome.stderr.on("data", (d) => { const m = /127\.0\.0\.1:(\d+)/.exec(d); if (m) ok(m[1]); }));
-const page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page");
-const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((ok) => (ws.onopen = ok));
-let id = 0; const wait = new Map();
-ws.onmessage = (e) => { const m = JSON.parse(e.data); wait.get(m.id)?.(m); wait.delete(m.id); };
-const cdp = (method, params = {}) => new Promise((ok) => { wait.set(++id, ok); ws.send(JSON.stringify({ id, method, params })); });
-const js = async (expression) => { const r = (await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result; if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception.description); return r.result.value; };
-const size = (width, height, dpr = 1) => cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: dpr, mobile: dpr > 1 });
-const shot = async (o = { format: "png" }) => Buffer.from((await cdp("Page.captureScreenshot", o)).result.data, "base64");
-const open = async (url) => { await cdp("Page.navigate", { url }); await new Promise((r) => setTimeout(r, 1200)); };
+const browser = await launch();
 
 // The same melodies as the app, rendered to a WAV file.
-async function music(track, len, file) {
+async function music(track, len, cues, file) {
   globalThis.document = { addEventListener() {} };
   const { TRACKS } = await import("../../public/music.js"), m = TRACKS[track], SR = 44100, buf = new Float32Array(Math.ceil(len * SR));
   const note = (f, at, gain, dur) => { for (let i = 0; i < dur * SR; i++) { const j = Math.floor(at * SR) + i; if (j >= buf.length) return; const t = i / SR, p = 2 * Math.PI * f * t; buf[j] += gain * Math.min(1, t / 0.02) * Math.exp(-3.2 * t / dur) * (Math.sin(p) + 0.25 * Math.sin(2 * p)); } };
   for (let s = 0, t = 0; t < len; s++, t += m.step / 1000) { note(m.melody[s % 16], t, 0.2, 1.6); if (s % 4 === 0) { const b = m.bass[(s % 16) / 4]; note(b, t, 0.2, 2.8); note(b * 1.5, t, 0.07, 2.6); } }
+  // Scene changes, countdown ticks and reveals. f(t) is one short sound.
+  const sounds = {
+    hit: [0.35, (t) => 0.5 * Math.exp(-14 * t) * Math.sin(2 * Math.PI * (70 * t + 9 * (1 - Math.exp(-30 * t))))],
+    tick: [0.08, (t) => 0.32 * Math.exp(-60 * t) * Math.sin(2 * Math.PI * 1250 * t)],
+    ding: [1.1, (t) => 0.2 * Math.exp(-4.5 * t) * (Math.sin(2 * Math.PI * 1046.5 * t) + 0.6 * Math.sin(2 * Math.PI * 1568 * t))],
+  };
+  for (const [at, name] of cues) { const [dur, f] = sounds[name]; for (let i = 0; i < dur * SR; i++) { const j = Math.floor(at * SR) + i; if (j < buf.length) buf[j] += f(i / SR) * Math.min(1, i / 60); } }
   const pcm = Buffer.alloc(44 + buf.length * 2);
   pcm.write("RIFF", 0); pcm.writeUInt32LE(36 + buf.length * 2, 4); pcm.write("WAVEfmt ", 8); pcm.writeUInt32LE(16, 16); pcm.writeUInt16LE(1, 20); pcm.writeUInt16LE(1, 22); pcm.writeUInt32LE(SR, 24); pcm.writeUInt32LE(SR * 2, 28); pcm.writeUInt16LE(2, 32); pcm.writeUInt16LE(16, 34); pcm.write("data", 36); pcm.writeUInt32LE(buf.length * 2, 40);
   buf.forEach((v, i) => pcm.writeInt16LE(Math.max(-1, Math.min(1, v * Math.min(1, (buf.length - i) / SR))) * 32000, 44 + i * 2));
@@ -34,27 +29,56 @@ async function music(track, len, file) {
 
 for (const d of ["videolar", "gorseller", "ekranlar"]) mkdirSync(join(out, d), { recursive: true });
 if (what === "screens") {
-  await size(390, 844, 3);
-  const base = "http://localhost:4031", click = (t) => `[...document.querySelectorAll('#app button')].find(b=>b.textContent.includes(${JSON.stringify(t)})).click()`;
-  const save = async (name) => { await new Promise((r) => setTimeout(r, 1300)); writeFileSync(join(out, "ekranlar", `${name}.png`), await shot()); };
-  const { encodeLink } = await import("../../public/core.js");
-  await open(base); await js("localStorage.setItem('lang','tr')"); await open(base + "/?1"); await save("1-ana-sayfa");
-  await js(click("2026 Karnesi")); await js(click("Tek telefonda")); await js(`document.querySelectorAll('input').forEach((x,i)=>x.value=['Ece','Mert'][i])`); await js(click("Başla")); await save("2-soru");
-  await open(`${base}/?2#karne=${encodeLink({ v: 1, m: "karne", a: "Ece", b: "Mert", x: [0, 1, 0, 0, 2, 0, 0, 1, 2, 3], y: [1, 1, 0, 0, 2, 0, 0, 1, 1, 3] })}`); await save("3-sonuc");
-  await open(base + "/whatsapp"); await js(click("Örnek")); await new Promise((r) => setTimeout(r, 900)); await js(click("yılını say")); await save("4-whatsapp-tahmin");
-  await js("document.querySelectorAll('.duo button')[1].click()"); await save("5-whatsapp-cevap");
+  const dev = spawn("node", [join(here, "../../dev.js")], { env: { ...process.env, PORT: 4038 }, stdio: "inherit" }); await new Promise((r) => setTimeout(r, 1500));
+  process.on("exit", () => dev.kill());
+  const base = "http://localhost:4038", size = { width: 390, height: 844, dpr: 3 };
+  const save = async (p, name, tall = false) => {
+    await p.js("await W(1300)");
+    const h = tall ? await p.js("return Math.min(1500,document.documentElement.scrollHeight)") : 844;
+    writeFileSync(join(out, "ekranlar", `${name}.png`), await p.shot({ captureBeyondViewport: true, clip: { x: 0, y: 0, width: 390, height: h, scale: 1 } }));
+  };
+  const step = "await W(260)", names = "const i=document.querySelectorAll('input[type=text]');i[0].value='Ece';i[1].value='Mert';K('Başla');";
+  await Promise.all([
+    (async () => {
+      const p = await browser.page(size); await p.open(base); await save(p, "1-ana-sayfa", true);
+      await p.js("K('Sevgi ve');"); await save(p, "2-mod");
+      await p.open(base); await p.js("K('Kim Daha?');K('Tek telefonda');" + names); await save(p, "3-soru");
+      await p.js("document.querySelector('.opt').click()"); await save(p, "4-tahmin");
+      await p.js(`let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[n++%2].click();${step}}K('Telefon bende');n=0;while(!T().includes('Kaybeden yapar')){document.querySelectorAll('.opt')[n++%7===3?1:(n>>1)%2].click();${step}}`); await save(p, "5-sonuc", true);
+    })(),
+    (async () => {
+      const p = await browser.page(size), q = await browser.page(size); await p.open(base);
+      await p.js("K('Sevgi ve');K('İki telefonda');document.querySelector('input').value='Ece';K('Oda kur');await U(()=>document.querySelector('.code'));K('Daveti gönder');await W(50)");
+      await q.open(await p.js("return shared.url")); await q.js("document.querySelector('input').value='Mert';K('Odaya gir');await U(()=>document.querySelector('.opt'))");
+      await p.js("document.querySelectorAll('.opt')[2].click();await W(150);document.querySelectorAll('.opt')[2].click()"); await q.js("await U(()=>document.querySelector('.seat.done'))"); await save(q, "6-canli-b");
+      await q.js("document.querySelectorAll('.opt')[2].click();await W(150);document.querySelectorAll('.opt')[2].click()"); await p.js("await U(()=>document.querySelector('.reveal'))"); await save(p, "6-canli-a");
+    })(),
+    (async () => {
+      const p = await browser.page(size); await p.open(base + "/whatsapp"); await save(p, "7-whatsapp", true);
+      await p.js("K('Göndermeyi dene');await U(()=>document.querySelector('.proof'))"); await save(p, "8-whatsapp-kanit", true);
+      await p.js("K('Örnek');await U(()=>T().includes('yılını say'));K('yılını say');await U(()=>document.querySelector('.duo button'))"); await save(p, "9-whatsapp-tahmin");
+      await p.js("let n=0;await U(()=>{if(document.querySelector('fieldset'))return true;const b=document.querySelectorAll('.duo button');(b.length?b[n++%2]:document.querySelector('main .main')).click();return false},20000)"); await save(p, "10-whatsapp-karne", true);
+    })(),
+    (async () => {
+      const p = await browser.page(size); await p.open(base);
+      await p.js("K('Kendi Sorularınız');const i=[...document.querySelectorAll('main input[type=text]')];['Pazar sabahı ne isterim?','Uzun kahvaltı','Uyumaya devam'].forEach((v,k)=>{i[k].value=v;i[k].dispatchEvent(new Event('input'))})"); await save(p, "11-kendi-sorulari");
+    })(),
+  ]);
 } else {
-  await size(1080, 1920); await open("file://" + join(here, "scenes.html"));
+  const page = await browser.page({ width: 1080, height: 1920, dpr: 1 }), { shot } = page, js = (x) => page.js(`return ${x}`);
+  const size = (width, height) => page.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+  await page.open("file://" + join(here, "scenes.html"));
+  await page.js("await ready()");
   const info = await js("info()");
   if (what === "stills") for (const s of info.stills) { await size(1080, await js(`still("${s}")`)); writeFileSync(join(out, "gorseller", `${s}.png`), await shot()); }
   else if (what === "preview") {
     // One contact sheet per video, for checking the layout before a full render.
-    for (const v of info.videos) { const dir = mkdtempSync(join(tmpdir(), "pv-")), n = 12; for (let i = 0; i < n; i++) { await js(`frame("${v.id}",${((i + 0.8) * v.len) / n})`); writeFileSync(join(dir, `${String(i).padStart(2, "0")}.png`), await shot()); } execFileSync("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "%02d.png"), "-vf", "scale=270:-1,tile=6x2", "-frames:v", "1", join(process.argv[3], `${v.id}.png`)]); }
+    for (const v of info.videos.filter((x) => !process.argv[4] || x.id === process.argv[4])) { const dir = mkdtempSync(join(tmpdir(), "pv-")), n = 12; for (let i = 0; i < n; i++) { await js(`frame("${v.id}",${((i + 0.8) * v.len) / n})`); writeFileSync(join(dir, `${String(i).padStart(2, "0")}.png`), await shot()); } execFileSync("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "%02d.png"), "-vf", "scale=270:-1,tile=6x2", "-frames:v", "1", join(process.argv[3], `${v.id}.png`)]); }
   } else {
-    const v = info.videos.find((x) => x.id === what), wav = join(mkdtempSync(join(tmpdir(), "au-")), "m.wav"); await music(v.track, v.len, wav);
-    const ff = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS), "-i", "-", "-i", wav, "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "160k", "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "44100", "-shortest", "-movflags", "+faststart", join(out, "videolar", `${v.id}.mp4`)], { stdio: ["pipe", "inherit", "inherit"] });
+    const v = info.videos.find((x) => x.id === what), wav = join(mkdtempSync(join(tmpdir(), "au-")), "m.wav"); await music(v.track, v.len, v.cues, wav);
+    const ff = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS), "-i", "-", "-i", wav, "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-threads", "3", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "160k", "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "44100", "-shortest", "-movflags", "+faststart", join(out, "videolar", `${v.id}.mp4`)], { stdio: ["pipe", "inherit", "inherit"] });
     for (let i = 0; i < Math.round(v.len * FPS); i++) { await js(`frame("${v.id}",${i / FPS})`); if (!ff.stdin.write(await shot({ format: "jpeg", quality: 95 }))) await new Promise((r) => ff.stdin.once("drain", r)); }
     ff.stdin.end(); await new Promise((r) => ff.on("close", r));
   }
 }
-ws.close(); chrome.kill();
+browser.close(); process.exit();
