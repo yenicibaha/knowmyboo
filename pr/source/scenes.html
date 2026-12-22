@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1080px;overflow:hidden;font-family:ui-rounded,"SF Pro Rounded",system-ui;color:#1a1030}
+#f{position:relative;width:1080px;overflow:hidden}
+.t{position:absolute;left:80px;width:900px;font-weight:900;letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
+.s{position:absolute;left:80px;width:900px;font-weight:700;line-height:1.25;text-wrap:balance}
+.c{text-align:center}
+.v{position:absolute;isolation:isolate}.v i{position:absolute;border-radius:50%}
+.v b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.card{position:absolute;left:80px;width:900px;background:#fff;border-radius:44px;padding:34px 44px;font-size:44px;font-weight:750;display:flex;align-items:center;gap:26px}
+.dot{width:44px;height:44px;border-radius:50%;flex:none}.bar{position:absolute;left:80px;height:96px;border-radius:60px}
+.logo{position:absolute;left:80px;display:flex;align-items:center;gap:20px;font-weight:850;font-size:42px}
+.pill{position:absolute;left:80px;width:900px;text-align:center;background:#1a1030;color:#fff;border-radius:60px;padding:38px;font-size:52px;font-weight:850}
+</style><div id="f"></div><script>
+const R="#ff4b3a",B="#3d5afe",C={karne:"#ffd84d",chat:"#d9f26e",love:"#ffc3d3",daily:"#bfebcf",travel:"#b5e1ff",future:"#dccfff"};
+const k=(t,a,d=.45)=>{const x=Math.min(1,Math.max(0,(t-a)/d));return 1-(1-x)**3};
+const pop=(t,a)=>{const x=Math.min(1,Math.max(0,(t-a)/.5));return x===0?0:1+2.2*(x-1)**3+1.2*(x-1)**2};
+const T=(y,size,text,o=1,extra="")=>`<div class="t ${extra}" style="top:${y}px;font-size:${size}px;opacity:${o};transform:translateY(${(1-o)*40}px)">${text}</div>`;
+const S=(y,size,text,o=1,extra="")=>`<div class="s ${extra}" style="top:${y}px;font-size:${size}px;opacity:${o}">${text}</div>`;
+// overlap 0 = just apart, 1 = one circle
+const V=(cy,r,ov,text="",fs=.7)=>{const d=r*2.04*(1-ov),i=(x,c,m="")=>`<i style="left:${540+x-r}px;top:0;width:${2*r}px;height:${2*r}px;background:${c};${m}"></i>`;return `<div class="v" style="left:0;top:${cy-r}px;width:1080px;height:${2*r}px">${i(-d/2,R)}${i(d/2,B,"mix-blend-mode:multiply")}<b style="font-size:${r*fs}px">${text}</b></div>`};
+const LOGO=y=>`<div class="logo" style="top:${y}px"><svg width="70" viewBox="0 0 64 64"><circle cx="19" cy="20" r="13" fill="${R}"/><circle cx="45" cy="44" r="13" fill="${B}"/><path d="M47 10 17 54" stroke="#1a1030" stroke-width="7" stroke-linecap="round"/></svg>Yüzde Kaç Biz?</div>`;
+const A=(y,c,text,o=1)=>`<div class="card" style="top:${y}px;opacity:${o};transform:translateY(${(1-o)*50}px)"><span class="dot" style="background:${c}"></span>${text}</div>`;
+const CTA=(t,head,sub="")=>LOGO(230)+V(760,250,.25+.45*k(t,.1,1.1),"%?",.75)+T(1090,104,head,k(t,.2),"c")+S(1240,46,sub,k(t,.4),"c")+`<div class="pill" style="top:1370px;transform:scale(${pop(t,.7)})">Link profilde</div>`;
+const seat=(t,at,x,name,c)=>{const f=t>at;return `<div style="position:absolute;left:${x}px;top:360px;display:flex;gap:20px;align-items:center;font-size:46px;font-weight:850"><span style="width:76px;height:76px;border-radius:50%;box-shadow:inset 0 0 0 10px ${c};background:${f?c:"none"};transform:scale(${f?pop(t,at):1})"></span><span>${name}<br><small style="font-size:32px;font-weight:650;opacity:.7">${f?"seçti":"düşünüyor"}</small></span></div>`};
+
+const VIDEOS={
+"1-kim-trip-atti":{track:"lofi",scenes:[
+ [2.6,C.karne,t=>T(420,150,"Bu yıl en çok kim trip attı?",1)+V(1220,210,.12+.3*Math.sin(t*2.2)**2)],
+ [4,C.karne,t=>seat(t,.6,80,"Ece",R)+seat(t,1.2,560,"Mert",B)+T(510,84,"Bu yıl en çok kim trip attı?")+(t<1.7?"":V(900,150,.5-.5*k(t,1.7,.6))+A(1100,R,"Ece: “Mert.”",k(t,1.9))+A(1250,B,"Mert: “Ece.”",k(t,2.2))+T(1410,66,"Ayrı düştünüz.",k(t,2.6),"c"))],
+ [1.4,C.love,t=>T(480,130,"Kim daha kıskanç?")+V(1150,210,.15+.65*k(t,.3,.6))],
+ [1.4,C.daily,t=>T(480,130,"Yılın kavga konusu neydi?")+V(1150,210,.8-.75*k(t,.3,.6))],
+ [1.7,C.travel,t=>T(400,118,"“5 dakikaya hazırım” deyip kim bekletti?")+V(1210,210,.1+.8*k(t,.3,.6))],
+ [2.6,C.karne,t=>{const n=Math.round(50*k(t,.2,1.3));return T(290,74,"2026 Karnesi",1,"c")+V(780,280,n/100*.9,"%"+n,.62)+T(1140,120,"Orta",k(t,1.3),"c")+S(1300,54,"Aynı masada iki ayrı sohbet.",k(t,1.5),"c")}],
+ [3.2,"#fff",t=>CTA(t,"Siz yüzde kaçsınız?")]]},
+"2-mesajlar-soylesin":{track:"acoustic",scenes:[
+ [2.8,C.chat,t=>T(420,140,"Sevgilin mi çok “tamam.” yazıyor, sen mi?")+V(1250,200,.1+.3*Math.sin(t*2.2)**2)],
+ [2.6,C.chat,t=>S(300,42,"Önce tahmin et")+T(370,92,"Kim daha çok “tamam.” ve “neyse” yazıyor?")+(()=>{const p=t>1.5?1+.07*Math.sin(Math.min(1,(t-1.5)/.35)*Math.PI):1;const q=(x,c,n,f,s)=>`<div style="position:absolute;left:${x}px;top:850px;width:440px;height:440px;border-radius:50%;background:${c};color:${f};display:grid;place-items:center;font-size:64px;font-weight:850;transform:scale(${s})">${n}</div>`;return q(95,R,"Ece","#1a1030",1)+q(515,B,"Mert","#fff",p)})()],
+ [3.2,C.chat,t=>T(330,150,"Yanıldın",k(t,0,.3))+S(510,50,"Sohbet dosyası sayıldı:")+[["Ece",1064,R,680],["Mert",0,B,900]].map(([n,v,c,y])=>`<div style="position:absolute;left:80px;width:900px;top:${y-70}px;display:flex;justify-content:space-between;font-size:52px;font-weight:850"><span>${n}</span><span>${Math.round(v*k(t,.4,1.3)).toLocaleString("tr")} kez</span></div><div class="bar" style="top:${y}px;background:${c};width:${v?96+804*k(t,.4,1.3):28}px"></div>`).join("")+S(1090,36,"Örnek sohbetten alınan sayılar.",.75)],
+ [3.8,"#1a1030",t=>`<div style="color:#fff">`+T(400,124,"Mesajların telefonundan çıkmaz.")+S(840,56,"Dosya tarayıcının içinde sayılır, bize yüklenmez.",k(t,.5))+`</div><div class="pill" style="top:1090px;background:${C.chat};color:#1a1030;opacity:${k(t,1.4)}">Sayfa açılınca interneti kapat, yine çalışır.</div>`],
+ [3.2,"#fff",t=>CTA(t,"Sen kaç bilirsin?","İkiniz de istiyorsanız deneyin.")]]},
+"3-ayni-anda-soyleyin":{track:"dream",scenes:[
+ [3.4,C.future,t=>T(400,140,"Sevgilinin yanına geç.")+T(800,88,"Süre bitince cevabı aynı anda söyleyin.",k(t,1))],
+ ...[["Kim daha kıskanç?",C.love,["Ben","Sen"]],["Bu yıl en çok neye para harcadık?",C.karne,["Yemek","Gezme","Kıyafet","Nereye gitti bilmiyoruz"]],["2027'de ilk ne olur?",C.travel,["Tatile gideriz","Tatil planlarız, gitmeyiz","Büyük bir karar alırız","Aynen devam"]]].map(([q,c,o],i)=>[5,c,t=>{const n=3-Math.floor(t-1);return S(270,42,`${i+1} / 3`)+T(330,100,q)+o.map((x,j)=>`<div class="card" style="top:${650+j*128}px;padding:26px 40px;font-size:42px">${x}</div>`).join("")+(t<1?"":V(1330,125,t<4?.35+.2*Math.abs(Math.sin(t*Math.PI)):.92,t<4?n:"Söyle!",t<4?1:.44))}]),
+ [2.4,C.daily,t=>T(520,170,"Kaç tane tuttu?")+S(960,60,"Üçte üç diyen yorumlara yazsın.",k(t,.5))],
+ [3.2,"#fff",t=>CTA(t,"Kalan sorular bizde")]]}};
+
+const mini=(items,y)=>items.map(([a,c],i)=>`<div class="card" style="top:${y+i*136}px;background:${c};padding:32px 40px">${a}</div>`).join("");
+const STILLS={
+"hikaye-1-karne":[1920,C.karne,()=>LOGO(230)+T(340,136,"2026'da yüzde kaç biz?")+V(1080,250,.5,"%?",.75)+S(1390,56,"10 soru, iki kişi. Aynı yılı mı yaşadınız?",1,"c")],
+"hikaye-2-whatsapp":[1920,C.chat,()=>LOGO(230)+T(340,132,"Kim daha çok “tamam.” yazıyor?")+V(1070,230,.3,"?",1)+S(1370,54,"Mesajlarınız cevaplasın. Dosya telefonundan çıkmaz.",1,"c")],
+"hikaye-3-anket":[1920,C.love,()=>LOGO(230)+T(360,140,"Bu yıl en çok kim trip attı?")+S(800,52,"Dürüst olun.")],
+"gonderi-1-kapak":[1350,C.karne,()=>T(80,140,"2026'da yüzde kaç biz?")+V(910,290,.5,"%?",.75)],
+"gonderi-2-nasil":[1350,C.daily,()=>T(90,110,"Aynı soruları ayrı ayrı cevaplayın.")+A(470,R,"Ece: “En çok Mert trip attı.”")+A(630,B,"Mert: “En çok Ece trip attı.”")+S(820,60,"Seçimler, ikiniz de cevaplayınca açılır.")+V(1130,140,0)],
+"gonderi-3-modlar":[1350,"#fff",()=>T(90,110,"6 modu var")+mini([["2026 Karnesi",C.karne],["Günlük Yaşam",C.daily],["Sevgi ve Romantizm",C.love],["Tatil ve Macera",C.travel],["Gelecek ve Para",C.future]],270)+`<div class="card" style="top:950px;background:#1a1030;color:#fff;padding:32px 40px">Gece Modu, 18+</div>`+S(1130,50,"İki telefonda canlı ya da tek telefonda.")],
+"gonderi-4-whatsapp":[1350,C.chat,()=>T(90,120,"İsterseniz WhatsApp da konuşsun.")+S(520,56,"Kim geç cevap veriyor, kim özür diliyor, kim gece yazıyor?")+`<div class="card" style="top:780px;display:block;font-size:50px;line-height:1.3">Mesajların telefonundan çıkmaz.<br><span style="font-weight:600">Sayfa açılınca interneti kapat, yine çalışır.</span></div>`],
+"gonderi-5-cagri":[1350,"#fff",()=>T(90,150,"Siz yüzde kaçsınız?")+V(760,270,.62,"%?",.75)+`<div class="pill" style="top:1120px">Link profilde</div>`],
+"profil-fotografi":[1080,"#fff",()=>`<svg style="position:absolute;left:190px;top:190px" width="700" viewBox="0 0 64 64"><circle cx="19" cy="20" r="13" fill="${R}"/><circle cx="45" cy="44" r="13" fill="${B}"/><path d="M47 10 17 54" stroke="#1a1030" stroke-width="7" stroke-linecap="round"/></svg>`]};
+const f=document.getElementById("f");
+function frame(id,t){f.style.height="1920px";for(const [d,bg,fn] of VIDEOS[id].scenes){if(t<d||fn===VIDEOS[id].scenes.at(-1)[2]){f.style.background=bg;f.innerHTML=fn(t);return}t-=d}}
+function still(id){const [h,bg,fn]=STILLS[id];f.style.height=h+"px";f.style.background=bg;f.innerHTML=fn();return h}
+const info=()=>({videos:Object.entries(VIDEOS).map(([id,v])=>({id,track:v.track,len:v.scenes.reduce((a,s)=>a+s[0],0)})),stills:Object.keys(STILLS)});
+</script>

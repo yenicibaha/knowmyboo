@@ -10,3 +10,4 @@ Couples quiz with six modes, live two-phone rooms, Turkish and Spanish, and an i
 - `/whatsapp` has its own CSP with no connections and no remote images. Keep counters off that page.
 - `node dev.js` serves everything on http://localhost:4031.
 - `./deploy.sh` tests and deploys; `./stats.sh` prints anonymous daily event counts.
+- `pr/`: launch kit. Texts are in `pr/metinler.md`; `node pr/source/build.mjs stills|screens|<video id>` renders the media.
