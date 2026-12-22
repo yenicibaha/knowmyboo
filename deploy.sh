@@ -21,7 +21,7 @@ set -e
 cd ~/apps/yuzdekacbiz
 rm -rf public server && tar -xzf -
 for i in web rooms; do docker tag yuzdekacbiz-\$i yuzdekacbiz-\$i:previous 2>/dev/null || true; done
-docker compose build -q
+docker compose build -q --pull --no-cache
 docker run --rm --network none yuzdekacbiz-web caddy validate --config /etc/caddy/Caddyfile 2>&1 | tail -1
 docker run --rm --user 0 --entrypoint chown -v yuzdekacbiz_counts:/c yuzdekacbiz-web -R 1000:1000 /c
 docker compose up -d --remove-orphans 2>&1 | tail -1
