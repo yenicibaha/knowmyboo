@@ -1,23 +1,9 @@
 // Pure logic: quiz links, scoring, WhatsApp export parsing and chat statistics.
 // Nothing in this file touches the network or the DOM.
+import { MODES } from "./content.js";
 
 export const YEAR = 2026;
 const NAME_MAX = 24;
-
-// {a} is the person who starts the quiz, {b} is the partner. Both answer every
-// question from the same list; the score is how often they picked the same option.
-export const QUESTIONS = [
-  { q: "Bu yıl en çok kim trip attı?", o: ["{a}", "{b}"] },
-  { q: "Kavgadan sonra ilk adımı genelde kim attı?", o: ["{a}", "{b}", "Kimse, konu unutuldu"] },
-  { q: "2026'da en çok neye para harcadınız?", o: ["Yemek", "Gezme", "Kıyafet", "Nereye gitti bilmiyoruz"] },
-  { q: "“5 dakikaya hazırım” deyip en çok kim bekletti?", o: ["{a}", "{b}"] },
-  { q: "Yılın kavga konusu neydi?", o: ["Geç cevap vermek", "Kıskançlık", "Ne yiyeceğiz", "Aileler"] },
-  { q: "Kim daha kıskanç?", o: ["{a}", "{b}"] },
-  { q: "İkinizi en iyi hangisi anlatıyor?", o: ["Evde dizi", "Dışarıda kahve", "Ani yolculuk", "Aynı odada iki telefon"] },
-  { q: "2027'de ilk ne olur?", o: ["Tatile gidilir", "Tatil planlanır, gidilmez", "Büyük bir karar alınır", "Aynen devam"] },
-  { q: "Bu soru {a} hakkında: 2027'den en çok ne istiyor?", o: ["Para", "Huzur", "Tatil", "Daha çok ilgi"] },
-  { q: "Bu soru {b} hakkında: 2027'den en çok ne istiyor?", o: ["Para", "Huzur", "Tatil", "Daha çok ilgi"] },
-];
 
 export const fill = (s, a, b) => s.replace(/\{([ab])\}/g, (_, k) => (k === "a" ? a : b));
 
@@ -29,47 +15,72 @@ export function encodeLink(data) {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-const validAnswers = (x) =>
-  Array.isArray(x) && x.length === QUESTIONS.length &&
-  x.every((v, i) => Number.isInteger(v) && v >= 0 && v < QUESTIONS[i].o.length);
+const validAnswers = (x, qs) =>
+  Array.isArray(x) && x.length === qs.length &&
+  x.every((v, i) => Number.isInteger(v) && v >= 0 && v < qs[i].o.length);
 
-// Links are untrusted input: anything malformed returns null.
+// Links are untrusted input: anything malformed returns null. A link without "m" is an older 2026 one.
 export function decodeLink(text) {
   try {
     if (!text || text.length > 2000) return null;
     const bin = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
     const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-    const a = cleanName(d.a), b = cleanName(d.b);
-    if (d.v !== 1 || !a || !b || !validAnswers(d.x)) return null;
-    if (d.y !== undefined && !validAnswers(d.y)) return null;
-    return { v: 1, a, b, x: d.x, ...(d.y ? { y: d.y } : {}) };
+    const a = cleanName(d.a), b = cleanName(d.b), m = d.m ?? "karne";
+    // Night answers never travel in links.
+    if (d.v !== 1 || !a || !b || m === "night" || !Object.hasOwn(MODES, m)) return null;
+    const qs = MODES[m].questions;
+    if (!validAnswers(d.x, qs) || (d.y !== undefined && !validAnswers(d.y, qs))) return null;
+    return { v: 1, m, a, b, x: d.x, ...(d.y ? { y: d.y } : {}) };
   } catch {
     return null;
   }
 }
 
+// ---------------------------------------------------------------- Live rooms
+
+export const newGame = () => ({ names: ["", ""], g: 0, mode: null, q: 0, picks: [[], []] });
+
+// Both phones replay the same ordered log through this function, so they always agree.
+// Repeated or stale messages change nothing, which makes reconnecting safe.
+export function reduce(s, from, m) {
+  if (m.t === "name") {
+    const names = [...s.names]; names[from] = cleanName(m.n);
+    return { ...s, names };
+  }
+  if (m.t === "start" && Number.isInteger(m.g) && m.g === s.g + 1 && Object.hasOwn(MODES, m.mode))
+    return { ...s, g: m.g, mode: m.mode, q: 0, picks: [[], []] };
+  if (m.g !== s.g || m.q !== s.q || !s.mode) return s;
+  const qs = MODES[s.mode].questions;
+  if (m.t === "pick" && s.picks[from][s.q] === undefined && Number.isInteger(m.n) && m.n >= 0 && m.n < qs[s.q]?.o.length) {
+    const picks = s.picks.map((p) => [...p]); picks[from][s.q] = m.n;
+    return { ...s, picks };
+  }
+  if (m.t === "next" && s.picks[0][s.q] !== undefined && s.picks[1][s.q] !== undefined) return { ...s, q: s.q + 1 };
+  return s;
+}
+
 export const score = (x, y) => Math.round((x.filter((v, i) => v === y[i]).length / x.length) * 100);
 
 export function verdict(pct) {
-  if (pct === 100) return { grade: "Pekiyi", line: "Aynı kişisiniz. Biriniz fazla." };
-  if (pct >= 80) return { grade: "Pekiyi", line: "Ruh ikizi, ama sinir bozucu türden." };
-  if (pct >= 60) return { grade: "İyi", line: "Aynı dizi, farklı bölüm." };
-  if (pct >= 40) return { grade: "Orta", line: "Aynı masada iki ayrı sohbet." };
-  if (pct >= 20) return { grade: "Geçer", line: "Siz tanıştınız mı?" };
-  return { grade: "Zayıf", line: "Linki yanlış kişiye atmış olabilirsin." };
+  if (pct === 100) return { grade: ["Pekiyi", "Sobresaliente"], line: ["Aynı kişisiniz. Biriniz fazla.", "Son la misma persona. Sobra uno."] };
+  if (pct >= 80) return { grade: ["Pekiyi", "Sobresaliente"], line: ["Ruh ikizi, ama sinir bozucu türden.", "Almas gemelas, de las insoportables."] };
+  if (pct >= 60) return { grade: ["İyi", "Notable"], line: ["Aynı dizi, farklı bölüm.", "La misma serie, distinto capítulo."] };
+  if (pct >= 40) return { grade: ["Orta", "Bien"], line: ["Aynı masada iki ayrı sohbet.", "Dos conversaciones en la misma mesa."] };
+  if (pct >= 20) return { grade: ["Geçer", "Suficiente"], line: ["Siz tanıştınız mı?", "¿Ustedes se conocen?"] };
+  return { grade: ["Zayıf", "Insuficiente"], line: ["Zıt kutuplar dedik, bu kadarını beklemedik.", "Polos opuestos, pero no tanto."] };
 }
 
 // ---------------------------------------------------------------- WhatsApp
 
 const MARKS = /[\u200e\u200f\u202a-\u202e\ufeff]/g;
 const DATE = String.raw`(\d{1,4})[./-](\d{1,2})[./-](\d{2,4})`;
-const HALF = String.raw`(?:(ÖÖ|ÖS|AM|PM|a\.?m\.?|p\.?m\.?)\s*)?`;
+const HALF = String.raw`(?:(ÖÖ|ÖS|AM|PM|a\.?\s?m\.?|p\.?\s?m\.?)\s*)?`;
 const TIME = String.raw`${HALF}(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?\s*${HALF}`;
 const LINE = new RegExp(String.raw`^\[?${DATE},?\s+${TIME}(?:\]\s*|\s*[-–]\s+)(.*)$`, "i");
 
-const MEDIA = /^<?(?:medya|görüntü|resim|fotoğraf|video|ses|çıkartma|gif|belge|kişi kartı|media|image|video note|audio|sticker|document|contact card)[^<>\n]{0,20}(?:dahil edilmedi|atlandı|omitted)>?$/i;
-const DELETED = /^(?:bu mesaj silindi|bu mesajı sildiniz|this message was deleted|you deleted this message)\.?$/i;
-const SYSTEM = /uçtan uca şifreli|end-to-end encrypted|güvenlik kodu|security code|(?:sesli|görüntülü) arama|missed (?:voice|video) call/i;
+const MEDIA = /^<?(?:medya|görüntü|resim|fotoğraf|video|ses|çıkartma|gif|belge|kişi kartı|media|image|video note|audio|sticker|document|contact card)[^<>\n]{0,20}(?:dahil edilmedi|atlandı|omitted)>?$|^<?(?:multimedia|imagen|video|audio|sticker|gif|documento|tarjeta de contacto)[^<>\n]{0,20}omitid[oa]>?$/i;
+const DELETED = /^(?:bu mesaj silindi|bu mesajı sildiniz|this message was deleted|you deleted this message|se eliminó este mensaje|eliminaste este mensaje)\.?$/i;
+const SYSTEM = /uçtan uca şifreli|end-to-end encrypted|cifrad[oa]s de extremo a extremo|código de seguridad|llamada perdida|güvenlik kodu|security code|(?:sesli|görüntülü) arama|missed (?:voice|video) call/i;
 
 export function parseChat(text) {
   const raw = [];
@@ -117,14 +128,16 @@ export function pickPair(messages) {
 
 const lower = (s) => s.toLocaleLowerCase("tr");
 const TRIP = new Set(["tamam", "neyse", "peki", "iyi", "tmm", "ok", "sen bilirsin", "fark etmez", "farketmez",
-  "yok bir şey", "yok bi şey", "yok bişey", "bir şey yok", "bi şey yok", "boşver", "boş ver", "hıhı"]);
-const SORRY = /özür dile|özür|pardon|kusura bakma|affet/;
-const LOVE = /seni (?:çok )?seviyorum|aşkım|sevgilim|canım|bebeğim|hayatım/;
-const LAUGH = /(?:[ah]{4,}|(?:ha){2,}|(?:sj){2,}|[asdfghjklş]{7,}|😂|🤣)/;
+  "yok bir şey", "yok bi şey", "yok bişey", "bir şey yok", "bi şey yok", "boşver", "boş ver", "hıhı",
+  "vale", "nada", "da igual", "como quieras", "no pasa nada", "no importa"]);
+const SORRY = /özür dile|özür|pardon|kusura bakma|affet|perdón|perdona|lo siento|disculpa/;
+const LOVE = /seni (?:çok )?seviyorum|aşkım|sevgilim|canım|bebeğim|hayatım|te quiero|te amo|mi amor|cariño|mi vida/;
+const LAUGH = /(?:[ah]{4,}|(?:ha){2,}|(?:ja){2,}|(?:sj){2,}|[asdfghjklş]{7,}|😂|🤣)/;
 const EMOJI = /\p{Extended_Pictographic}(?:\ufe0f|\p{Emoji_Modifier}|\u200d\p{Extended_Pictographic})*/gu;
 const STOP = new Set(("ama ben sen biz siz bir bi bu şu o da de ki mi mı mu mü ne ve ile için çok daha var yok gibi evet hayır " +
   "tamam şey sonra şimdi bana sana beni seni benim senin olur oldu olsun neden nasıl kadar diye değil ya yani işte hiç her " +
-  "https http www com medya dahil edilmedi mesaj düzenlendi").split(" "));
+  "https http www com medya dahil edilmedi mesaj düzenlendi " +
+  "que qué los las una uno con por para pero como cómo más muy del este esta eso todo sin sus sí tú mis les nos hay fue ser estoy está").split(" "));
 
 const median = (v) => {
   if (!v.length) return 0;
@@ -135,15 +148,15 @@ const topOf = (map) => [...map].sort((x, y) => y[1] - x[1])[0]?.[0] ?? null;
 const HOUR = 3600e3;
 
 export const METRICS = [
-  { id: "trip", q: "Kim daha çok “tamam.” ve “neyse” yazıyor?", label: "Trip şampiyonu", unit: "kez" },
-  { id: "sorry", q: "Kim daha çok özür diliyor?", label: "En çok özür dileyen", unit: "kez" },
-  { id: "morning", q: "Güne ilk mesajı genelde kim atıyor?", label: "Günü başlatan", unit: "gün" },
-  { id: "slow", q: "Kim daha geç cevap veriyor?", label: "Geç cevap veren", unit: "dk" },
-  { id: "night", q: "Gece 2'den sonra kim daha çok yazıyor?", label: "Gece kuşu", unit: "mesaj" },
-  { id: "love", q: "Kim daha çok “aşkım”, “canım” diyor?", label: "Romantik olan", unit: "kez" },
-  { id: "laugh", q: "Kim daha çok gülüyor?", label: "En çok gülen", unit: "kez" },
-  { id: "deleted", q: "Kim daha çok mesaj siliyor?", label: "Mesaj silen", unit: "kez" },
-  { id: "messages", q: "Kim daha çok yazıyor?", label: "Çenesi düşük olan", unit: "mesaj" },
+  { id: "trip", q: ["Kim daha çok “tamam.” ve “neyse” yazıyor?", "¿Quién escribe más “vale.” y “nada”?"], label: ["Trip şampiyonu", "Rey del drama"], unit: ["kez", "veces"] },
+  { id: "sorry", q: ["Kim daha çok özür diliyor?", "¿Quién pide más perdón?"], label: ["En çok özür dileyen", "Quien más se disculpa"], unit: ["kez", "veces"] },
+  { id: "morning", q: ["Güne ilk mesajı genelde kim atıyor?", "¿Quién suele escribir primero cada día?"], label: ["Günü başlatan", "Quien abre el día"], unit: ["gün", "días"] },
+  { id: "slow", q: ["Kim daha geç cevap veriyor?", "¿Quién tarda más en responder?"], label: ["Geç cevap veren", "Responde tarde"], unit: ["dk", "min"] },
+  { id: "night", q: ["Gece 2'den sonra kim daha çok yazıyor?", "¿Quién escribe más después de las 2?"], label: ["Gece kuşu", "Búho nocturno"], unit: ["mesaj", "mensajes"] },
+  { id: "love", q: ["Kim daha çok “aşkım”, “canım” diyor?", "¿Quién dice más “mi amor” y “te quiero”?"], label: ["Romantik olan", "Más romántico"], unit: ["kez", "veces"] },
+  { id: "laugh", q: ["Kim daha çok gülüyor?", "¿Quién se ríe más?"], label: ["En çok gülen", "Quien más se ríe"], unit: ["kez", "veces"] },
+  { id: "deleted", q: ["Kim daha çok mesaj siliyor?", "¿Quién borra más mensajes?"], label: ["Mesaj silen", "Borra mensajes"], unit: ["kez", "veces"] },
+  { id: "messages", q: ["Kim daha çok yazıyor?", "¿Quién escribe más?"], label: ["Çenesi düşük olan", "Habla más"], unit: ["mesaj", "mensajes"] },
 ];
 
 export function analyze(all, pair, year = null) {

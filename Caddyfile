@@ -2,10 +2,15 @@
 	admin off
 	auto_https off
 	persist_config off
+	# The shared proxy sits on a private Docker network and sets the real client address.
+	servers {
+		trusted_proxies static private_ranges
+	}
 }
 :8080 {
 	root * /srv
-	encode gzip
+	@static not path /api/*
+	encode @static gzip
 
 	# Anonymous counter: only the event path and time are written, no IP, headers or query.
 	log {
@@ -26,8 +31,8 @@
 			}
 		}
 	}
-	@event path /c/visit /c/start /c/send /c/partner /c/finish /c/share
-	@unlogged not path /c/visit /c/start /c/send /c/partner /c/finish /c/share /whatsapp
+	@event path /c/visit /c/live /c/start /c/send /c/partner /c/finish /c/share
+	@unlogged not path /c/visit /c/live /c/start /c/send /c/partner /c/finish /c/share /whatsapp
 	log_skip @unlogged
 
 	header {
@@ -44,6 +49,7 @@
 
 	respond @event 204
 	respond /health 200
+	reverse_proxy /api/* rooms:3000
 	rewrite /whatsapp /whatsapp.html
 	file_server
 }

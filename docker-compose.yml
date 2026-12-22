@@ -18,8 +18,26 @@ services:
       interval: 30s
       timeout: 3s
       retries: 3
-    networks: [games_proxy]
+    networks: [games_proxy, inner]
+  # Live rooms: relays encrypted messages between two phones, memory only.
+  rooms:
+    build: { context: ., dockerfile: server/Dockerfile }
+    image: yuzdekacbiz-rooms
+    container_name: yuzdekacbiz-rooms
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.25
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    networks: [inner]
 networks:
+  inner:
   games_proxy:
     external: true
 volumes:

@@ -1,7 +1,8 @@
 // Draws the 1080x1920 share card locally on a canvas.
-const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const FONT = 'ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+export const RED = "#ff4b3a", BLUE = "#3d5afe", INK = "#1a1030";
 
-function fit(c, text, max, size, weight = 900) {
+function fit(c, text, max, size, weight = 800) {
   do c.font = `${weight} ${size}px ${FONT}`; while (c.measureText(text).width > max && (size -= 2) > 20);
   return size;
 }
@@ -13,38 +14,46 @@ function wrap(c, text, max) {
   }
   return lines;
 }
-
-export function drawCard({ title, names, big, grade, line, rows, host }) {
-  const el = document.createElement("canvas");
-  el.width = 1080; el.height = 1920;
-  const c = el.getContext("2d");
-  c.fillStyle = "#143d33"; c.fillRect(0, 0, 1080, 1920);
-  c.fillStyle = "#f3f8f5"; c.textAlign = "center";
-  fit(c, "Yüzde Kaç Biz?", 900, 76); c.fillText("Yüzde Kaç Biz?", 540, 190);
-  c.fillStyle = "#fff"; c.beginPath(); c.roundRect(80, 260, 920, 1390, 14); c.fill();
-
-  c.textAlign = "left"; c.fillStyle = "#17231f";
-  fit(c, title, 780, 58); c.fillText(title, 150, 365);
-  c.fillStyle = "#5a6b65"; fit(c, names, 780, 42, 600); c.fillText(names, 150, 428);
-
-  c.save(); c.translate(540, 640); c.rotate(-0.06); c.textAlign = "center"; c.fillStyle = "#d42a20";
-  const size = fit(c, big, 620, 250); c.fillText(big, 0, size * 0.34);
-  c.strokeStyle = "#d42a20"; c.lineWidth = 9; c.lineCap = "round";
-  c.beginPath(); c.ellipse(0, 0, 390, 158, 0.03, 0.5, 6.5); c.stroke(); c.restore();
-
-  c.textAlign = "center"; c.fillStyle = "#d42a20";
-  fit(c, grade, 780, 48, 800); c.fillText(grade, 540, 880);
-  c.fillStyle = "#17231f"; c.font = `700 46px ${FONT}`;
-  wrap(c, line, 780).slice(0, 2).forEach((l, i) => c.fillText(l, 540, 950 + i * 58));
-
-  rows.slice(0, 5).forEach(([k, v], i) => {
-    const y = 1070 + i * 112;
-    c.fillStyle = "#cfe0ea"; c.fillRect(150, y, 780, 3);
-    c.fillStyle = "#5a6b65"; c.textAlign = "left"; fit(c, k, 400, 36, 600); c.fillText(k, 150, y + 70);
-    c.fillStyle = "#17231f"; c.textAlign = "right"; fit(c, v, 360, 42, 800); c.fillText(v, 930, y + 70);
+function circles(r, overlap, dark) {
+  const el = document.createElement("canvas"); el.width = 1080; el.height = r * 2 + 4;
+  const c = el.getContext("2d"), d = r * 1.62 * (1 - overlap);
+  [[RED, 540 - d / 2], [BLUE, 540 + d / 2]].forEach(([color, x], i) => {
+    if (i) c.globalCompositeOperation = dark ? "screen" : "multiply";
+    c.fillStyle = color; c.beginPath(); c.arc(x, r + 2, r, 0, 7); c.fill();
+    // Multiply paints over transparent pixels too, so nothing else is needed outside the overlap.
   });
+  return el;
+}
 
-  c.textAlign = "center"; c.fillStyle = "#ffd34e"; c.font = `800 52px ${FONT}`; c.fillText("Siz yüzde kaçsınız?", 540, 1745);
-  c.fillStyle = "#b9d2c8"; fit(c, host, 900, 36, 600); c.fillText(host, 540, 1810);
+export function drawCard({ title, names, big, overlap, grade, line, rows = [], host, ask, bg, dark }) {
+  const el = document.createElement("canvas"); el.width = 1080; el.height = 1920;
+  const c = el.getContext("2d"), ink = dark ? "#fff" : INK, r = rows.length ? 205 : 290, top = rows.length ? 320 : 440;
+  c.fillStyle = bg; c.fillRect(0, 0, 1080, 1920);
+  c.textAlign = "center"; c.fillStyle = ink;
+  fit(c, title, 900, 68); c.fillText(title, 540, 220);
+  c.drawImage(circles(r, overlap, dark), 0, top);
+  c.fillStyle = dark ? INK : "#fff"; const s = fit(c, big, r * 1.75, rows.length ? 170 : 260, 900); c.fillText(big, 540, top + r + s * 0.35);
+
+  let y = top + r * 2 + 90;
+  names.forEach((n, i) => {
+    c.textAlign = i ? "left" : "right"; c.fillStyle = ink; const f = fit(c, n, 330, 50);
+    const w = c.measureText(n).width, x = i ? 640 : 440;
+    c.fillText(n, x, y);
+    c.fillStyle = i ? BLUE : RED; c.beginPath(); c.arc(i ? x - 34 : x + 34, y - f * 0.34, 17, 0, 7); c.fill();
+  });
+  c.textAlign = "center"; c.fillStyle = ink;
+  y += rows.length ? 95 : 180; fit(c, grade, 900, rows.length ? 54 : 84, 900); c.fillText(grade, 540, y);
+  c.font = `650 ${rows.length ? 42 : 50}px ${FONT}`;
+  wrap(c, line, 860).slice(0, 2).forEach((l) => { y += 62; c.fillText(l, 540, y); });
+
+  y += 60;
+  rows.slice(0, 5).forEach(([k, v]) => {
+    c.fillStyle = "#fff"; c.beginPath(); c.roundRect(90, y, 900, 92, 26); c.fill();
+    c.fillStyle = INK; c.textAlign = "left"; fit(c, k, 470, 36, 600); c.fillText(k, 130, y + 59);
+    c.textAlign = "right"; fit(c, v, 350, 40, 800); c.fillText(v, 950, y + 60);
+    y += 106;
+  });
+  c.textAlign = "center"; c.fillStyle = ink; fit(c, ask, 900, 48); c.fillText(ask, 540, 1745);
+  c.globalAlpha = 0.75; fit(c, host, 900, 34, 600); c.fillText(host, 540, 1805);
   return new Promise((ok) => el.toBlob(ok, "image/png"));
 }

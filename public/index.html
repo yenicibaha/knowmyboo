@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Yüzde Kaç Biz? 2026 Çift Karnesi</title>
-<meta name="description" content="10 soru, iki kişi, tek yüzde. 2026 çift karnenizi çıkarın.">
-<meta name="theme-color" content="#143d33">
+<title>Yüzde Kaç Biz? Çift oyunu</title>
+<meta name="description" content="6 mod, iki telefon, tek yüzde. Ne kadar aynı düşünüyorsunuz?">
+<meta name="theme-color" content="#ffffff">
 <meta name="referrer" content="no-referrer">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Yüzde Kaç Biz? 2026 Çift Karnesi">
-<meta property="og:description" content="Karnemizin yarısını doldurdum. Sıra sende.">
+<meta property="og:title" content="Yüzde Kaç Biz?">
+<meta property="og:description" content="Ne kadar aynı düşünüyoruz? Sıra sende.">
 <meta property="og:image" content="https://yuzdekacbiz.92-5-50-141.sslip.io/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -18,8 +18,13 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header><a href="/" id="home">Yüzde Kaç Biz?</a></header>
+<header>
+  <a href="/" id="home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="19" cy="20" r="13" fill="#ff4b3a"/><circle cx="45" cy="44" r="13" fill="#3d5afe"/><path d="M47 10 17 54" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg><span>Yüzde Kaç Biz?</span></a>
+  <button type="button" id="music" class="tool"></button>
+  <button type="button" id="lang" class="tool"></button>
+</header>
 <main id="app"><noscript>Bu oyun için JavaScript gerekiyor.</noscript></main>
+<dialog id="sheet"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="/app.js"></script>
 </body>
