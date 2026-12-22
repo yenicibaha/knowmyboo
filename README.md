@@ -11,4 +11,5 @@ Couples quiz with nine modes (one self-written), a guessing round, live two-phon
 - `./deploy.sh` tests, deploys, checks health and rolls back on failure. `./stats.sh` prints anonymous daily counts.
 - `npm test` runs unit, hostile-input and privacy tests. `node test/e2e.mjs [address]` plays every flow in a real browser.
 - `node dev.js` serves everything on http://localhost:4031 with the production policies.
+- `videolar`, `gorseller` and `ekranlar` in `pr/` are not in git; keep the folder or its ZIP backed up.
 - `pr/`: launch kit. Texts are in `pr/metinler.md`; `node pr/source/build.mjs` renders the media.
