@@ -134,8 +134,8 @@ function restart() { if (ON_WHATSAPP) return location.assign("/"); history.repla
 // ---------------------------------------------------------------- WhatsApp
 
 function waIntro() {
-  const both = h("input", { type: "checkbox" });
   const err = h("p", { className: "err", role: "alert" });
+  const both = h("input", { type: "checkbox", onchange: () => (err.textContent = "") });
   const file = h("input", { type: "file", accept: ".txt,.zip,text/plain,application/zip", hidden: true, onchange: () => file.files[0] && load(() => readExport(file.files[0])) });
   const pick = btn("Sohbet dosyasını seç", () => {
     if (!both.checked) { err.textContent = "Önce ikinizin de istediğini onayla."; both.focus(); return; }

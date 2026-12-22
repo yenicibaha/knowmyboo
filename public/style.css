@@ -21,6 +21,7 @@ button:active{transform:translateY(1px)}
 .ghost{background:none;text-align:center}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+h1:focus-visible,h2:focus-visible{outline:0}
 label{display:grid;gap:6px;font-weight:700}
 input[type=text]{font:inherit;font-size:19px;width:100%;padding:13px 14px;border-radius:12px;border:2px solid transparent;background:var(--paper);color:var(--ink)}
 .check{display:flex;gap:12px;align-items:flex-start;font-weight:500;cursor:pointer}
