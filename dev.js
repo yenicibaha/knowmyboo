@@ -16,6 +16,6 @@ createServer(async (req, res) => {
   try {
     let data = await readFile(join(import.meta.dirname, "public", file));
     if (extname(file) === ".html") data = data.toString().replaceAll("__DOMAIN__", "localhost:4031").replace(/<!--CONTACT-->.*?<!--\/CONTACT-->/s, "");
-    res.writeHead(200, { "Content-Type": types[extname(file)] ?? "application/octet-stream", "Cache-Control": "no-cache", "Cross-Origin-Opener-Policy": "same-origin", "Content-Security-Policy": ["/whatsapp.html", "/chat-worker.js"].includes(file) ? chat : rest }).end(data);
+    res.writeHead(200, { "Content-Type": types[extname(file)] ?? "application/octet-stream", "Cache-Control": file === "/ping.css" ? "no-store" : "no-cache", "Cross-Origin-Opener-Policy": "same-origin", "Content-Security-Policy": ["/whatsapp.html", "/chat-worker.js"].includes(file) ? chat : rest }).end(data);
   } catch { res.writeHead(404).end(); }
 }).listen(Number(process.env.PORT) || 4031, "127.0.0.1");

@@ -60,7 +60,8 @@ const tests = {
     await p.js("K('Kim Daha?');K('İki telefonda');document.querySelector('main input').value='Ece';K('Oda kur');await U(()=>document.querySelector('.code'));K('Daveti gönder');await U(()=>window.shared)");
     await q.open(await p.js("return shared.url")); await q.js("document.querySelector('main input').value='Mert';K('Odaya gir')"); for (const x of [p, q]) await x.js("await U(()=>document.querySelector('.opt'))");
     assert.match(await p.js("return T()"), /1\. adım/);
-    await p.js("document.querySelectorAll('.opt')[0].click()"); assert.match(await p.js("return T()"), /Cevabın alındı/); assert.equal(await p.js("return document.querySelectorAll('.opt.a:disabled').length"), 1); await snap(p, "tap-got");
+    // Read in the same step as the tap: this state lasts only 0.65 seconds.
+    assert.match(await p.js("document.querySelectorAll('.opt')[0].click();return document.querySelectorAll('.opt.a:disabled').length+T()"), /^1[\s\S]*Cevabın alındı/); await snap(p, "tap-got");
     await p.js("await U(()=>T().includes('2. adım'))"); assert.match(await p.js("return T()"), /Senin cevabın:\s*Ece/); await snap(p, "tap-guess");
     // Mert's finger is down while Ece finishes, which redraws his screen.
     const [x, y] = await q.js("const r=document.querySelectorAll('.opt')[1].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]"), mouse = (type) => q.cdp("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mousePressed" ? 1 : 0, clickCount: 1 });
@@ -105,17 +106,40 @@ const tests = {
     await p.js("await U(()=>T().includes('400 mesaj'))"); assert.doesNotMatch(await p.js("return [...document.querySelectorAll('input')].map(i=>i.value).join()"), /532/);
     await p.js("K('yılını say');let n=0;await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('fieldset'))b?.click();return document.querySelector('fieldset')})");
     // The spare readers are the only thing the page may load, and only when it is back online.
-    assert.deepEqual(p.requests.slice(before).filter((u) => !u.startsWith("blob:") && !/\/(chat-worker|chat)\.js$/.test(u)), []);
+    assert.deepEqual(p.requests.slice(before).filter((u) => !u.startsWith("blob:") && !/\/(chat-worker\.js|chat\.js|ping\.css\?\d+)$/.test(u)), []);
     assert.equal(await p.js("return JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage})"), "{}{}"); await snap(p, "wa-result");
-    const proof = () => p.js("return [...document.querySelectorAll('.proof b')].map(b=>b.innerText+(b.className?'!':'')).join()"); assert.equal(await proof(), "kapalı,0,yok,bellekten silindi");
+    const proof = () => p.js("return [...document.querySelectorAll('.proof b')].map(b=>b.innerText+(b.className?'!':'')).join()"); assert.match(await proof(), /^\d+ kez, hepsi başarısız,0,yok,bellekten silindi$/);
     await p.js("document.querySelector('.proof').scrollIntoView({block:'center'})"); await snap(p, "wa-evidence");
     // A second chat works without reconnecting, and the evidence notices when something is stored.
     const finish = "K('yılını say');await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('fieldset'))b?.click();return document.querySelector('fieldset')})";
-    await p.js("K('Bitirdim');K('Başka sohbet say')"); await agree(); await give(f); await p.js("await U(()=>T().includes('400 mesaj'));localStorage.setItem('leak','1');" + finish); assert.equal(await proof(), "kapalı,0,değişiklik var!,bellekten silindi"); await p.js("localStorage.removeItem('leak')");
+    await p.js("K('Bitirdim');K('Başka sohbet say')"); await agree(); await give(f); await p.js("await U(()=>T().includes('400 mesaj'));localStorage.setItem('leak','1');" + finish); assert.match(await proof(), /^\d+ kez, hepsi başarısız,0,değişiklik var!,bellekten silindi$/); await p.js("localStorage.removeItem('leak')");
     // The internet returns: the result goes first, then the page itself, and Back does not bring it back.
     await net(true); await p.js("await U(()=>T().includes('Ana sayfa açılıyor'))"); assert.doesNotMatch(await p.js("return T()"), /Ece|400/);
     await new Promise((r) => setTimeout(r, 2600)); assert.match(await p.js("return location.pathname+location.hash+T()"), /^\/Sohbetin silindi/); await snap(p, "wa-home");
     await p.js("K('Tamam')"); assert.doesNotMatch(await p.js("return T()"), /Sohbetin silindi/); await p.js("history.back();await W(600)").catch(() => {}); assert.doesNotMatch(await p.js("return document.body.innerText"), /400|Trip şampiyonu/); return p;
+  },
+  // A Mac with a dock: the browser keeps saying "online" and reports nothing when Wi-Fi goes off. Requests just hang.
+  async "WhatsApp on a computer that always looks online, close-the-tab notice"() {
+    const p = await b.page({ width: 1280, height: 850, dpr: 1 });
+    await p.cdp("Page.addScriptToEvaluateOnNewDocument", { source: "Object.defineProperty(navigator,'onLine',{get:()=>true});for(const t of ['online','offline'])addEventListener(t,e=>e.stopImmediatePropagation(),true)" });
+    await p.open(base + "/whatsapp"); const net = (on) => p.cdp("Network.emulateNetworkConditions", { offline: !on, latency: 0, downloadThroughput: on ? -1 : 0, uploadThroughput: on ? -1 : 0 });
+    await p.js("K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click();K('Devam et');await W(2500)"); assert.match(await p.js("return T()"), /İnternet açık[\s\S]*Wi-Fi simgesine/); assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0); await snap(p, "mac-online");
+    await net(false); await p.js("await U(()=>document.querySelector('input[type=file]'),7000)"); await snap(p, "mac-offline");
+    const f = join(mkdtempSync(join(tmpdir(), "chat-")), "chat.txt"); writeFileSync(f, Array.from({ length: 300 }, (_, i) => `${String((i % 27) + 1).padStart(2, "0")}.03.2026 ${String((i % 14) + 9).padStart(2, "0")}:10 - ${i % 3 ? "Ece" : "Mert"}: tamam`).join("\n"));
+    const { root } = await p.cdp("DOM.getDocument"), { nodeId } = await p.cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" }); await p.cdp("DOM.setFileInputFiles", { nodeId, files: [f] });
+    await p.js("await U(()=>T().includes('300 mesaj'));K('yılını say');await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('fieldset'))b?.click();return document.querySelector('fieldset')})");
+    const tries = () => p.js("return parseInt(document.querySelector('.proof b').innerText)"), one = await tries(); assert.ok(one >= 1);
+    await p.js("await W(12500)"); assert.equal(await p.js("return document.getElementById('sheet').open"), false); assert.ok((await tries()) > one, "the counter keeps counting");
+    await p.js("await U(()=>document.getElementById('sheet').open,4000)"); assert.match(await p.js("return document.getElementById('sheet').innerText"), /Sistem yeniden başlatıldı\s+Şimdi sekmeyi kapatın/); await snap(p, "mac-restart");
+    await p.js("K('Kartı kaydet');await U(()=>window.shared?.files?.[0].size>10000)"); assert.equal(await p.js("return document.getElementById('sheet').open"), false);
+    // No event tells the page that the internet is back, so the next try has to notice.
+    await net(true); await p.js("await U(()=>T().includes('Ana sayfa açılıyor'),4000)"); assert.doesNotMatch(await p.js("return T()"), /Ece|300/); await new Promise((r) => setTimeout(r, 2800)); assert.match(await p.js("return T()"), /^Sohbetin silindi/); return p;
+  },
+  async "WhatsApp when the connection dies silently and requests hang"() {
+    const p = await b.page(); await p.cdp("Page.addScriptToEvaluateOnNewDocument", { source: "Object.defineProperty(navigator,'onLine',{get:()=>true})" }); await p.open(base + "/whatsapp"); await p.js("await W(600)");
+    await p.cdp("Fetch.enable", { patterns: [{ urlPattern: "*/ping.css*" }] }); assert.equal(await (await fetch(base + "/ping.css")).headers.get("cache-control"), "no-store"); assert.equal(await (await fetch(base + "/whatsapp")).headers.get("cache-control"), "no-cache");
+    await p.js("K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click();K('Devam et');await W(1500)"); assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0); await p.js("await U(()=>document.querySelector('input[type=file]'),6000)");
+    await p.cdp("Fetch.disable"); await p.js("await U(()=>T().includes('İnternet açık')&&!document.querySelector('input[type=file]'),6000)"); return p;
   },
   async "English: menu, game, result, agreement, sample chat, privacy page"() {
     const p = await b.page({ width: 320, height: 700 }); await p.open(base); await p.js("document.getElementById('lang').click()"); await snap(p, "lang-menu"); await p.js("K('English')"); assert.match(await p.js("return T()"), /How alike are we/); await snap(p, "en-home");
@@ -140,5 +164,5 @@ const tests = {
   },
 };
 let bad = 0;
-await Promise.all(Object.entries(tests).map(async ([name, run]) => { try { const p = await run(); assert.deepEqual(p.errors, []); console.log("ok  ", name); } catch (e) { bad++; console.log("FAIL", name, "\n    ", String(e.message).slice(0, 700)); } }));
+await Promise.all(Object.entries(tests).filter(([name]) => name.includes(process.argv[3] ?? "")).map(async ([name, run]) => { try { const p = await run(); assert.deepEqual(p.errors, []); console.log("ok  ", name); } catch (e) { bad++; console.log("FAIL", name, "\n    ", String(e.message).slice(0, 700)); } }));
 b.close(); dev?.kill(); process.exit(bad ? 1 : 0);

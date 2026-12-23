@@ -81,6 +81,7 @@ if (what === "screens") {
       // A made-up chat, given the way a real one is: agreement, internet off, file, result with the evidence panel.
       const chat = join(mkdtempSync(join(tmpdir(), "ykb-chat-")), "chat.txt"); writeFileSync(chat, demoChat("tr"));
       const net = (on) => p.cdp("Network.emulateNetworkConditions", { offline: !on, latency: 0, downloadThroughput: on ? -1 : 0, uploadThroughput: on ? -1 : 0 });
+      await p.cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
       await p.open(base + "/whatsapp"); await p.js("K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click()"); await save(p, "12-sozlesme", true);
       await p.js("K('Devam et')"); await save(p, "13-interneti-kapat"); await net(false); await p.js("await U(()=>document.querySelector('input[type=file]'))"); await p.js("await W(3000)"); await save(p, "14-dosyayi-sec");
       const { root } = await p.cdp("DOM.getDocument"), { nodeId } = await p.cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" }); await p.cdp("DOM.setFileInputFiles", { nodeId, files: [chat] });

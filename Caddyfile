@@ -48,7 +48,6 @@
 		Cross-Origin-Opener-Policy same-origin
 		Cross-Origin-Resource-Policy same-origin
 		Permissions-Policy "accelerometer=(), bluetooth=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()"
-		Cache-Control "no-cache"
 		-Server
 	}
 	# The chat page and its worker cannot open any connection. A worker follows the policy it is served with.
@@ -56,6 +55,11 @@
 	@rest not path /whatsapp /whatsapp.html /chat-worker.js
 	header @chat Content-Security-Policy "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types chat"
 	header @rest Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
+	# Asked for by the WhatsApp page to see whether the internet is off, so no copy may answer for the server.
+	@ping path /ping.css
+	@notping not path /ping.css
+	header @notping Cache-Control "no-cache"
+	header @ping Cache-Control "no-store"
 	# Link previews are fetched by other sites.
 	@preview path /og.png /icon*
 	header @preview Cross-Origin-Resource-Policy cross-origin

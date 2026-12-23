@@ -25,6 +25,13 @@ test("both chat files are served with a policy that allows no connection", () =>
   assert.match(caddy, /@chat path \/whatsapp \/whatsapp\.html \/chat-worker\.js\n/);
   assert.match(csp, /connect-src 'none'/); assert.match(csp, /img-src blob: data:;/); assert.doesNotMatch(csp, /https?:|\*|unsafe/);
 });
+test("the check for the internet asks for one fixed empty file and sends nothing", () => {
+  const code = read("public/net.js");
+  assert.deepEqual([...code.matchAll(/\.(?:href|src)\s*=\s*(.*?);/g)].map((m) => m[1]), ["`/ping.css?${n}`"]); assert.match(code, /const n = \+\+seq/); assert.doesNotMatch(code, /^import/m);
+  assert.doesNotMatch(read("public/ping.css").replace(/\/\*.*?\*\//s, ""), /\S/);
+  assert.match(read("Caddyfile"), /@ping path \/ping\.css\n[\s\S]*?\theader @ping Cache-Control "no-store"/);
+  for (const f of ["whatsapp.js", "consent.js"]) assert.doesNotMatch(read(`public/${f}`), /navigator\.onLine|createElement\("link"\)/, f);
+});
 test("no page loads anything from another site or writes raw HTML", () => {
   for (const f of readdirSync(join(root, "public")).filter((x) => /\.(js|html|css)$/.test(x))) {
     assert.doesNotMatch(read(`public/${f}`), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/, f);
