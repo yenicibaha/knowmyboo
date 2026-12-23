@@ -1,7 +1,7 @@
 import { COUNTS, cleanCustom, cleanName, coupleType, decodeLink, encodeLink, fill, hits, questions, score, verdict } from "./core.js";
 import { DARES, MODES } from "./content.js";
 import { Room } from "./live.js";
-import { $, BG, L, P, btn, glyph, go, h, mute, pctText, progress, refresh, save, sendLink, shareCard, stack, toast, venn, who } from "./ui.js";
+import { $, BG, afterTap, L, P, btn, glyph, go, h, mute, pctText, progress, refresh, save, sendLink, shareCard, stack, toast, venn, who } from "./ui.js";
 
 // Anonymous event counter: sends only a fixed word, never names, answers or modes.
 const count = (event) => navigator.sendBeacon?.(`/c/${event}`);
@@ -123,6 +123,15 @@ function namesScreen(mode, game, byLink) {
 
 const optionButton = (text, i, onclick, cls = "") => h("button", { type: "button", className: `opt ${cls}`, onclick }, h("em", {}, "ABCD"[i]), h("span", {}, text));
 
+const SEEN_MS = 650;
+const stepLabel = (step, other) => h("p", { className: "step", role: "status" }, {
+  own: L("1. adım: Senin cevabın", "Paso 1: tu respuesta", "Step 1: your answer"),
+  got: L("Cevabın alındı ✓", "Respuesta recibida ✓", "Got your answer ✓"),
+  guess: L(`2. adım: ${other} ne dedi, tahmin et`, `Paso 2: adivina qué dijo ${other}`, `Step 2: guess what ${other} said`),
+  wait: L(`Tamam ✓ ${other} bekleniyor`, `Listo ✓ Esperando a ${other}`, `Done ✓ Waiting for ${other}`),
+}[step]);
+const yourAnswer = (text, seat) => h("p", { className: "yours" }, h("span", { className: seat ? "dot b" : "dot" }, L(" Senin cevabın: ", " Tu respuesta: ", " Your answer: ")), h("strong", {}, text));
+
 // One player's turn. With guessing on, every question has a second step: what will the other one say?
 function quiz(d, seat, guess, done, mine = [], theirs = []) {
   const qs = questions(d), second = guess && mine.length > theirs.length, i = second ? theirs.length : mine.length;
@@ -132,12 +141,15 @@ function quiz(d, seat, guess, done, mine = [], theirs = []) {
   go(() => [
     h("div", { className: "top" }, h("span", { className: seat ? "dot b" : "dot" }, ` ${me}`), h("span", {}, `${i + 1} / ${qs.length}`)),
     progress((i + (second ? 0.5 : 0)) / qs.length),
+    guess && stepLabel(second ? "guess" : "own", other),
     second && h("p", { className: "ask" }, fill(P(qs[i].q), d.a, d.b)),
     h("h2", {}, second ? L(`Sence ${other} hangisini seçer?`, `¿Qué crees que elige ${other}?`, `Which one do you think ${other} will pick?`) : fill(P(qs[i].q), d.a, d.b)),
-    h("div", { className: "opts" }, qs[i].o.map((o, n) => optionButton(fill(P(o), d.a, d.b), n, (e) => {
+    second && yourAnswer(fill(P(qs[i].o[mine[i]]), d.a, d.b), seat),
+    h("div", { className: second ? `opts for-${seat ? "a" : "b"}` : "opts" }, qs[i].o.map((o, n) => optionButton(fill(P(o), d.a, d.b), n, (e) => {
       if (locked) return; locked = true;
       e.currentTarget.classList.add((second ? !seat : seat) ? "b" : "a");
-      setTimeout(() => second ? quiz(d, seat, guess, done, mine, [...theirs, n]) : quiz(d, seat, guess, done, [...mine, n], theirs), 220);
+      if (guess && !second) document.querySelector(".step").replaceWith(stepLabel("got", other));
+      setTimeout(() => second ? quiz(d, seat, guess, done, mine, [...theirs, n]) : quiz(d, seat, guess, done, [...mine, n], theirs), guess && !second ? SEEN_MS : 220);
     }))),
     (i > 0 || second) && stack(btn(L("Geri", "Atrás", "Back"), () => second ? quiz(d, seat, guess, done, mine.slice(0, -1), theirs) : guess ? quiz(d, seat, guess, done, mine, theirs.slice(0, -1)) : quiz(d, seat, guess, done, mine.slice(0, -1), theirs), "ghost")),
   ], { mode: d.m });
@@ -169,7 +181,7 @@ function partner(d) {
 
 let room = null, shown = "";
 function closeRoom() { room?.leave(); room = null; shown = ""; }
-const roomEvents = { change: drawRoom, react: (e) => fly(e) };
+const roomEvents = { change: (r) => afterTap(() => drawRoom(r)), react: (e) => fly(e) };
 
 function nameScreen(mode, first) { liveForm(mode, L("Adın ne?", "¿Cómo te llamas?", "What's your name?"), L("Oda kur", "Crear sala", "Create a room"), (name) => Room.create(name, first, roomEvents)); }
 function joinScreen(code, secret) { liveForm("", L(`${code} odasına gir`, `Entrar a la sala ${code}`, `Enter room ${code}`), L("Odaya gir", "Entrar", "Enter the room"), (name) => Room.join(code, secret, name, roomEvents)); }
@@ -194,12 +206,23 @@ function liveForm(mode, title, action, connect) {
   }, { mode });
 }
 
-const REACTIONS = ["😂", "❤️", "😳", "🙄", "🔥"];
+const REACTIONS = ["😂", "❤️", "😢", "😳", "🙄", "🔥", "👏"];
+const MORE = ["😍", "🥰", "😘", "🤗", "😊", "😌", "🥹", "😭", "😞", "💔", "😔", "🥺", "😡", "😤", "😒", "🙃", "😏", "😈", "🤔", "🤨", "😱", "🤯", "😴", "🤢", "🤡", "🙈", "🙏", "👍", "👎", "💪", "🤝", "💋", "💖", "🎉", "🎄", "🎁", "🥂", "🌹", "🍕", "☕"];
+const EMOJI = new Set([...REACTIONS, ...MORE]);
 let lastReaction = 0;
 function fly(e) {
-  if (!REACTIONS.includes(e)) return;
+  if (!EMOJI.has(e)) return;
   const el = h("div", { className: "fly", ariaHidden: "true" }, e);
   el.style.left = `${20 + Math.random() * 60}%`; document.body.append(el); setTimeout(() => el.remove(), 1800);
+}
+function react(r, e) {
+  if (Date.now() - lastReaction < 400) return;
+  lastReaction = Date.now(); fly(e); r.send({ t: "react", e }, true);
+}
+function pickEmoji(r) {
+  const sheet = $("sheet");
+  sheet.replaceChildren(h("h3", {}, L("Emoji seç", "Elige un emoji", "Pick an emoji")), h("div", { className: "emojis" }, [...EMOJI].map((e) => btn(e, () => { sheet.close(); if (room === r) react(r, e); }))));
+  sheet.showModal();
 }
 
 function drawRoom(r) {
@@ -247,25 +270,36 @@ function drawRoom(r) {
   };
   const knew = (i) => s.guesses[i][s.q] === s.picks[1 - i][s.q];
   const view = () => {
-    const half = r.half?.spot === spot && mine === undefined ? r.half.n : null;
+    // With guessing on, one question takes two taps on the same options. The first tap is shown as
+    // received for a moment, and the guess looks different, so nobody thinks the first tap was lost.
+    const first = r.half?.spot === spot && mine === undefined ? r.half : null, half = first && !first.fresh ? first.n : null, marked = mine ?? (first?.fresh ? first.n : undefined);
     return [
       h("div", { className: "top" }, h("span", {}, P(modeOf(game.m).name)), h("span", {}, `${s.q + 1} / ${qs.length}`)),
       progress(s.q / qs.length), h("div", { className: "seats" }, seat(0), seat(1)),
       away && h("p", { className: "note small" }, L("Partnerin şu an bağlı değil. Dönünce kaldığınız yerden devam edersiniz.", "Tu pareja no está conectada. Seguirán donde quedaron.", "Your partner isn't connected right now. You'll carry on from here when they're back.")),
+      game.guess && !both && stepLabel(marked === undefined ? (half === null ? "own" : "guess") : mine === undefined ? "got" : "wait", names[you]),
       half !== null && h("p", { className: "ask" }, fill(P(q), ...names)),
       h("h2", {}, half !== null ? L(`Sence ${names[you]} hangisini seçer?`, `¿Qué crees que elige ${names[you]}?`, `Which one do you think ${names[you]} will pick?`) : fill(P(q), ...names)),
+      half !== null && yourAnswer(T(half), me),
       both ? h("div", { className: "reveal" },
         venn(ANIMALS[s.q % 10][0], same ? 0.92 : 0, 0.4),
         h("h3", { className: "center" }, same ? L("Aynı cevap!", "¡Coinciden!", "Same answer!") : L("Ayrı düştünüz", "No coinciden", "You disagree")),
         h("p", { className: "mute center" }, same ? L(`Bu sorunun ruhu: ${ANIMALS[s.q % 10][1]}`, `Espíritu de esta pregunta: ${ANIMALS[s.q % 10][2]}`, `The spirit of this question: ${ANIMALS[s.q % 10][3]}`) : L("Neden bunu seçtiğinizi konuşun, sonra geçin.", "Hablen de por qué, y luego sigan.", "Talk about why you picked it, then move on.")),
         h("div", { className: "said" }, [0, 1].map((i) => h("div", {}, h("strong", { className: i ? "dot b" : "dot" }, names[i]), T(s.picks[i][s.q]),
           game.guess && h("small", { className: knew(1 - i) ? "yes" : "no" }, knew(1 - i) ? L(`${names[1 - i]} bildi`, `${names[1 - i]} acertó`, `${names[1 - i]} got it right`) : L(`${names[1 - i]} şunu sandı: ${T(s.guesses[1 - i][s.q])}`, `${names[1 - i]} pensó: ${T(s.guesses[1 - i][s.q])}`, `${names[1 - i]} guessed: ${T(s.guesses[1 - i][s.q])}`))))),
-        h("div", { className: "react", role: "group", ariaLabel: L("Tepki gönder", "Enviar reacción", "Send a reaction") }, REACTIONS.map((e) => btn(e, () => { if (Date.now() - lastReaction < 400) return; lastReaction = Date.now(); fly(e); r.send({ t: "react", e }, true); }))),
+        h("div", { className: "react", role: "group", ariaLabel: L("Tepki gönder", "Enviar reacción", "Send a reaction") }, REACTIONS.map((e) => btn(e, () => react(r, e))), h("button", { type: "button", className: "more", ariaLabel: L("Başka emoji seç", "Elegir otro emoji", "Pick another emoji"), onclick: () => pickEmoji(r) }, "+")),
         btn(s.q + 1 === qs.length ? L("Sonucu gör", "Ver resultado", "See the result") : L("Sıradaki soru", "Siguiente pregunta", "Next question"), (e) => { e.currentTarget.disabled = true; say({ t: "next", g: s.g, q: s.q }); }, "main"))
-      : h("div", { className: "opts" }, o.map((_, n) => {
-        const b = optionButton(T(n), n, () => { if (half !== null) pick(half, n); else if (game.guess) { r.half = { spot, n }; const y = scrollY; go(view, { mode: game.m, keep: true }); scrollTo(0, Math.min(y, 120)); } else pick(n); }, mine === n ? "ab"[me] : "");
-        b.disabled = mine !== undefined; return b;
+      : h("div", { className: half !== null ? `opts for-${"ab"[you]}` : "opts" }, o.map((_, n) => {
+        const b = optionButton(T(n), n, () => {
+          if (half !== null) return pick(half, n);
+          if (!game.guess) return pick(n);
+          const mark = r.half = { spot, n, fresh: true };
+          go(view, { mode: game.m, keep: true });
+          setTimeout(() => { if (room !== r || r.half !== mark) return; mark.fresh = false; afterTap(() => { const y = scrollY; refresh(); scrollTo(0, Math.min(y, 120)); }); }, SEEN_MS);
+        }, marked === n ? "ab"[me] : "");
+        b.disabled = marked !== undefined; return b;
       })),
+      game.guess && mine !== undefined && !both && h("p", { className: "note small" }, L(`${names[you]} için tahminin: ${T(s.guesses[me][s.q])}`, `Tu apuesta para ${names[you]}: ${T(s.guesses[me][s.q])}`, `Your guess for ${names[you]}: ${T(s.guesses[me][s.q])}`)),
       half !== null && stack(btn(L("Cevabımı değiştir", "Cambiar mi respuesta", "Change my answer"), () => { r.half = null; go(view, { mode: game.m, keep: true }); }, "ghost")),
     ];
   };

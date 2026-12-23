@@ -13,8 +13,10 @@ function prepare() {
   const policy = window.trustedTypes?.createPolicy ? (prepare.policy ??= trustedTypes.createPolicy("chat", { createScriptURL: (u) => { if (u !== "/chat-worker.js") throw new Error("url"); return u; } })) : { createScriptURL: (u) => u };
   while (navigator.onLine && spares.length < 3) {
     const w = new Worker(policy.createScriptURL("/chat-worker.js"), { type: "module" }), spare = { w, ready: false };
-    w.onmessage = () => { spare.ready = true; if (stage === "choose") refresh(); };
-    w.onerror = () => { spares = spares.filter((x) => x !== spare); if (stage === "choose") refresh(); };
+    // Redraw only when this changes what the person can do. The file picker may be open right now.
+    const update = (f) => { const could = canRead(); f(); if (stage === "choose" && could !== canRead()) refresh(); };
+    w.onmessage = () => update(() => (spare.ready = true));
+    w.onerror = () => update(() => (spares = spares.filter((x) => x !== spare)));
     spares.push(spare);
   }
 }

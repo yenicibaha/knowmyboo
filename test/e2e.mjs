@@ -17,7 +17,7 @@ const tests = {
     const p = await b.page(); await p.open(base); await snap(p, "home");
     await p.js("K('Kim Daha?');K('Tek telefonda');" + names("Ece", "Mert") + "await W(50)"); await snap(p, "q1");
     await p.js("document.querySelector('.opt').click();await U(()=>T().includes('Sence Mert'))"); await snap(p, "guess");
-    await p.js(`let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[n++%2].click();await W(260)}K('Telefon bende');n=0;while(!T().includes('Kaybeden yapar')){document.querySelectorAll('.opt')[n++%3%2].click();await W(260)}await W(1100)`);
+    await p.js(`let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[n++%2].click();await W(n%2?760:260)}K('Telefon bende');n=0;while(!T().includes('Kaybeden yapar')){document.querySelectorAll('.opt')[n++%3%2].click();await W(n%2?760:260)}await W(1100)`);
     const t = await p.js("return T()"); assert.match(t, /%\d+/); assert.match(t, /Ece bildi/); assert.match(t, /Fal|fal/); await snap(p, "result");
     const size = await p.js("K('Kartı paylaş');await U(()=>window.shared);const i=new Image();i.src=URL.createObjectURL(shared.files[0]);await i.decode();return [i.naturalWidth,i.naturalHeight]"); assert.deepEqual(size, [1080, 1920]);
     if (process.env.SHOTS) writeFileSync(join(process.env.SHOTS, "card.png"), Buffer.from(await p.js("return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(shared.files[0])})"), "base64"));
@@ -28,7 +28,7 @@ const tests = {
   },
   async "link: guess, partner, result link, old and broken links, hostile name"() {
     const p = await b.page(); await p.open(base);
-    await p.js("K('2026 Karnesi');K('linkini gönder');" + names("Ece", "<img src=x onerror=alert(1)>") + `let n=0;while(!T().includes('Sıra şu kişide')){document.querySelectorAll('.opt')[n++%2].click();await W(260)}K('Linki gönder');await W(50)`);
+    await p.js("K('2026 Karnesi');K('linkini gönder');" + names("Ece", "<img src=x onerror=alert(1)>") + `let n=0;while(!T().includes('Sıra şu kişide')){document.querySelectorAll('.opt')[n++%2].click();await W(n%2?760:260)}K('Linki gönder');await W(50)`);
     const url = await p.js("return shared.url"), q = await b.page(); await q.open(url);
     assert.match(await q.js("return T()"), /tahmin etti/); assert.equal(await q.js("return document.querySelectorAll('main img').length"), 0);
     await q.js("K('Başla');" + auto(1).replace("await W(60)", "await W(260)") + "K('ile paylaş');await W(50)");
@@ -43,15 +43,29 @@ const tests = {
     const url = await p.js("return shared.url"); assert.match(url, /#oda=[A-Z2-9]{5}\.[\w-]{24}$/);
     await q.open(url); assert.equal(await q.js("return location.hash"), "");
     await q.js("document.querySelector('input').value='Mert';K('Odaya gir');await U(()=>document.querySelector('.opt'))"); assert.doesNotMatch(await q.js("return T()"), /beş işaret/);
-    await q.js("document.querySelectorAll('.opt')[1].click();await W(100);document.querySelectorAll('.opt')[2].click();");
+    await q.js("document.querySelectorAll('.opt')[1].click();await W(800);document.querySelectorAll('.opt')[2].click();");
     await p.js("await U(()=>document.querySelector('.seat.b.done'))"); assert.equal(await p.js("return document.querySelectorAll('.opt.b').length"), 0); await snap(p, "live");
-    await p.js("document.querySelectorAll('.opt')[2].click();await W(100);document.querySelectorAll('.opt')[1].click();await U(()=>document.querySelector('.reveal'));await W(900)"); await snap(p, "reveal");
+    await p.js("document.querySelectorAll('.opt')[2].click();await W(800);document.querySelectorAll('.opt')[1].click();await U(()=>document.querySelector('.reveal'));await W(900)"); await snap(p, "reveal");
     assert.match(await p.js("return T()"), /Ece bildi[\s\S]*Mert|Mert bildi/);
     await p.js("K('😂')"); await q.js("await U(()=>document.querySelector('.fly'))");
+    await q.js("await W(500);document.querySelector('.react .more').click()"); await snap(q, "emojis"); await q.js("K('💔')"); assert.equal(await q.js("return document.getElementById('sheet').open"), false); await p.js("await U(()=>[...document.querySelectorAll('.fly')].some(x=>x.innerText.includes('💔')))");
     await p.open(base); await p.js("await U(()=>document.querySelector('.reveal'))");
     const run = (x, k) => x.js(`window.stop=0;let last='',c=0;while(!T().includes('Kaybeden yapar')){const n=[...document.querySelectorAll('main .main')].find(b=>/Sıradaki soru|Sonucu gör/.test(b.innerText)&&!b.disabled);const s=T().slice(0,260),o=[...document.querySelectorAll('.opt')];if(n&&${k === 1})n.click();else if(o.length&&!o[0].disabled&&s!==last){last=s;o[(c++*${k})%o.length].click()}await W(70)}return T().slice(0,120)`);
     const [x, y] = await Promise.all([run(p, 1), run(q, 2)]); assert.equal(x, y);
     await q.js("K('Birlikte başka');await W(50);K('Yılbaşı Gecesi')"); await p.js("await U(()=>T().includes('Yılbaşı Gecesi')&&document.querySelector('.opt'))");
+    p.errors.push(...q.errors); return p;
+  },
+  async "live taps: the first tap shows, a redraw never swallows a tap"() {
+    const p = await b.page({ width: 320, height: 640 }), q = await b.page(); await p.open(base);
+    await p.js("K('Kim Daha?');K('İki telefonda');document.querySelector('main input').value='Ece';K('Oda kur');await U(()=>document.querySelector('.code'));K('Daveti gönder');await U(()=>window.shared)");
+    await q.open(await p.js("return shared.url")); await q.js("document.querySelector('main input').value='Mert';K('Odaya gir')"); for (const x of [p, q]) await x.js("await U(()=>document.querySelector('.opt'))");
+    assert.match(await p.js("return T()"), /1\. adım/);
+    await p.js("document.querySelectorAll('.opt')[0].click()"); assert.match(await p.js("return T()"), /Cevabın alındı/); assert.equal(await p.js("return document.querySelectorAll('.opt.a:disabled').length"), 1); await snap(p, "tap-got");
+    await p.js("await U(()=>T().includes('2. adım'))"); assert.match(await p.js("return T()"), /Senin cevabın:\s*Ece/); await snap(p, "tap-guess");
+    // Mert's finger is down while Ece finishes, which redraws his screen.
+    const [x, y] = await q.js("const r=document.querySelectorAll('.opt')[1].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]"), mouse = (type) => q.cdp("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mousePressed" ? 1 : 0, clickCount: 1 });
+    await mouse("mousePressed"); await p.js("document.querySelectorAll('.opt')[1].click();await U(()=>T().includes('için tahminin: Mert'))"); await snap(p, "tap-wait"); await q.js("await W(500)"); await mouse("mouseReleased");
+    await q.js("await U(()=>T().includes('2. adım'),2000)"); assert.match(await q.js("return T()"), /Ece\s+seçti/); assert.ok(await p.js("return document.documentElement.scrollWidth<=innerWidth"));
     p.errors.push(...q.errors); return p;
   },
   async "live by code: both screens show the same signs and the host decides, own questions"() {
@@ -109,7 +123,7 @@ const tests = {
     for (const m of ["Daily Life", "Future and Money", "2026 Report Card"]) {
       await p.open(base); await p.js(`K('${m}')`); await clean(m); await p.js("K('Take turns')"); await p.js("['Ann','Bob'].forEach((v,k)=>{const i=document.querySelectorAll('main input[type=text]')[k];i.value=v;i.dispatchEvent(new Event('input'))});K('Start')"); await clean(m + " question"); await snap(p, "en-question");
     }
-    await p.js("let n=0;while(!T().includes('Pass the phone')){document.querySelectorAll('.opt')[n++%2].click();await W(260)}K('I have the phone');n=0;while(!T().includes(\"Loser's dare\")){document.querySelectorAll('.opt')[n++%3%2].click();await W(260)}await W(1100)"); await clean("result"); assert.match(await p.js("return T()"), /\d+%/); await snap(p, "en-result");
+    await p.js("let n=0;while(!T().includes('Pass the phone')){document.querySelectorAll('.opt')[n++%2].click();await W(n%2?760:260)}K('I have the phone');n=0;while(!T().includes(\"Loser's dare\")){document.querySelectorAll('.opt')[n++%3%2].click();await W(n%2?760:260)}await W(1100)"); await clean("result"); assert.match(await p.js("return T()"), /\d+%/); await snap(p, "en-result");
     await p.open(base + "/whatsapp"); await clean("chat"); await p.js("K('go to the agreement')"); await clean("agreement"); assert.match(await p.js("return T()"), /We do not process your data/); await snap(p, "en-agreement");
     await p.open(base + "/whatsapp"); await p.js("K('Try a sample chat');await U(()=>T().includes('messages found'))"); await clean("names"); await p.js("K('Count 2026');await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('fieldset'))b?.click();return document.querySelector('fieldset')})"); await clean("chat result"); await snap(p, "en-chat-result");
     await p.open(base); assert.equal(await p.js("return document.querySelector('footer a').getAttribute('href')"), "/privacy"); await p.open(base + "/privacy"); await snap(p, "privacy");

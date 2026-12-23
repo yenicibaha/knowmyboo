@@ -54,6 +54,15 @@ export function go(render, { mode = "", wide = false, keep = false } = {}) {
   const t = app.querySelector("h1,h2");
   if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
 }
+// A redraw between finger down and finger up would swallow the tap, so redraws from outside wait for it.
+let pressed = false, waiting = null, pressTimer;
+const release = () => { clearTimeout(pressTimer); pressed = false; const f = waiting; waiting = null; f?.(); };
+app.addEventListener("pointerdown", () => { clearTimeout(pressTimer); pressed = true; pressTimer = setTimeout(release, 3000); });
+app.addEventListener("click", release); // runs after the button's own handler
+addEventListener("pointerup", () => { if (pressed) { clearTimeout(pressTimer); pressTimer = setTimeout(release, 80); } });
+addEventListener("pointercancel", release);
+export const afterTap = (f) => { if (pressed) waiting = f; else f(); };
+
 let toastTimer;
 export function toast(t) { toastEl.textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => (toastEl.textContent = ""), 3500); }
 
