@@ -7,7 +7,7 @@ let messages, pair;
 onmessage = async ({ data }) => {
   try {
     if (data.open) {
-      messages = parseChat(data.demo ? demoChat() : await readExport(data.file));
+      messages = parseChat(data.demo ? demoChat(data.demo) : await readExport(data.file));
       if (!messages.length) throw new Error("empty");
       const found = pickPair(messages);
       if (found.error) throw new Error(found.error);

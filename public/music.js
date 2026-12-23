@@ -1,14 +1,14 @@
 // Generated background music, five styles. No audio files are loaded.
 export const TRACKS = {
-  romance: { name: ["Romantik Piyano", "Piano Romántico"], step: 650, wave: "sine", bass: [261.63, 220, 174.61, 196],
+  romance: { name: ["Romantik Piyano", "Piano Romántico", "Romantic Piano"], step: 650, wave: "sine", bass: [261.63, 220, 174.61, 196],
     melody: [523.25, 659.25, 783.99, 659.25, 440, 523.25, 659.25, 523.25, 349.23, 440, 523.25, 698.46, 392, 493.88, 587.33, 783.99] },
-  night: { name: ["Sakin Gece", "Noche Tranquila"], step: 780, wave: "triangle", bass: [146.83, 130.81, 116.54, 130.81],
+  night: { name: ["Sakin Gece", "Noche Tranquila", "Quiet Night"], step: 780, wave: "triangle", bass: [146.83, 130.81, 116.54, 130.81],
     melody: [293.66, 349.23, 440, 523.25, 392, 349.23, 293.66, 261.63, 233.08, 293.66, 349.23, 440, 261.63, 329.63, 392, 349.23] },
-  lofi: { name: ["Sakin Lofi", "Lofi Relajante"], step: 520, wave: "sine", bass: [174.61, 164.81, 146.83, 130.81],
+  lofi: { name: ["Sakin Lofi", "Lofi Relajante", "Calm Lofi"], step: 520, wave: "sine", bass: [174.61, 164.81, 146.83, 130.81],
     melody: [440, 523.25, 659.25, 587.33, 392, 493.88, 587.33, 523.25, 349.23, 440, 523.25, 493.88, 329.63, 392, 493.88, 440] },
-  acoustic: { name: ["Sıcak Akustik", "Acústico Cálido"], step: 460, wave: "triangle", bass: [196, 146.83, 164.81, 130.81],
+  acoustic: { name: ["Sıcak Akustik", "Acústico Cálido", "Warm Acoustic"], step: 460, wave: "triangle", bass: [196, 146.83, 164.81, 130.81],
     melody: [392, 493.88, 587.33, 783.99, 587.33, 740, 880, 587.33, 659.25, 783.99, 987.77, 659.25, 523.25, 659.25, 783.99, 659.25] },
-  dream: { name: ["Rüya Kutusu", "Caja de Sueños"], step: 600, wave: "sine", bass: [261.63, 196, 220, 174.61],
+  dream: { name: ["Rüya Kutusu", "Caja de Sueños", "Dream Box"], step: 600, wave: "sine", bass: [261.63, 196, 220, 174.61],
     melody: [1046.5, 987.77, 783.99, 659.25, 783.99, 880, 587.33, 493.88, 880, 783.99, 659.25, 523.25, 698.46, 659.25, 587.33, 523.25] },
 };
 let ctx, timer, step = 0, next = 0;

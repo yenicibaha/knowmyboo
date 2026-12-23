@@ -22,7 +22,7 @@ h2{font-size:clamp(29px,8vw,40px)}
 h3{font-size:21px;letter-spacing:-.02em}
 p{margin:10px 0;text-wrap:pretty}
 .mute{color:var(--mute)}
-.small{font-size:15px}
+.small{font-size:15px}.steps{margin:0;padding-left:22px;display:grid;gap:8px}
 .stack{display:grid;gap:11px;margin-top:22px}
 main button,main .btn,dialog button{font:inherit;font-weight:750;min-height:58px;width:100%;padding:14px 20px;border-radius:20px;border:0;background:var(--card);color:var(--cardfg);cursor:pointer;text-align:left;touch-action:manipulation;overflow-wrap:anywhere;transition:transform .12s}
 main button:active,dialog button:active{transform:scale(.975)}

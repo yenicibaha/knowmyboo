@@ -88,6 +88,14 @@ test("statistics are counted for the right person", () => {
   assert.equal(r.emoji, "😂");
 });
 
+test("English phrases are counted, in curly quotes and capitals too", () => {
+  const rows = ["Ece: I’m fine.", "Mert: I'm so sorry", "Ece: Whatever", "Mert: Love you babe", "Ece: LOL", "Mert: the finest honeymoon"];
+  const r = analyze(parseChat(rows.map((x, i) => `3/14/26, 9:0${i} PM - ${x}`).join("\n")), ["Mert", "Ece"], 2026);
+  assert.deepEqual(get(r, "trip").v, [0, 2]); assert.deepEqual(get(r, "sorry").v, [1, 0]); assert.deepEqual(get(r, "love").v, [1, 0]); assert.deepEqual(get(r, "laugh").v, [0, 1]);
+  const tr = analyze(parseChat(demoChat("tr")), ["Mert", "Ece"], 2026), en = analyze(parseChat(demoChat("en")), ["Mert", "Ece"], 2026);
+  for (const id of ["trip", "sorry", "love", "laugh", "deleted"]) assert.deepEqual(get(en, id).v, get(tr, id).v, id);
+});
+
 test("demo chat gives enough rounds", () => {
   const m = parseChat(demoChat()), { pair } = pickPair(m);
   assert.ok(analyze(m, pair, 2026).rounds.length >= 6);
@@ -111,12 +119,12 @@ test("40k messages are analysed quickly", () => {
   assert.ok(m.length > 35000 && cpu() - t < 4000);
 });
 
-test("every mode is complete in both languages", () => {
+test("every mode is complete in all three languages", () => {
   for (const [id, m] of Object.entries(MODES)) {
     assert.equal(m.questions.length, id === "karne" ? 10 : 20);
     for (const { q, o } of m.questions) {
       assert.ok(o.length >= 2);
-      for (const pair of [q, ...o]) assert.ok(pair.length === 2 && pair.every((s) => s.trim()));
+      for (const pair of [q, ...o]) assert.ok(/^\{[ab]\}$/.test(pair[0]) || (pair.length === 3 && pair.every((s) => s.trim())), pair[0]);
     }
   }
 });
@@ -169,7 +177,7 @@ test("self-written questions are cleaned and bounded", () => {
   assert.deepEqual(Object.keys(c[0]), ["q", "o"]);
 });
 
-test("dares are complete", () => assert.ok(DARES.length > 5 && DARES.every((d) => d.length === 2 && d.every(Boolean))));
+test("dares are complete", () => assert.ok(DARES.length > 5 && DARES.every((d) => d.length === 3 && d.every(Boolean))));
 
 // ---------------------------------------------------------------- Hostile files
 

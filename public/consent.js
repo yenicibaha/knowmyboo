@@ -15,16 +15,16 @@ const menu = (y, items, hit) => items.flatMap((t, i) => [box(12, y + i * 23, 96,
 
 const steps = {
   iphone: () => [
-    [L("Sohbeti aç, üstteki isme dokun.", "Abre el chat y toca el nombre arriba."), phone(...bar(L("Sevgilim", "Mi amor")), ...lines(44, 4), tap(94, 18))],
-    [L("En alta in, “Sohbeti dışa aktar”a dokun.", "Baja hasta el final y toca “Exportar chat”."), phone(...lines(14, 3), ...menu(76, [L("Sohbeti dışa aktar", "Exportar chat"), L("Sohbeti temizle", "Vaciar chat")], 0), tap(100, 86))],
-    [L("“Medyasız”ı seç. Fotoğraflar dosyaya girmez.", "Elige “Sin archivos”. Las fotos no se incluyen."), phone(...lines(14, 3), ...menu(76, [L("Medyayı ekle", "Adjuntar archivos"), L("Medyasız", "Sin archivos")], 1), tap(100, 109))],
-    [L("“Dosyalar'a Kaydet”e dokun, “iPhone'umda”yı seç.", "Toca “Guardar en Archivos” y elige “En mi iPhone”."), phone(...lines(14, 3), ...menu(76, [L("Dosyalar'a Kaydet", "Guardar en Archivos"), L("iPhone'umda", "En mi iPhone")], 0), tap(100, 86))],
+    [L("Sohbeti aç, üstteki isme dokun.", "Abre el chat y toca el nombre arriba.", "Open the chat and tap the name at the top."), phone(...bar(L("Sevgilim", "Mi amor", "My love")), ...lines(44, 4), tap(94, 18))],
+    [L("En alta in, “Sohbeti dışa aktar”a dokun.", "Baja hasta el final y toca “Exportar chat”.", "Scroll to the bottom and tap “Export chat”."), phone(...lines(14, 3), ...menu(76, [L("Sohbeti dışa aktar", "Exportar chat", "Export chat"), L("Sohbeti temizle", "Vaciar chat", "Clear chat")], 0), tap(100, 86))],
+    [L("“Medyasız”ı seç. Fotoğraflar dosyaya girmez.", "Elige “Sin archivos”. Las fotos no se incluyen.", "Choose “Without media”. Photos stay out of the file."), phone(...lines(14, 3), ...menu(76, [L("Medyayı ekle", "Adjuntar archivos", "Attach media"), L("Medyasız", "Sin archivos", "Without media")], 1), tap(100, 109))],
+    [L("“Dosyalar'a Kaydet”e dokun, “iPhone'umda”yı seç.", "Toca “Guardar en Archivos” y elige “En mi iPhone”.", "Tap “Save to Files” and choose “On My iPhone”."), phone(...lines(14, 3), ...menu(76, [L("Dosyalar'a Kaydet", "Guardar en Archivos", "Save to Files"), L("iPhone'umda", "En mi iPhone", "On My iPhone")], 0), tap(100, 86))],
   ],
   android: () => [
-    [L("Sohbeti aç, sağ üstteki üç noktaya dokun.", "Abre el chat y toca los tres puntos."), phone(...bar(L("Sevgilim", "Mi amor")), ...[12, 18, 24].map((y) => svg("circle", { cx: 103, cy: y, r: 1.8, fill: "#1a1030" })), ...lines(44, 4), tap(103, 18))],
-    [L("“Diğer”e, sonra “Sohbeti dışa aktar”a dokun.", "Toca “Más” y luego “Exportar chat”."), phone(...lines(14, 3), ...menu(76, [L("Diğer", "Más"), L("Sohbeti dışa aktar", "Exportar chat")], 1), tap(100, 109))],
-    [L("“Medyasız”ı seç. Fotoğraflar dosyaya girmez.", "Elige “Sin archivos”. Las fotos no se incluyen."), phone(...lines(14, 3), ...menu(76, [L("Medyasız", "Sin archivos"), L("Medyayı ekle", "Incluir archivos")], 0), tap(100, 86))],
-    [L("Açılan listeden dosya uygulamanı seç ve telefonuna kaydet.", "Elige tu app de archivos y guárdalo en el móvil."), phone(...lines(14, 3), ...menu(76, [L("Dosyalar", "Archivos"), L("Bu telefon", "Este móvil")], 0), tap(100, 86))],
+    [L("Sohbeti aç, sağ üstteki üç noktaya dokun.", "Abre el chat y toca los tres puntos.", "Open the chat and tap the three dots at the top right."), phone(...bar(L("Sevgilim", "Mi amor", "My love")), ...[12, 18, 24].map((y) => svg("circle", { cx: 103, cy: y, r: 1.8, fill: "#1a1030" })), ...lines(44, 4), tap(103, 18))],
+    [L("“Diğer”e, sonra “Sohbeti dışa aktar”a dokun.", "Toca “Más” y luego “Exportar chat”.", "Tap “More”, then “Export chat”."), phone(...lines(14, 3), ...menu(76, [L("Diğer", "Más", "More"), L("Sohbeti dışa aktar", "Exportar chat", "Export chat")], 1), tap(100, 109))],
+    [L("“Medyasız”ı seç. Fotoğraflar dosyaya girmez.", "Elige “Sin archivos”. Las fotos no se incluyen.", "Choose “Without media”. Photos stay out of the file."), phone(...lines(14, 3), ...menu(76, [L("Medyasız", "Sin archivos", "Without media"), L("Medyayı ekle", "Incluir archivos", "Attach media")], 0), tap(100, 86))],
+    [L("Açılan listeden dosya uygulamanı seç ve telefonuna kaydet.", "Elige tu app de archivos y guárdalo en el móvil.", "Pick your files app from the list and save it to your phone."), phone(...lines(14, 3), ...menu(76, [L("Dosyalar", "Archivos", "Files"), L("Bu telefon", "Este móvil", "This phone")], 0), tap(100, 86))],
   ],
 };
 let system = /Android/i.test(navigator.userAgent) ? "android" : "iphone";
@@ -32,9 +32,9 @@ export function guide() {
   const root = h("section", { className: "guide" });
   const draw = () => {
     const tab = (id, name) => { const b = btn(name, () => { system = id; draw(); root.querySelector(`.tabs button:nth-child(${id === "iphone" ? 1 : 2})`).focus(); }, system === id ? "on" : ""); b.ariaPressed = String(system === id); return b; };
-    root.replaceChildren(h("h2", {}, L("Dosyayı WhatsApp'tan al", "Saca el archivo de WhatsApp")), h("div", { className: "tabs" }, tab("iphone", "iPhone"), tab("android", "Android")),
+    root.replaceChildren(h("h2", {}, L("Dosyayı WhatsApp'tan al", "Saca el archivo de WhatsApp", "Get the file from WhatsApp")), h("div", { className: "tabs" }, tab("iphone", "iPhone"), tab("android", "Android")),
       h("ol", { className: "how" }, steps[system]().map(([text, picture]) => h("li", {}, picture, h("span", {}, text)))),
-      mute(L("Menü adları WhatsApp sürümüne göre biraz değişebilir. Dosyayı kimseye gönderme, yalnızca telefonuna kaydet.", "Los nombres pueden variar según la versión. No envíes el archivo a nadie, solo guárdalo."), true));
+      mute(L("Menü adları WhatsApp sürümüne göre biraz değişebilir. Dosyayı kimseye gönderme, yalnızca telefonuna kaydet.", "Los nombres pueden variar según la versión. No envíes el archivo a nadie, solo guárdalo.", "Menu names can vary a little between WhatsApp versions. Don't send the file to anyone, just save it to your phone."), true));
   };
   draw();
   return root;
@@ -68,7 +68,7 @@ export function agreement(done, back) {
   go(() => {
     const err = h("p", { className: "err", role: "alert" });
     const block = (person, i) => {
-      const canvas = pad(person, i, L(`${i + 1}. imza alanı`, `Firma ${i + 1}`));
+      const canvas = pad(person, i, L(`${i + 1}. imza alanı`, `Firma ${i + 1}`, `Signature area ${i + 1}`));
       const redraw = () => { paint(canvas, person, INK[i]); err.textContent = ""; };
       let line = null;
       const at = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
@@ -78,13 +78,13 @@ export function agreement(done, back) {
       const name = h("input", { type: "text", maxLength: 24, autocomplete: "off", value: person.name, oninput: () => { person.name = name.value; redraw(); } });
       const typed = h("input", { type: "checkbox", checked: person.typed, onchange: () => { person.typed = typed.checked; person.strokes = []; redraw(); } });
       return h("div", { className: "sign" },
-        h("label", {}, h("span", { className: i ? "dot b" : "dot" }, L(` ${i + 1}. kişinin adı`, ` Nombre ${i + 1}`)), name),
-        h("div", { className: "pad" }, canvas, h("span", {}, L("Parmağınla imzala", "Firma con el dedo")), btn(L("Temizle", "Borrar"), () => { person.strokes = []; person.typed = typed.checked = false; redraw(); })),
-        h("label", { className: "check small" }, typed, L("Çizmek yerine adımla imzala", "Firmar con mi nombre")));
+        h("label", {}, h("span", { className: i ? "dot b" : "dot" }, L(` ${i + 1}. kişinin adı`, ` Nombre ${i + 1}`, ` Name of person ${i + 1}`)), name),
+        h("div", { className: "pad" }, canvas, h("span", {}, L("Parmağınla imzala", "Firma con el dedo", "Sign with your finger")), btn(L("Temizle", "Borrar", "Clear"), () => { person.strokes = []; person.typed = typed.checked = false; redraw(); })),
+        h("label", { className: "check small" }, typed, L("Çizmek yerine adımla imzala", "Firmar con mi nombre", "Sign with my name instead of drawing")));
     };
     return [
-      h("h1", {}, L("Önce ikiniz de imzalayın", "Primero firman los dos")),
-      h("div", { className: "panel" }, h("h3", {}, L("Gizlilik sözleşmesi", "Acuerdo de privacidad")),
+      h("h1", {}, L("Önce ikiniz de imzalayın", "Primero firman los dos", "Both of you need to sign first")),
+      h("div", { className: "panel" }, h("h3", {}, L("Gizlilik sözleşmesi", "Acuerdo de privacidad", "Privacy agreement")),
         h("ol", { className: "terms" }, L([
           ["Verileriniz tarafımızca işlenmez.", "Mesajlarınız, isimleriniz ve imzalarınız bize ulaşmaz. Göremeyiz, kaydetmeyiz, kimseyle paylaşmayız."],
           ["Sayım yalnızca bu telefonda yapılır.", "Dosyayı kendi tarayıcınız okur. Siteye yüklenmez, yapay zekâya gönderilmez."],
@@ -97,17 +97,23 @@ export function agreement(done, back) {
           ["No queda copia en el sitio.", "Los mensajes se borran al salir el resultado; los números y las firmas, al cerrar la página. El archivo exportado sigue en su móvil hasta que lo borren."],
           ["Solo ustedes pueden compartir el boletín.", "Si no lo comparten, nadie más ve el resultado."],
           ["Hace falta el permiso de los dos.", "Al firmar aceptan que este chat se cuente en este móvil."],
+        ], [
+          ["We do not process your data.", "Your messages, names and signatures never reach us. We can't see them, we don't store them and we don't share them."],
+          ["Counting happens only on this phone.", "Your own browser reads the file. It isn't uploaded to the site or sent to an AI."],
+          ["No copy stays on the site.", "Messages are erased when the result appears; numbers and signatures when the page closes. The file you exported stays on your phone until you delete it."],
+          ["Only you can share the report card.", "Unless you share it, nobody else can see the result."],
+          ["Both of you must agree.", "By signing, you agree to this chat being counted on this phone."],
         ]).map(([t, d]) => h("li", {}, h("strong", {}, t), h("span", {}, d))))),
       ...people.map(block), err,
-      stack(btn(L("İmzaladık, devam et", "Firmado, continuar"), () => {
+      stack(btn(L("İmzaladık, devam et", "Firmado, continuar", "We've signed, continue"), () => {
         const [a, b] = people.map((p) => cleanName(p.name));
-        if (!people.every(signed)) { err.textContent = L("İkinizin de adı ve imzası gerekiyor.", "Faltan el nombre y la firma de ambos."); return; }
-        if (a === b) { err.textContent = L("İki isim farklı olsun.", "Usen dos nombres distintos."); return; }
+        if (!people.every(signed)) { err.textContent = L("İkinizin de adı ve imzası gerekiyor.", "Faltan el nombre y la firma de ambos.", "Both names and both signatures are needed."); return; }
+        if (a === b) { err.textContent = L("İki isim farklı olsun.", "Usen dos nombres distintos.", "Use two different names."); return; }
         done();
-      }, "main"), btn(L("Geri", "Volver"), back, "ghost")),
-      mute(L("İmzalar kaydedilmediği için bu sözleşme resmî belge yerine geçmez.", "Como las firmas no se guardan, este acuerdo no es un documento oficial."), true),
+      }, "main"), btn(L("Geri", "Volver", "Back"), back, "ghost")),
+      mute(L("İmzalar kaydedilmediği için bu sözleşme resmî belge yerine geçmez.", "Como las firmas no se guardan, este acuerdo no es un documento oficial.", "Signatures aren't stored, so this agreement is not an official document."), true),
     ];
   }, { mode: "chat" });
 }
-export const signatures = () => h("div", { className: "panel signed" }, h("h3", {}, L("Sözleşme imzalandı", "Acuerdo firmado")),
-  h("div", {}, people.map((p, i) => h("figure", {}, pad(p, i, L(`${cleanName(p.name)} imzaladı`, `Firmado por ${cleanName(p.name)}`)), h("figcaption", {}, cleanName(p.name))))));
+export const signatures = () => h("div", { className: "panel signed" }, h("h3", {}, L("Sözleşme imzalandı", "Acuerdo firmado", "Agreement signed")),
+  h("div", {}, people.map((p, i) => h("figure", {}, pad(p, i, L(`${cleanName(p.name)} imzaladı`, `Firmado por ${cleanName(p.name)}`, `${cleanName(p.name)} signed`)), h("figcaption", {}, cleanName(p.name))))));

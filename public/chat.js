@@ -66,15 +66,20 @@ export function pickPair(messages) {
 const lower = (s) => s.toLocaleLowerCase("tr");
 const TRIP = new Set(["tamam", "neyse", "peki", "iyi", "tmm", "ok", "sen bilirsin", "fark etmez", "farketmez",
   "yok bir şey", "yok bi şey", "yok bişey", "bir şey yok", "bi şey yok", "boşver", "boş ver", "hıhı",
+  "fine", "k", "okay", "whatever", "nothing", "never mind", "nevermind", "nvm", "it's fine", "i'm fine", "im fine", "if you say so", "do what you want",
   "vale", "nada", "da igual", "como quieras", "no pasa nada", "no importa"]);
-const SORRY = /özür dile|özür|pardon|kusura bakma|affet|perdón|perdona|lo siento|disculpa/;
-const LOVE = /seni (?:çok )?seviyorum|aşkım|sevgilim|canım|bebeğim|hayatım|te quiero|te amo|mi amor|cariño|mi vida/;
-const LAUGH = /(?:[ah]{4,}|(?:ha){2,}|(?:ja){2,}|(?:sj){2,}|[asdfghjklş]{7,}|😂|🤣)/;
+const SORRY = /özür dile|özür|pardon|kusura bakma|affet|perdón|perdona|lo siento|disculpa|\bsorry\b|apologi[sz]e|forgive me/;
+const LOVE = /seni (?:çok )?seviyorum|aşkım|sevgilim|canım|bebeğim|hayatım|te quiero|te amo|mi amor|cariño|mi vida|love you|my love|\bbabe\b|\bbaby\b|\bdarling\b|\bhoney\b|sweetheart/;
+const LAUGH = /(?:[ah]{4,}|(?:ha){2,}|(?:ja){2,}|(?:sj){2,}|[asdfghjklş]{7,}|\blo+l\b|\blmao\b|😂|🤣)/;
 const EMOJI = /\p{Extended_Pictographic}(?:\ufe0f|\p{Emoji_Modifier}|\u200d\p{Extended_Pictographic})*/gu;
 const STOP = new Set(("ama ben sen biz siz bir bi bu şu o da de ki mi mı mu mü ne ve ile için çok daha var yok gibi evet hayır " +
   "tamam şey sonra şimdi bana sana beni seni benim senin olur oldu olsun neden nasıl kadar diye değil ya yani işte hiç her " +
   "https http www com medya dahil edilmedi mesaj düzenlendi " +
-  "que qué los las una uno con por para pero como cómo más muy del este esta eso todo sin sus sí tú mis les nos hay fue ser estoy está").split(" "));
+  "que qué los las una uno con por para pero como cómo más muy del este esta eso todo sin sus sí tú mis les nos hay fue ser estoy está " +
+  "the and you that this for are was but not have has had with your what just can will its don all get got from they she him his our out now how when why who did about there then than been were would could should okay yes yeah too some them omitted deleted message edited").split(" "));
+
+// Turkish lower-casing turns "I'm fine" into "ı'm fine", so English phrases are matched with a plain i as well.
+const isTrip = (s) => { const t = s.replace(/[.…!,]+$/g, "").replace(/’/g, "'").trim(); return TRIP.has(t) || TRIP.has(t.replace(/ı/g, "i")); };
 
 // The median is 0 or 1 minute for most couples, so it says nothing. The mean of same-day replies does.
 const mean = (v) => (v.length ? v.reduce((x, y) => x + y, 0) / v.length : 0);
@@ -82,15 +87,15 @@ const topOf = (map) => [...map].sort((x, y) => y[1] - x[1])[0]?.[0] ?? null;
 const HOUR = 3600e3;
 
 export const METRICS = [
-  { id: "trip", q: ["Kim daha çok “tamam.” ve “neyse” yazıyor?", "¿Quién escribe más “vale.” y “nada”?"], label: ["Trip şampiyonu", "Rey del drama"], unit: ["kez", "veces"] },
-  { id: "sorry", q: ["Kim daha çok özür diliyor?", "¿Quién pide más perdón?"], label: ["En çok özür dileyen", "Quien más se disculpa"], unit: ["kez", "veces"] },
-  { id: "morning", q: ["Güne ilk mesajı genelde kim atıyor?", "¿Quién suele escribir primero cada día?"], label: ["Günü başlatan", "Quien abre el día"], unit: ["gün", "días"] },
-  { id: "slow", q: ["Kim daha geç cevap veriyor?", "¿Quién tarda más en responder?"], label: ["Geç cevap veren", "Responde tarde"], unit: ["dk", "min"] },
-  { id: "night", q: ["Gece 2'den sonra kim daha çok yazıyor?", "¿Quién escribe más después de las 2?"], label: ["Gece kuşu", "Búho nocturno"], unit: ["mesaj", "mensajes"] },
-  { id: "love", q: ["Kim daha çok “aşkım”, “canım” diyor?", "¿Quién dice más “mi amor” y “te quiero”?"], label: ["Romantik olan", "Más romántico"], unit: ["kez", "veces"] },
-  { id: "laugh", q: ["Kim daha çok gülüyor?", "¿Quién se ríe más?"], label: ["En çok gülen", "Quien más se ríe"], unit: ["kez", "veces"] },
-  { id: "deleted", q: ["Kim daha çok mesaj siliyor?", "¿Quién borra más mensajes?"], label: ["Mesaj silen", "Borra mensajes"], unit: ["kez", "veces"] },
-  { id: "messages", q: ["Kim daha çok yazıyor?", "¿Quién escribe más?"], label: ["Çenesi düşük olan", "Habla más"], unit: ["mesaj", "mensajes"] },
+  { id: "trip", q: ["Kim daha çok “tamam.” ve “neyse” yazıyor?", "¿Quién escribe más “vale.” y “nada”?", "Who writes “fine.” and “whatever” more?"], label: ["Trip şampiyonu", "Rey del drama", "Sulking champion"], unit: ["kez", "veces", "times"] },
+  { id: "sorry", q: ["Kim daha çok özür diliyor?", "¿Quién pide más perdón?", "Who apologises more?"], label: ["En çok özür dileyen", "Quien más se disculpa", "Says sorry the most"], unit: ["kez", "veces", "times"] },
+  { id: "morning", q: ["Güne ilk mesajı genelde kim atıyor?", "¿Quién suele escribir primero cada día?", "Who usually sends the first message of the day?"], label: ["Günü başlatan", "Quien abre el día", "Starts the day"], unit: ["gün", "días", "days"] },
+  { id: "slow", q: ["Kim daha geç cevap veriyor?", "¿Quién tarda más en responder?", "Who takes longer to reply?"], label: ["Geç cevap veren", "Responde tarde", "Late replier"], unit: ["dk", "min", "min"] },
+  { id: "night", q: ["Gece 2'den sonra kim daha çok yazıyor?", "¿Quién escribe más después de las 2?", "Who writes more after 2 a.m.?"], label: ["Gece kuşu", "Búho nocturno", "Night owl"], unit: ["mesaj", "mensajes", "messages"] },
+  { id: "love", q: ["Kim daha çok “aşkım”, “canım” diyor?", "¿Quién dice más “mi amor” y “te quiero”?", "Who says “my love” and “babe” more?"], label: ["Romantik olan", "Más romántico", "The romantic one"], unit: ["kez", "veces", "times"] },
+  { id: "laugh", q: ["Kim daha çok gülüyor?", "¿Quién se ríe más?", "Who laughs more?"], label: ["En çok gülen", "Quien más se ríe", "Laughs the most"], unit: ["kez", "veces", "times"] },
+  { id: "deleted", q: ["Kim daha çok mesaj siliyor?", "¿Quién borra más mensajes?", "Who deletes more messages?"], label: ["Mesaj silen", "Borra mensajes", "Deletes messages"], unit: ["kez", "veces", "times"] },
+  { id: "messages", q: ["Kim daha çok yazıyor?", "¿Quién escribe más?", "Who writes more?"], label: ["Çenesi düşük olan", "Habla más", "The chatterbox"], unit: ["mesaj", "mensajes", "messages"] },
 ];
 
 export function analyze(all, pair, year = null) {
@@ -117,7 +122,7 @@ export function analyze(all, pair, year = null) {
     if (m.kind === "deleted") v.deleted[i]++;
     if (m.kind !== "text") continue;
     const s = lower(m.body.slice(0, 4000));
-    if (s.length < 40 && TRIP.has(s.replace(/[.…!,]+$/g, "").trim())) v.trip[i]++;
+    if (s.length < 40 && isTrip(s)) v.trip[i]++;
     if (SORRY.test(s)) v.sorry[i]++;
     if (LOVE.test(s)) v.love[i]++;
     if (LAUGH.test(s)) v.laugh[i]++;
@@ -196,8 +201,13 @@ export const looksLikePhone = (name) => (name.match(/\d/g) || []).length >= 7;
 
 // ---------------------------------------------------------------- Demo chat
 
-export function demoChat() {
-  const say = [
+export function demoChat(lang) {
+  const say = lang === "en" ? [
+    ["Mert", "good morning my love ☀️"], ["Ece", "morning babe"], ["Mert", "what are we doing today"], ["Ece", "whatever"],
+    ["Mert", "shall we get coffee"], ["Ece", "fine."], ["Mert", "did something happen"], ["Ece", "nothing"],
+    ["Mert", "I'm sorry 😅"], ["Ece", "never mind"], ["Mert", "really sorry"], ["Ece", "hahaha just kidding 😂"],
+    ["Mert", "coffee is on me 😂"], ["Ece", "I love you 😂"], ["Ece", "This message was deleted"],
+  ] : [
     ["Mert", "günaydın aşkım ☀️"], ["Ece", "günaydın canım"], ["Mert", "bugün ne yapıyoruz"], ["Ece", "fark etmez"],
     ["Mert", "kahve içelim mi"], ["Ece", "tamam."], ["Mert", "bir şey mi oldu"], ["Ece", "yok bir şey"],
     ["Mert", "özür dilerim 😅"], ["Ece", "neyse"], ["Mert", "pardon ya gerçekten"], ["Ece", "ahahaha şaka yaptım 😂"],

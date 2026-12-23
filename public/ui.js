@@ -6,12 +6,20 @@ export const $ = (id) => document.getElementById(id);
 const app = $("app"), toastEl = $("toast"), sheet = $("sheet");
 export const BG = { karne: "#ffd84d", duel: "#bdeeea", newyear: "#ffe0b8", daily: "#bfebcf", love: "#ffc3d3", travel: "#b5e1ff", future: "#dccfff", custom: "#e9e4f5", chat: "#d9f26e" };
 
-export let lang = "tr";
-try { lang = localStorage.getItem("lang") === "es" || (!localStorage.getItem("lang") && navigator.language.startsWith("es")) ? "es" : "tr"; } catch { /* storage blocked */ }
-export const L = (tr, es) => (lang === "es" ? es : tr);
+export const LANGS = { tr: "Türkçe", en: "English", es: "Español" };
+// Many people in Turkey keep their phone in English, so the time zone counts too.
+function firstLanguage() {
+  const own = navigator.language.slice(0, 2);
+  if (own === "es" || own === "tr") return own;
+  return Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Istanbul" ? "tr" : "en";
+}
+export let lang = firstLanguage();
+try { const saved = localStorage.getItem("lang"); if (Object.hasOwn(LANGS, saved)) lang = saved; } catch { /* storage blocked */ }
+// Couples write their own questions in one language, so a missing translation falls back to the first text.
+export const L = (tr, es, en = tr) => ({ tr, es, en })[lang];
 export const P = (pair) => L(...pair);
-export const num = (n) => n.toLocaleString(L("tr-TR", "es-ES"));
-export const pctText = (n) => L(`%${n}`, `${n}%`);
+export const num = (n) => n.toLocaleString(L("tr-TR", "es-ES", "en-GB"));
+export const pctText = (n) => L(`%${n}`, `${n}%`, `${n}%`);
 
 // ---------------------------------------------------------------- DOM helpers
 
@@ -78,8 +86,8 @@ export async function sendLink(text, url) {
   if (navigator.share) {
     try { return await navigator.share({ text, url }); } catch (e) { if (e.name === "AbortError") return; }
   }
-  try { await navigator.clipboard.writeText(`${text} ${url}`); toast(L("Link kopyalandı", "Enlace copiado")); }
-  catch { prompt(L("Linki kopyala:", "Copia el enlace:"), url); }
+  try { await navigator.clipboard.writeText(`${text} ${url}`); toast(L("Link kopyalandı", "Enlace copiado", "Link copied")); }
+  catch { prompt(L("Linki kopyala:", "Copia el enlace:", "Copy the link:"), url); }
 }
 export async function shareCard(card) {
   const blob = await drawCard({ ...card, host: location.host });
@@ -87,7 +95,7 @@ export async function shareCard(card) {
   if (navigator.canShare?.({ files: [file] })) {
     try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === "AbortError") return; }
   }
-  save(blob, file.name); toast(L("Kart indirildi", "Tarjeta descargada"));
+  save(blob, file.name); toast(L("Kart indirildi", "Tarjeta descargada", "Card downloaded"));
 }
 export function save(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -99,18 +107,22 @@ export function save(blob, name) {
 
 function drawHeader() {
   document.documentElement.lang = lang;
-  $("lang").textContent = lang === "tr" ? "ES" : "TR";
-  $("lang").ariaLabel = lang === "tr" ? "Cambiar a español" : "Türkçeye geç";
+  $("lang").textContent = lang.toUpperCase();
+  $("lang").ariaLabel = `${L("Dil", "Idioma", "Language")}: ${LANGS[lang]}`;
   $("music").className = music.playing ? "tool on" : "tool";
-  $("music").ariaLabel = L("Müzik", "Música");
+  $("music").ariaLabel = L("Müzik", "Música", "Music");
   $("music").replaceChildren(svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { d: "M9 18V6l11-2v12", fill: "none", stroke: "currentColor", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }), svg("circle", { cx: 6.5, cy: 18, r: 3, fill: "currentColor" }), svg("circle", { cx: 17.5, cy: 16, r: 3, fill: "currentColor" })));
 }
-$("lang").onclick = () => { lang = lang === "tr" ? "es" : "tr"; try { localStorage.setItem("lang", lang); } catch { /* storage blocked */ } drawHeader(); redraw(); };
+$("lang").onclick = () => {
+  const choose = (id) => { lang = id; try { localStorage.setItem("lang", id); } catch { /* storage blocked */ } sheet.close(); drawHeader(); redraw(); };
+  sheet.replaceChildren(h("h3", {}, L("Dil", "Idioma", "Language")), stack(Object.entries(LANGS).map(([id, name]) => { const b = btn(name, () => choose(id), lang === id ? "main" : ""); b.lang = id; return b; })));
+  sheet.showModal();
+};
 $("music").onclick = () => {
   const choose = (id) => { id ? music.play(id) : music.stop(); sheet.close(); drawHeader(); };
-  sheet.replaceChildren(h("h3", {}, L("Müzik", "Música")), stack(
+  sheet.replaceChildren(h("h3", {}, L("Müzik", "Música", "Music")), stack(
     Object.entries(music.TRACKS).map(([id, t]) => btn(P(t.name), () => choose(id), music.playing === id ? "main" : "")),
-    btn(music.playing ? L("Müziği kapat", "Apagar música") : L("Sessiz devam et", "Seguir sin música"), () => choose(null))));
+    btn(music.playing ? L("Müziği kapat", "Apagar música", "Turn off music") : L("Sessiz devam et", "Seguir sin música", "Continue in silence"), () => choose(null))));
   sheet.showModal();
 };
 sheet.onclick = (e) => { if (e.target === sheet) sheet.close(); };

@@ -80,14 +80,28 @@ const tests = {
     await draw(1); await snap(p, "wa-signing"); await p.js("K('İmzaladık')"); assert.match(await p.js("return T()"), /Sözleşme imzalandı/); await snap(p, "wa-signed");
     const f = join(mkdtempSync(join(tmpdir(), "chat-")), "chat.txt"); const lines = []; for (let i = 0; i < 400; i++) lines.push(`${String((i % 27) + 1).padStart(2, "0")}.${String((i % 11) + 1).padStart(2, "0")}.2026 ${String((i % 14) + 9).padStart(2, "0")}:10 - ${i % 3 ? "Ece" : "+90 532 000 00 00"}: ${i % 5 ? "GIZLIKELIME tamam" : "tamam"}`); writeFileSync(f, lines.join("\n"));
     const before = p.requests.length; await p.cdp("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
-    const { root } = await p.cdp("DOM.getDocument"), { nodeId } = await p.cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" }); await p.cdp("DOM.setFileInputFiles", { nodeId, files: [f] });
+    const { root } = await p.cdp("DOM.getDocument"), { nodeId } = await p.cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" }); 
+    const wrong = f + ".wrong.txt"; writeFileSync(wrong, "hello"); await p.cdp("DOM.setFileInputFiles", { nodeId, files: [wrong] }); await p.js("await U(()=>T().includes('mesajı bulunamadı'))");
+    await p.cdp("DOM.setFileInputFiles", { nodeId, files: [f] });
     await p.js("await U(()=>T().includes('400 mesaj'))"); assert.doesNotMatch(await p.js("return [...document.querySelectorAll('input')].map(i=>i.value).join()"), /532/);
     await p.js("K('yılını say');let n=0;await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('fieldset'))b?.click();return document.querySelector('fieldset')})");
     assert.deepEqual(p.requests.slice(before).filter((u) => !u.startsWith("blob:")), []);
-    assert.equal(await p.js("return JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage})"), "{}{}"); await snap(p, "wa-result");
+    assert.equal(await p.js("return JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage})"), "{}{}"); await snap(p, "wa-result"); assert.match(await p.js("return T()"), /Bu sekmeyi kapat/);
     await p.js("K('Sonucu sil');await W(50)"); assert.match(await p.js("return T()"), /Siz tahmin edin/);
     await p.js("K('sözleşmeye geç')"); assert.equal(await p.js("return [...document.querySelectorAll('.sign input[type=text]')].map(i=>i.value).join('')"), "", "old signatures must be gone");
     await p.cdp("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); return p;
+  },
+  async "English: menu, game, result, agreement, sample chat"() {
+    const p = await b.page({ width: 320, height: 700 }); await p.open(base); await p.js("document.getElementById('lang').click()"); await snap(p, "lang-menu"); await p.js("K('English')"); assert.match(await p.js("return T()"), /How alike are we/); await snap(p, "en-home");
+    // Nothing in English may still show Turkish-only letters or miss a translation.
+    const clean = async (at) => { const t = await p.js("return T()"); assert.doesNotMatch(t, /[ğışĞİŞ¿¡]|undefined/, at); assert.ok(await p.js("return document.documentElement.scrollWidth<=innerWidth"), `${at} overflows`); };
+    await clean("home"); await p.open(base); assert.equal(await p.js("return document.documentElement.lang"), "en");
+    for (const m of ["Daily Life", "Future and Money", "2026 Report Card"]) {
+      await p.open(base); await p.js(`K('${m}')`); await clean(m); await p.js("K('Take turns')"); await p.js("['Ann','Bob'].forEach((v,k)=>{const i=document.querySelectorAll('main input[type=text]')[k];i.value=v;i.dispatchEvent(new Event('input'))});K('Start')"); await clean(m + " question"); await snap(p, "en-question");
+    }
+    await p.js("let n=0;while(!T().includes('Pass the phone')){document.querySelectorAll('.opt')[n++%2].click();await W(260)}K('I have the phone');n=0;while(!T().includes(\"Loser's dare\")){document.querySelectorAll('.opt')[n++%3%2].click();await W(260)}await W(1100)"); await clean("result"); assert.match(await p.js("return T()"), /\d+%/); await snap(p, "en-result");
+    await p.open(base + "/whatsapp"); await clean("chat"); await p.js("K('go to the agreement')"); await clean("agreement"); assert.match(await p.js("return T()"), /We do not process your data/); await snap(p, "en-agreement");
+    await p.open(base + "/whatsapp"); await p.js("K('Try a sample chat');await U(()=>T().includes('messages found'))"); await clean("names"); await p.js("K('Count 2026');await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('fieldset'))b?.click();return document.querySelector('fieldset')})"); await clean("chat result"); await snap(p, "en-chat-result"); return p;
   },
   async "Spanish, music, privacy page, narrow and wide screens"() {
     const p = await b.page({ lang: "es", width: 320, height: 640 }); await p.open(base); assert.match(await p.js("return T()"), /iguales somos/);

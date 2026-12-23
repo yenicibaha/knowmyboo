@@ -1,6 +1,6 @@
 # Yüzde Kaç Biz?
 
-Couples quiz with eight modes (one self-written), a guessing round, live two-phone rooms, Turkish and Spanish, and an in-browser WhatsApp chat report. No database, no dependencies.
+Couples quiz with eight modes (one self-written), a guessing round, live two-phone rooms, Turkish, English and Spanish, and an in-browser WhatsApp chat report. No database, no dependencies.
 
 - `public/content.js`: modes, questions and dares as `[Turkish, Spanish]` pairs
 - `public/core.js`: game state, draws, links, scoring

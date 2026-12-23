@@ -92,20 +92,20 @@ export const hits = (guess, real) => guess.filter((v, i) => v === real[i]).lengt
 export const score = (x, y) => Math.round((hits(x, y) / x.length) * 100);
 
 export function verdict(pct) {
-  if (pct === 100) return { grade: ["Pekiyi", "Sobresaliente"], line: ["Aynı kişisiniz. Biriniz fazla.", "Son la misma persona. Sobra uno."] };
-  if (pct >= 80) return { grade: ["Pekiyi", "Sobresaliente"], line: ["Ruh ikizi, ama sinir bozucu türden.", "Almas gemelas, de las insoportables."] };
-  if (pct >= 60) return { grade: ["İyi", "Notable"], line: ["Aynı dizi, farklı bölüm.", "La misma serie, distinto capítulo."] };
-  if (pct >= 40) return { grade: ["Orta", "Bien"], line: ["Aynı masada iki ayrı sohbet.", "Dos conversaciones en la misma mesa."] };
-  if (pct >= 20) return { grade: ["Geçer", "Suficiente"], line: ["Siz tanıştınız mı?", "¿Ustedes se conocen?"] };
-  return { grade: ["Zayıf", "Insuficiente"], line: ["Zıt kutuplar dedik, bu kadarını beklemedik.", "Polos opuestos, pero no tanto."] };
+  if (pct === 100) return { grade: ["Pekiyi", "Sobresaliente", "Outstanding"], line: ["Aynı kişisiniz. Biriniz fazla.", "Son la misma persona. Sobra uno.", "You're the same person. One of you is spare."] };
+  if (pct >= 80) return { grade: ["Pekiyi", "Sobresaliente", "Outstanding"], line: ["Ruh ikizi, ama sinir bozucu türden.", "Almas gemelas, de las insoportables.", "Soulmates, the annoying kind."] };
+  if (pct >= 60) return { grade: ["İyi", "Notable", "Good"], line: ["Aynı dizi, farklı bölüm.", "La misma serie, distinto capítulo.", "Same series, different episode."] };
+  if (pct >= 40) return { grade: ["Orta", "Bien", "Average"], line: ["Aynı masada iki ayrı sohbet.", "Dos conversaciones en la misma mesa.", "Two separate conversations at the same table."] };
+  if (pct >= 20) return { grade: ["Geçer", "Suficiente", "Pass"], line: ["Siz tanıştınız mı?", "¿Ustedes se conocen?", "Have you two met?"] };
+  return { grade: ["Zayıf", "Insuficiente", "Poor"], line: ["Zıt kutuplar dedik, bu kadarını beklemedik.", "Polos opuestos, pero no tanto.", "They say opposites attract, but this is a lot."] };
 }
 
 // With guessing on, the result says two things: do they agree, and do they know each other.
 export function coupleType(match, know) {
   if (match >= 50) return know >= 50
-    ? { name: ["Tek Beyin", "Un Solo Cerebro"], line: ["Aynı düşünüyorsunuz, üstelik bunu biliyorsunuz.", "Piensan igual y además lo saben."] }
-    : { name: ["Habersiz İkizler", "Gemelos Despistados"], line: ["Aynı düşünüyorsunuz ama bundan haberiniz yok.", "Piensan igual, pero no se han enterado."] };
+    ? { name: ["Tek Beyin", "Un Solo Cerebro", "One Brain"], line: ["Aynı düşünüyorsunuz, üstelik bunu biliyorsunuz.", "Piensan igual y además lo saben.", "You think alike, and you know it."] }
+    : { name: ["Habersiz İkizler", "Gemelos Despistados", "Oblivious Twins"], line: ["Aynı düşünüyorsunuz ama bundan haberiniz yok.", "Piensan igual, pero no se han enterado.", "You think alike but have no idea."] };
   return know >= 50
-    ? { name: ["Zıt ama Ezbere", "Opuestos de Memoria"], line: ["Ayrı düşünüyorsunuz ama birbirinizi ezbere biliyorsunuz.", "Piensan distinto, pero se conocen de memoria."] }
-    : { name: ["Yeni Sezon", "Nueva Temporada"], line: ["Daha keşfedilecek çok bölümünüz var.", "Les quedan muchos capítulos por descubrir."] };
+    ? { name: ["Zıt ama Ezbere", "Opuestos de Memoria", "Opposites by Heart"], line: ["Ayrı düşünüyorsunuz ama birbirinizi ezbere biliyorsunuz.", "Piensan distinto, pero se conocen de memoria.", "You think differently but know each other by heart."] }
+    : { name: ["Yeni Sezon", "Nueva Temporada", "New Season"], line: ["Daha keşfedilecek çok bölümünüz var.", "Les quedan muchos capítulos por descubrir.", "You still have plenty of episodes to discover."] };
 }
