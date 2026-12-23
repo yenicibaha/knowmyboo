@@ -72,7 +72,7 @@ const tests = {
     const p = await b.page(); await p.open(base + "/whatsapp"); await snap(p, "wa");
     await p.js("K('Göndermeyi dene');await U(()=>document.querySelector('.proof'))"); assert.equal(await p.js("return [...document.querySelectorAll('.proof b')].map(b=>b.innerText).join()"), "engellendi,engellendi,engellendi,engellendi"); await snap(p, "wa-proof");
     assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0);
-    await p.js("K('sözleşmeye geç');K('İmzaladık')"); assert.match(await p.js("return T()"), /adı ve imzası gerekiyor/); await snap(p, "wa-agreement");
+    await p.js("K('sözleşmeye geç');K('İmzaladık')"); assert.match(await p.js("return T()"), /adı ve imzası gerekiyor/); await snap(p, "wa-agreement"); assert.match(await p.js("return T()"), /Verileriniz tarafımızca işlenmez/);
     const draw = async (n) => { const r = await p.js(`const c=document.querySelectorAll('.pad canvas')[${n}];c.scrollIntoView({block:'center'});const b=c.getBoundingClientRect();return [b.x,b.y,b.width,b.height]`); const at = (type, k) => p.cdp("Input.dispatchMouseEvent", { type, x: r[0] + r[2] * (0.2 + k * 0.06), y: r[1] + r[3] * (0.45 + 0.2 * Math.sin(k * 1.7)), button: "left", buttons: 1, clickCount: 1 }); await at("mousePressed", 0); for (let k = 1; k < 10; k++) await at("mouseMoved", k); await at("mouseReleased", 10); };
     await p.js("['Ece','Mert'].forEach((v,k)=>{const i=document.querySelectorAll('.sign input[type=text]')[k];i.value=v;i.dispatchEvent(new Event('input'))})");
     await draw(0); await p.js("K('İmzaladık')"); assert.match(await p.js("return T()"), /adı ve imzası gerekiyor/);

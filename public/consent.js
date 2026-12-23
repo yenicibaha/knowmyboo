@@ -84,20 +84,20 @@ export function agreement(done, back) {
     };
     return [
       h("h1", {}, L("Önce ikiniz de imzalayın", "Primero firman los dos")),
-      h("div", { className: "panel" }, h("h3", {}, L("Gizlilik sözleşmemiz", "Nuestro acuerdo de privacidad")),
+      h("div", { className: "panel" }, h("h3", {}, L("Gizlilik sözleşmesi", "Acuerdo de privacidad")),
         h("ol", { className: "terms" }, L([
-          "Bu sohbetin sayılmasını ikimiz de istiyoruz. Kimse zorlanmadı.",
-          "Dosya bu telefonda okunur, siteye yüklenmez. Bunu ikimiz de anladık.",
-          "Çıkan sayıları birbirimize karşı kanıt olarak kullanmayacağız.",
-          "Karneyi ikimiz de istemeden kimseyle paylaşmayacağız.",
-          "İşimiz bitince sohbet dosyasını telefondan sileceğiz.",
+          ["Verileriniz tarafımızca işlenmez.", "Mesajlarınız, isimleriniz ve imzalarınız bize ulaşmaz. Göremeyiz, kaydetmeyiz, kimseyle paylaşmayız."],
+          ["Sayım yalnızca bu telefonda yapılır.", "Dosyayı kendi tarayıcınız okur. Siteye yüklenmez, yapay zekâya gönderilmez."],
+          ["Sitede kopya kalmaz.", "Mesajlar sonuç çıkınca, sayılar ve imzalar sayfa kapanınca silinir. Dışa aktardığınız dosya telefonunuzda kalır, onu siz silersiniz."],
+          ["Karneyi yalnızca siz paylaşabilirsiniz.", "Siz paylaşmadıkça sonucu başka kimse göremez."],
+          ["İkinizin de onayı gerekir.", "İmzalayarak bu sohbetin bu telefonda sayılmasını kabul edersiniz."],
         ], [
-          "Los dos queremos analizar este chat. Nadie fue presionado.",
-          "El archivo se lee en este móvil y no se sube. Los dos lo entendemos.",
-          "No usaremos los números como prueba en contra del otro.",
-          "No compartiremos el boletín si no queremos los dos.",
-          "Al terminar borraremos el archivo del móvil.",
-        ]).map((t) => h("li", {}, t)))),
+          ["No tratamos sus datos.", "Sus mensajes, nombres y firmas no nos llegan. No los vemos, guardamos ni compartimos."],
+          ["Todo se cuenta en este móvil.", "Su propio navegador lee el archivo. No se sube ni se envía a una IA."],
+          ["No queda copia en el sitio.", "Los mensajes se borran al salir el resultado; los números y las firmas, al cerrar la página. El archivo exportado sigue en su móvil hasta que lo borren."],
+          ["Solo ustedes pueden compartir el boletín.", "Si no lo comparten, nadie más ve el resultado."],
+          ["Hace falta el permiso de los dos.", "Al firmar aceptan que este chat se cuente en este móvil."],
+        ]).map(([t, d]) => h("li", {}, h("strong", {}, t), h("span", {}, d))))),
       ...people.map(block), err,
       stack(btn(L("İmzaladık, devam et", "Firmado, continuar"), () => {
         const [a, b] = people.map((p) => cleanName(p.name));
@@ -105,7 +105,7 @@ export function agreement(done, back) {
         if (a === b) { err.textContent = L("İki isim farklı olsun.", "Usen dos nombres distintos."); return; }
         done();
       }, "main"), btn(L("Geri", "Volver"), back, "ghost")),
-      mute(L("İmzalar yalnızca bu ekranda durur. Kaydedilmez, bize gönderilmez ve sayfa kapanınca silinir. Bu, aranızda verilmiş bir sözdür; resmî belge değildir.", "Las firmas solo están en esta pantalla. No se guardan ni se envían, y se borran al cerrar. Es una promesa entre ustedes, no un documento oficial."), true),
+      mute(L("İmzalar kaydedilmediği için bu sözleşme resmî belge yerine geçmez.", "Como las firmas no se guardan, este acuerdo no es un documento oficial."), true),
     ];
   }, { mode: "chat" });
 }

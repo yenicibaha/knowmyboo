@@ -119,7 +119,7 @@ const SK={
     if(t<s[1])return T(215,104,"WhatsApp karneniz, 3 adımda",1,"c")+PH("10-whatsapp-karne",265,470,550,870,140*k(t,.6,1.6),rise(t));
     if(t<s[2])return step(1,"Sohbeti dışa aktar")+pair("rehber-1","rehber-2",s[1]+.6,s[1]+3.6);
     if(t<s[3])return step(2,"Medyasız kaydet")+pair("rehber-3","rehber-4",s[2]+.5,s[2]+2.3);
-    if(t<s[4]){const u=s[3]+3.8;return step(3,"İkiniz de imzalayın")+(t<u?PH("12-sozlesme",265,400,550,940,60+870*k(t,s[3]+.9,2.1),rise(t,s[3])):PH("13-imzali",265,400,550,940,0,`transform:scale(${.94+.06*pop(t,u)})`))}
+    if(t<s[4]){const u=s[3]+3.8;return step(3,"İkiniz de imzalayın")+(t<u?PH("12-sozlesme",265,400,550,940,60+1110*k(t,s[3]+.9,2.1),rise(t,s[3])):PH("13-imzali",265,400,550,940,0,`transform:scale(${.94+.06*pop(t,u)})`))}
     const u=s[4]+2.2;return t<u?T(215,96,"Mesajlar telefondan çıkmaz",1,"c")+PH("8-whatsapp-kanit",265,470,550,870,PROOF,rise(t,s[4])):T(215,96,"İnanma, interneti kapat",1,"c")+SVG(`<g transform="translate(540 850) scale(${pop(t,u)})"><circle r="270" fill="#1a1030"/><g fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round"><path d="M-150 -50Q0 -180 150 -50"/><path d="M-85 30Q0 -45 85 30"/></g><circle cy="100" r="28" fill="#fff"/><path d="M-160 160L160 -160" stroke="${R}" stroke-width="42" stroke-linecap="round" stroke-dasharray="460" stroke-dashoffset="${460*(1-k(t,u+.3,.4))}"/></g>`);
   }}
 };
