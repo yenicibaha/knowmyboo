@@ -65,8 +65,9 @@ const tests = {
     await p.js("K('Aynı, başlayalım')"); await q.js("await U(()=>T().includes('En sevdiğim yemek?')&&document.querySelectorAll('.opt').length===2)");
     p.errors.push(...q.errors); return p;
   },
-  async "night: age gate on the way in, no link play"() {
-    const p = await b.page(); await p.open(base); await p.js("K('Gece Modu')"); assert.match(await p.js("return T()"), /18\+/); await p.js("K('18 yaşından')"); assert.doesNotMatch(await p.js("return T()"), /linkini gönder/); await snap(p, "night"); return p;
+  async "night mode is gone, old night links do not open"() {
+    const p = await b.page(); await p.open(base); assert.doesNotMatch(await p.js("return T()"), /Gece Modu|18\+/); assert.equal(await p.js("return document.querySelectorAll('.tile').length"), 9);
+    await p.open(`${base}/#oyna=${Buffer.from(JSON.stringify({ v: 1, m: "night", a: "A", b: "B", x: Array(20).fill(0) })).toString("base64url")}`); assert.match(await p.js("return T()"), /Bir mod seç|link/i); assert.doesNotMatch(await p.js("return T()"), /undefined|Gece Modu/); await snap(p, "old-night-link"); return p;
   },
   async "WhatsApp: self-test blocks everything, file never leaves, wipe on exit"() {
     const p = await b.page(); await p.open(base + "/whatsapp"); await snap(p, "wa");

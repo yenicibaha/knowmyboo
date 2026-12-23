@@ -21,8 +21,8 @@ const tile = (id, m, onclick, cls = "") => {
   const b = h("button", { type: "button", className: `tile ${cls}`, onclick }, glyph(id), h("div", {}, h("h3", {}, P(m.name)), h("span", {}, P(m.desc))));
   b.style.setProperty("--c", BG[id]); return b;
 };
-const ORDER = ["karne", "newyear", "duel", "daily", "love", "travel", "future", "night"];
-const modeTiles = (pick) => ORDER.map((id) => tile(id, MODES[id], () => pick(id), id === "night" ? "dark" : ""));
+const ORDER = ["karne", "newyear", "duel", "daily", "love", "travel", "future"];
+const modeTiles = (pick) => ORDER.map((id) => tile(id, MODES[id], () => pick(id)));
 
 function home() {
   history.replaceState(null, "", "/");
@@ -47,17 +47,6 @@ function home() {
   }, { wide: true });
 }
 
-// Night mode opens only after an explicit 18+ confirmation on each phone.
-let adult = false;
-function gate(mode, next) {
-  if (mode !== "night" || adult) return next();
-  go(() => [
-    h("h1", {}, L("Bu mod 18+", "Este modo es 18+")),
-    mute(L("Sorular cinsellik ve tutku hakkında. İkiniz de istiyorsanız devam edin, istemediğiniz soruda durabilirsiniz.", "Las preguntas hablan de sexo y pasión. Sigan solo si ambos quieren; pueden parar cuando quieran.")),
-    stack(btn(L("18 yaşından büyüğüm, devam", "Soy mayor de 18, seguir"), () => { adult = true; next(); }, "main"), btn(L("Başka mod seç", "Elegir otro modo"), () => { closeRoom(); home(); }, "ghost")),
-  ], { mode });
-}
-
 const prefs = { n: 10, guess: true };
 // The start message for a new game, shared by all three ways to play.
 const setupGame = (m, custom) => (m === "custom" ? { mode: m, custom, guess: prefs.guess } : { mode: m, n: prefs.n, s: seed(), guess: prefs.guess });
@@ -71,7 +60,7 @@ const options = (mode) => {
 };
 
 function setup(mode, custom) {
-  gate(mode, () => go(() => {
+  go(() => {
     const m = modeOf(mode), start = () => setupGame(mode, custom);
     return [
       venn(String(custom?.length ?? (mode === "karne" ? 10 : prefs.n)), 0.55),
@@ -79,11 +68,11 @@ function setup(mode, custom) {
       stack(
         btn(L("İki telefonda canlı oyna", "Jugar en vivo con dos móviles"), () => nameScreen(mode, start()), "main"),
         btn(L("Tek telefonda sırayla oyna", "Jugar por turnos en un móvil"), () => namesScreen(mode, start(), false)),
-        mode !== "night" && mode !== "custom" && btn(L("Cevapla, linkini gönder", "Responder y enviar enlace"), () => namesScreen(mode, start(), true)),
+        mode !== "custom" && btn(L("Cevapla, linkini gönder", "Responder y enviar enlace"), () => namesScreen(mode, start(), true)),
         btn(L("Modlara dön", "Volver a los modos"), home, "ghost")),
-      (mode === "night" || mode === "custom") && mute(L("Cevaplar özel kalsın diye bu modda link ile oynama yok.", "Para proteger sus respuestas, este modo no se juega por enlace."), true),
+      mode === "custom" && mute(L("Cevaplar özel kalsın diye bu modda link ile oynama yok.", "Para proteger sus respuestas, este modo no se juega por enlace."), true),
     ];
-  }, { mode }));
+  }, { mode });
 }
 
 // ---------------------------------------------------------------- Writing your own questions
@@ -219,7 +208,7 @@ function drawRoom(r) {
   const s = r.state, me = r.me, you = 1 - me, game = s.game;
   const names = s.names.map((n, i) => n || (i === me ? r.name : L("Partnerin", "Tu pareja")));
   if (r.gone) { room = null; shown = ""; return go(() => [h("h2", {}, L("Oda kapandı", "La sala se cerró")), mute(L("Uzun süre boş kaldı ya da bağlantı koptu. Yeni bir oda kurabilirsiniz.", "Estuvo inactiva o se perdió la conexión. Pueden crear otra.")), stack(btn(L("Modlara dön", "Volver a los modos"), home, "main"))]); }
-  if (game?.m === "night" && !adult) { if (shown !== "gate") { shown = "gate"; gate("night", () => { shown = ""; drawRoom(r); }); } return; }
+
 
   const qs = game?.qs ?? [], mine = s.picks[me][s.q], theirs = s.picks[you][s.q], away = r.peers < 2, over = s.g > 0 && s.q >= qs.length;
   const spot = `${s.g}/${s.q}`, key = over ? `${spot}|over` : [spot, mine, theirs, away, ...names, r.key ? 1 : 0, r.approved].join("|");
@@ -289,9 +278,9 @@ const ANIMALS = [["🦁", "Cesur Aslan", "León Valiente"], ["🐬", "Uyumlu Yun
 
 // ---------------------------------------------------------------- Result
 
-// Past scores stay on this phone. Night and self-written games are never kept.
+// Past scores stay on this phone. Self-written games are never kept.
 function remember(d) {
-  if (d.m === "night" || d.m === "custom") return;
+  if (d.m === "custom") return;
   store.set("past", [{ a: d.a, b: d.b, m: d.m, pct: score(d.x, d.y) }, ...store.get("past", [])].slice(0, 12));
 }
 
@@ -344,7 +333,7 @@ function result(d) {
       type && h("section", { className: "panel" }, h("h3", {}, L("Birbirinizi ne kadar tanıyorsunuz?", "¿Cuánto se conocen?")),
         h("div", { className: "bars" }, meter(kA, L(`${d.a} bildi`, `${d.a} acertó`)), meter(kB, L(`${d.b} bildi`, `${d.b} acertó`))),
         h("p", {}, h("b", {}, `${P(type.name)}. `), P(type.line))),
-      stack(btn(L("Kartı paylaş", "Compartir tarjeta"), () => { count("share"); shareCard({ title: name, names: [d.a, d.b], big: pctText(pct), overlap: pct / 100, grade: P(v.grade), line: P(v.line), rows, ask: L("Siz yüzde kaçsınız?", "¿Y ustedes?"), bg: BG[d.m], dark: d.m === "night" }); }, "main"),
+      stack(btn(L("Kartı paylaş", "Compartir tarjeta"), () => { count("share"); shareCard({ title: name, names: [d.a, d.b], big: pctText(pct), overlap: pct / 100, grade: P(v.grade), line: P(v.line), rows, ask: L("Siz yüzde kaçsınız?", "¿Y ustedes?"), bg: BG[d.m] }); }, "main"),
         d.fresh && btn(L(`Sonucu ${d.a} ile paylaş`, `Enviar resultado a ${d.a}`), () => { const { fresh, again, ...link } = d; sendLink(L(`Sonuç geldi: ${pctText(pct)}`, `Llegó el resultado: ${pctText(pct)}`), linkFor("karne", link)); })),
       h("section", { className: "panel" }, h("h3", {}, L("Kaybeden yapar", "Quien pierde, cumple")), h("p", {}, h("b", {}, `${loser} `), P(dare))),
       h("section", { className: "panel" }, h("h3", {}, L("İlişki falınız", "Su lectura de pareja")), text, btn(L("Yeni fal", "Otra lectura"), () => { reading = fortune(d, pct); text.textContent = reading; })),

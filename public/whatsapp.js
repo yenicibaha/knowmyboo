@@ -44,7 +44,6 @@ function blocked(run) {
   });
 }
 
-let strict = false;
 async function load(message, err, button) {
   const label = button.textContent;
   err.textContent = ""; button.disabled = true; button.textContent = L("Okunuyor…", "Leyendo…");
@@ -93,18 +92,12 @@ function intro() {
 function choose() {
   go(() => {
     const err = h("p", { className: "err", role: "alert" });
-    const only = h("input", { type: "checkbox", checked: strict, onchange: () => { strict = only.checked; err.textContent = ""; } });
     const file = h("input", { type: "file", accept: ".txt,.zip,text/plain,application/zip", hidden: true, onchange: async () => { if (file.files[0]) { await load({ open: true, file: file.files[0] }, err, pick); file.value = ""; } } });
-    const pick = btn(L("Sohbet dosyasını seç", "Elegir archivo del chat"), () => {
-      if (strict && navigator.onLine) { err.textContent = L("İnternet hâlâ açık. Uçak modunu aç, Wi-Fi'ı da kapat.", "Aún hay internet. Activa el modo avión y apaga el Wi-Fi."); return; }
-      file.click();
-    }, "main");
-    const net = h("p", { className: "small" });
-    const showNet = () => { net.textContent = navigator.onLine ? L("İnternet şu an açık.", "Internet está activado.") : L("İnternet kapalı. Dosyanı şimdi seçebilirsin.", "Sin internet. Ya puedes elegir el archivo."); };
-    window.ononline = window.onoffline = showNet; showNet();
+    const pick = btn(L("Sohbet dosyasını seç", "Elegir archivo del chat"), () => file.click(), "main");
     return [
       h("h1", {}, L("Şimdi dosyayı seçin", "Ahora elijan el archivo")), signatures(),
-      stack(h("label", { className: "check" }, only, L("Yalnızca internet kapalıyken oku.", "Leer solo sin internet.")), net, err, pick, file, btn(L("Vazgeç", "Cancelar"), intro, "ghost")),
+      stack(err, pick, file, btn(L("Vazgeç", "Cancelar"), intro, "ghost")),
+      mute(L("Dosya hiçbir durumda gönderilmez. Emin olmak istersen interneti kapatıp da seçebilirsin, sonuç yine çıkar.", "El archivo no se envía en ningún caso. Si quieres comprobarlo, apaga internet y elígelo: funciona igual."), true),
     ];
   }, { mode: "chat" });
 }

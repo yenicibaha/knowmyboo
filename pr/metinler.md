@@ -162,7 +162,7 @@ Bunlar gerçek bir çiftle çekilmeli; en çok işe yarayacak içerik muhtemelen
 
 *[ŞEHİR], [TARİH]*: Yüzde Kaç Biz?, çiftlerin aynı soruları ayrı ayrı cevaplayıp ne kadar aynı düşündüklerini gördüğü ücretsiz bir web oyunu. "Bu yıl en çok kim trip attı?" ve "Yılın kavga konusu neydi?" gibi sorulardan sonra ortaya tek bir yüzde ve paylaşılabilir bir karne çıkıyor.
 
-Oyunda 2026 Karnesi dahil dokuz mod var; birinde soruları çift kendisi yazıyor. İsteyenler partnerinin cevabını da tahmin edip kimin kimi daha iyi tanıdığını görebiliyor. Çiftler iki telefonda canlı, tek telefonda sırayla ya da link göndererek oynayabiliyor. Uygulama indirmek veya üye olmak gerekmiyor.
+Oyunda 2026 Karnesi dahil sekiz mod var; birinde soruları çift kendisi yazıyor. İsteyenler partnerinin cevabını da tahmin edip kimin kimi daha iyi tanıdığını görebiliyor. Çiftler iki telefonda canlı, tek telefonda sırayla ya da link göndererek oynayabiliyor. Uygulama indirmek veya üye olmak gerekmiyor.
 
 İsteyen çiftler WhatsApp'tan dışa aktardıkları sohbet dosyasıyla "Kim daha geç cevap veriyor?" gibi soruların cevabını da görebiliyor. Dosya siteye yüklenmiyor, tarayıcının içinde sayılıyor. Sayfa açıldıktan sonra internet kapatıldığında da çalışıyor.
 
@@ -220,5 +220,4 @@ Yıl sonunda reklam pahalı olabilir, bu yüzden bunu öğrenmek için yap, büy
 - Kullanıcı sayısı, yorum veya karne uydurma. Videolardaki Ece ve Mert örnektir.
 - Ücretli ya da hediyeli her paylaşım açıkça "Reklam" diye etiketlensin. Güncel kuralları Ticaret Bakanlığı'nın kılavuzundan kontrol et.
 - Birinin karnesini paylaşmadan önce iki kişiden de izin al.
-- Gece Modu'nu reklamda kullanma; platformlar cinsel içerikli reklamı kısıtlıyor.
 - "%100 güvenli" deme. "Dosya telefonundan çıkmaz, interneti kapatıp dene" daha doğru ve daha inandırıcı.

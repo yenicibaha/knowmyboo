@@ -49,8 +49,7 @@ export function decodeLink(text) {
     const bin = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
     const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
     const a = cleanName(d.a), b = cleanName(d.b), m = d.m ?? "karne";
-    // Night answers never travel in links.
-    if (!a || !b || m === "night" || !Object.hasOwn(MODES, m)) return null;
+    if (!a || !b || !Object.hasOwn(MODES, m)) return null;
     if (d.v === 2 ? !validDraw(m, d.n, d.s) : d.v !== 1) return null;
     const out = { v: d.v, m, a, b, ...(d.v === 2 ? { n: d.n, s: d.s } : {}) }, qs = questions(out);
     for (const k of ["x", "y", "p", "r"]) if (d[k] !== undefined) { if (!validAnswers(d[k], qs)) return null; out[k] = d[k]; }

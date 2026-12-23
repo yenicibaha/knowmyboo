@@ -2,7 +2,7 @@
 export const TRACKS = {
   romance: { name: ["Romantik Piyano", "Piano Romántico"], step: 650, wave: "sine", bass: [261.63, 220, 174.61, 196],
     melody: [523.25, 659.25, 783.99, 659.25, 440, 523.25, 659.25, 523.25, 349.23, 440, 523.25, 698.46, 392, 493.88, 587.33, 783.99] },
-  night: { name: ["Gece Tutkusu", "Pasión Nocturna"], step: 780, wave: "triangle", bass: [146.83, 130.81, 116.54, 130.81],
+  night: { name: ["Sakin Gece", "Noche Tranquila"], step: 780, wave: "triangle", bass: [146.83, 130.81, 116.54, 130.81],
     melody: [293.66, 349.23, 440, 523.25, 392, 349.23, 293.66, 261.63, 233.08, 293.66, 349.23, 440, 261.63, 329.63, 392, 349.23] },
   lofi: { name: ["Sakin Lofi", "Lofi Relajante"], step: 520, wave: "sine", bass: [174.61, 164.81, 146.83, 130.81],
     melody: [440, 523.25, 659.25, 587.33, 392, 493.88, 587.33, 523.25, 349.23, 440, 523.25, 493.88, 329.63, 392, 493.88, 440] },

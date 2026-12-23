@@ -2,7 +2,7 @@
 
 ## What we protect
 1. WhatsApp chat text. It must never leave the phone.
-2. Game answers and names, above all in night mode.
+2. Game answers and names.
 3. The shared server and the other apps on it.
 
 ## WhatsApp report
@@ -11,7 +11,7 @@
 - ZIP input is untrusted: real unpacked bytes are counted, directory size, offsets, encryption and method are checked, and reading stops after 60 seconds.
 - Phone numbers in place of names are dropped. The most used word is off by default on the share card. Nothing is written to storage, and leaving the page wipes it.
 - Both people sign a short agreement before the file input exists. Names and signatures stay in page memory and are wiped with the rest, so we hold no proof of consent. One person can still sign for both.
-- Users can require the internet to be off before a file can be chosen.
+- The page keeps working after the internet is turned off, so anyone can check the claim. It is optional, not a step.
 - `test/privacy.test.js` fails if network code reaches these files.
 
 ## Live rooms
@@ -26,6 +26,6 @@
 ## Known limits
 - Whoever controls the server controls the code it serves. Turning the internet off before choosing a chat file is the one check that does not depend on trusting us.
 - CSP does not stop a page from navigating away or, in some browsers, WebRTC. That is why chat text exists only in the worker.
-- Links for turn-based play contain the answers. Night mode and self-written questions cannot be shared that way.
+- Links for turn-based play contain the answers. Self-written questions cannot be shared that way.
 - A browser extension with access to all sites can read any page.
 - Event counts can be inflated by anyone.

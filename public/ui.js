@@ -4,7 +4,7 @@ import * as music from "./music.js";
 
 export const $ = (id) => document.getElementById(id);
 const app = $("app"), toastEl = $("toast"), sheet = $("sheet");
-export const BG = { karne: "#ffd84d", duel: "#bdeeea", newyear: "#ffe0b8", daily: "#bfebcf", love: "#ffc3d3", travel: "#b5e1ff", future: "#dccfff", night: "#1a1030", custom: "#e9e4f5", chat: "#d9f26e" };
+export const BG = { karne: "#ffd84d", duel: "#bdeeea", newyear: "#ffe0b8", daily: "#bfebcf", love: "#ffc3d3", travel: "#b5e1ff", future: "#dccfff", custom: "#e9e4f5", chat: "#d9f26e" };
 
 export let lang = "tr";
 try { lang = localStorage.getItem("lang") === "es" || (!localStorage.getItem("lang") && navigator.language.startsWith("es")) ? "es" : "tr"; } catch { /* storage blocked */ }
@@ -61,14 +61,14 @@ export function progress(f) { const i = h("i"); i.style.width = `${Math.max(3, f
 // Every mode is a different relation between the same two circles.
 const GLYPHS = {
   karne: [[18, 20, 13], [46, 44, 13]], daily: [[22, 32, 17], [42, 32, 17]], love: [[26, 32, 21], [38, 32, 21]],
-  travel: [[13, 50, 9], [42, 24, 18]], future: [[17, 47, 11], [40, 27, 22]], night: [[30, 34, 24], [41, 25, 20]], chat: [[20, 26, 15], [43, 38, 18]],
+  travel: [[13, 50, 9], [42, 24, 18]], future: [[17, 47, 11], [40, 27, 22]], chat: [[20, 26, 15], [43, 38, 18]],
   duel: [[17, 32, 14], [47, 32, 14]], newyear: [[32, 20, 12], [32, 42, 17]], custom: [[22, 40, 14], [40, 40, 14]],
 };
 export function glyph(id) {
   const [[x, y, r], [X, Y, R]] = GLYPHS[id], extra = { karne: "M46 11 18 53", travel: "M17 40C20 30 24 26 28 25", custom: "M31 26 V8 M22 17 H40", newyear: "M32 6 V3 M46 12 L49 9 M18 12 L15 9" }[id];
   return svg("svg", { viewBox: "0 0 64 64", class: "glyph", "aria-hidden": "true" },
     ...(id === "chat" ? [svg("path", { d: "M7 32 5 47 20 40Z", fill: "#ff4b3a" }), svg("path", { d: "M58 46 61 61 44 55Z", fill: "#3d5afe" })] : []),
-    svg("circle", { cx: x, cy: y, r, fill: "#ff4b3a" }), svg("circle", { cx: X, cy: Y, r: R, fill: "#3d5afe", class: id === "night" ? "blend s" : "blend" }),
+    svg("circle", { cx: x, cy: y, r, fill: "#ff4b3a" }), svg("circle", { cx: X, cy: Y, r: R, fill: "#3d5afe", class: "blend" }),
     ...(extra ? [svg("path", { d: extra, fill: "none", stroke: "#1a1030", "stroke-width": id === "karne" ? 6 : 3.5, "stroke-linecap": "round", "stroke-dasharray": id === "travel" ? "1 7" : "none" })] : []));
 }
 
