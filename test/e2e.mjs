@@ -71,7 +71,12 @@ const tests = {
   async "WhatsApp: self-test blocks everything, file never leaves, wipe on exit"() {
     const p = await b.page(); await p.open(base + "/whatsapp"); await snap(p, "wa");
     await p.js("K('Göndermeyi dene');await U(()=>document.querySelector('.proof'))"); assert.equal(await p.js("return [...document.querySelectorAll('.proof b')].map(b=>b.innerText).join()"), "engellendi,engellendi,engellendi,engellendi"); await snap(p, "wa-proof");
-    await p.js("K('Sohbet dosyasını')"); assert.match(await p.js("return T()"), /Önce ikinizin/);
+    assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0);
+    await p.js("K('sözleşmeye geç');K('İmzaladık')"); assert.match(await p.js("return T()"), /adı ve imzası gerekiyor/); await snap(p, "wa-agreement");
+    const draw = async (n) => { const r = await p.js(`const c=document.querySelectorAll('.pad canvas')[${n}];c.scrollIntoView({block:'center'});const b=c.getBoundingClientRect();return [b.x,b.y,b.width,b.height]`); const at = (type, k) => p.cdp("Input.dispatchMouseEvent", { type, x: r[0] + r[2] * (0.2 + k * 0.06), y: r[1] + r[3] * (0.45 + 0.2 * Math.sin(k * 1.7)), button: "left", buttons: 1, clickCount: 1 }); await at("mousePressed", 0); for (let k = 1; k < 10; k++) await at("mouseMoved", k); await at("mouseReleased", 10); };
+    await p.js("['Ece','Mert'].forEach((v,k)=>{const i=document.querySelectorAll('.sign input[type=text]')[k];i.value=v;i.dispatchEvent(new Event('input'))})");
+    await draw(0); await p.js("K('İmzaladık')"); assert.match(await p.js("return T()"), /adı ve imzası gerekiyor/);
+    await draw(1); await snap(p, "wa-signing"); await p.js("K('İmzaladık')"); assert.match(await p.js("return T()"), /Sözleşme imzalandı/); await snap(p, "wa-signed");
     const f = join(mkdtempSync(join(tmpdir(), "chat-")), "chat.txt"); const lines = []; for (let i = 0; i < 400; i++) lines.push(`${String((i % 27) + 1).padStart(2, "0")}.${String((i % 11) + 1).padStart(2, "0")}.2026 ${String((i % 14) + 9).padStart(2, "0")}:10 - ${i % 3 ? "Ece" : "+90 532 000 00 00"}: ${i % 5 ? "GIZLIKELIME tamam" : "tamam"}`); writeFileSync(f, lines.join("\n"));
     const before = p.requests.length; await p.cdp("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
     const { root } = await p.cdp("DOM.getDocument"), { nodeId } = await p.cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" }); await p.cdp("DOM.setFileInputFiles", { nodeId, files: [f] });
@@ -80,6 +85,7 @@ const tests = {
     assert.deepEqual(p.requests.slice(before).filter((u) => !u.startsWith("blob:")), []);
     assert.equal(await p.js("return JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage})"), "{}{}"); await snap(p, "wa-result");
     await p.js("K('Sonucu sil');await W(50)"); assert.match(await p.js("return T()"), /Siz tahmin edin/);
+    await p.js("K('sözleşmeye geç')"); assert.equal(await p.js("return [...document.querySelectorAll('.sign input[type=text]')].map(i=>i.value).join('')"), "", "old signatures must be gone");
     await p.cdp("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); return p;
   },
   async "Spanish, music, privacy page, narrow and wide screens"() {

@@ -71,6 +71,49 @@ Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz
 ### 8. `videolar/8-reklam-6sn.mp4` (reklam için)
 **Reklam metni:** İkiniz de aynı cevabı mı vereceksiniz? Ücretsiz, üyelik yok.
 
+## Seslendirmeli skeçler
+Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu yüzden yüklerken TikTok'ta "Yapay zekâ ile oluşturuldu" etiketini aç. Altyazılar videonun içinde, uygulamanın otomatik altyazısını kapat.
+
+### 9. `videolar/9-tamam.mp4`
+> "Tamam, tamam demek." Peki sonundaki nokta?
+> Bu yıl kaç kere yazıldığını saydırdık. Sizde kim önde? Link profilde.
+>
+> #sevgili #çift #tamam #yılbaşı
+
+**Sabit yorum:** Sevgilini etiketle, sonuna nokta koy.
+
+### 10. `videolar/10-gece-yarisi.mp4` (31 Aralık)
+> Yeni yıla 2 dakika kala "5 dakikaya hazırım" diyen kişi sizde kim?
+> 2026 karneniz profildeki linkte.
+>
+> #yılbaşı #sevgili #2027 #çift
+
+**Sabit yorum:** Bu yıl en çok kim bekletti? Aynı anda yazın.
+
+### 11. `videolar/11-2027-kararlari.mp4` (1 Ocak)
+> 2027 kararımız dört dakika dayandı. Sizinki?
+> Önce 2026 karnenizi çıkarın. Link profilde.
+>
+> #2027 #yeniyılkararları #sevgili #çift
+
+**Sabit yorum:** İlk bozulan karar neydi?
+
+### 12. `videolar/12-hediye.mp4`
+> "Hediye alma, gerek yok" cümlesinin gerçek anlamını bilen var mı?
+> Partnerin ne derdi, tahmin et. Yanılan bulaşıkları yıkasın. Link profilde.
+>
+> #yılbaşıhediyesi #sevgili #çift
+
+**Sabit yorum:** "Yok bir şey" en son ne zaman gerçekten yok bir şeydi?
+
+### 13. `videolar/13-nasil-yapilir.mp4` (WhatsApp sorularına cevap)
+> WhatsApp karnesi 3 adımda: sohbeti dışa aktar, medyasız kaydet, ikiniz de sözleşmeyi imzalayıp dosyayı seçin.
+> Mesajlar telefonundan çıkmıyor. Link profilde.
+>
+> #whatsapp #sevgili #nasılyapılır
+
+**Sabit yorum:** Takıldığın adımı yaz, yardım edelim.
+
 ## Gönderi (6 kare, `gorseller/gonderi-1` ile `gonderi-5`, `3b` dördüncü sırada)
 > 2026'yı birlikte geçirdiniz ama aynı yılı mı yaşadınız?
 >
@@ -142,7 +185,7 @@ Hayır. Canlı oyunda cevaplar şifreli olarak sunucudan geçiyor ve diske yazı
 Kaç kez oynandığını anonim olarak sayıyoruz. İsim, cevap ve IP adresi kaydetmiyoruz.
 
 **Partnerimin haberi olmadan sohbeti yükleyebilir miyim?**
-Yapma. Mesajların yarısı onun, ikinizin de istemesi gerekiyor.
+Yapma. Mesajların yarısı onun. Site, dosyayı seçmeden önce ikinizin de kısa bir gizlilik sözleşmesini imzalamasını istiyor. İmzalar kaydedilmiyor.
 
 **Yüzde bilimsel mi?**
 Hayır, eğlence için. Kaç soruya aynı cevabı verdiğinizi gösteriyor.
@@ -158,11 +201,11 @@ Listeden ayrıldığınız soruları açıp konuşun. Oyunun asıl eğlencesi or
 |---|---|
 | 23-25 Aralık | Alan adı, gerçek telefon testi, arkadaşlara mesaj, A ve B çekimi |
 | 26-27 Aralık | Çıkan hataları düzelt, çift hesaplarına mesaj gönder |
-| 28 Aralık Pazartesi | Video 1, 6 kareli gönderi, `hikaye-1`; video 7'yi profile sabitle |
-| 29 Aralık Salı | Video 4, video A, `hikaye-3` anketi |
-| 30 Aralık Çarşamba | Video 2, video 5 veya B, `hikaye-2`, basın bülteni |
-| 31 Aralık Perşembe | Öğlen video 3, akşam video 6 ve C |
-| 1-3 Ocak | İzin veren çiftlerin karneleri, yorumlara cevap |
+| 28 Aralık Pazartesi | Öğlen video 9, akşam video 1, 6 kareli gönderi, `hikaye-1`; video 7'yi profile sabitle |
+| 29 Aralık Salı | Video 12, video 4, video A, `hikaye-3` anketi |
+| 30 Aralık Çarşamba | Video 13, video 2, video 5 veya B, `hikaye-2`, basın bülteni |
+| 31 Aralık Perşembe | Öğlen video 3, akşam video 10, video 6 ve C |
+| 1-3 Ocak | 1 Ocak sabahı video 11; sonra izin veren çiftlerin karneleri, yorumlara cevap |
 
 Her akşam `./stats.sh` ile bak: başlayanların kaçı link gönderdi ya da canlı oda açtı, kaçı kartı paylaştı? Çok izlenip az başlanıyorsa videonun sonunu, başlanıp az paylaşılıyorsa sonuç ekranını değiştir.
 

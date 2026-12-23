@@ -10,6 +10,7 @@
 - Only the worker reads the file. A worker has no page, navigation or WebRTC. It returns names and numbers and is terminated before the first question.
 - ZIP input is untrusted: real unpacked bytes are counted, directory size, offsets, encryption and method are checked, and reading stops after 60 seconds.
 - Phone numbers in place of names are dropped. The most used word is off by default on the share card. Nothing is written to storage, and leaving the page wipes it.
+- Both people sign a short agreement before the file input exists. Names and signatures stay in page memory and are wiped with the rest, so we hold no proof of consent. One person can still sign for both.
 - Users can require the internet to be off before a file can be chosen.
 - `test/privacy.test.js` fails if network code reaches these files.
 

@@ -1,6 +1,7 @@
 // The WhatsApp page. It hands the chosen file to chat-worker.js and only ever gets back names and numbers.
 // This page must not import live.js or anything else that can talk to the server.
 import { METRICS, YEAR } from "./chat.js";
+import { agreement, forget, guide, signatures } from "./consent.js";
 import { cleanName } from "./core.js";
 import { BG, L, P, btn, go, h, mute, num, progress, shareCard, stack, toast, venn, who } from "./ui.js";
 
@@ -44,44 +45,36 @@ function blocked(run) {
 }
 
 let strict = false;
+async function load(message, err, button) {
+  const label = button.textContent;
+  err.textContent = ""; button.disabled = true; button.textContent = L("Okunuyor…", "Leyendo…");
+  try { if (!worker) newWorker(); return names(await ask(message)); }
+  catch (e) {
+    stopWorker(); if (navigator.onLine) newWorker();
+    const again = L("Sohbeti “Medyasız” seçeneğiyle tekrar dışa aktarıp dene.", "Exporta el chat de nuevo “Sin archivos”.");
+    err.textContent = {
+      group: L("Bu bir grup sohbetine benziyor. İkinizin birebir sohbetini seç.", "Parece un grupo. Elige el chat de ustedes dos."),
+      one: L("Bu dosyada tek kişinin mesajları var. İkinizin sohbetini seç.", "Solo hay mensajes de una persona. Elige su chat."),
+      empty: L("Bu dosyada WhatsApp mesajı bulunamadı. Dışa aktarılan .txt ya da .zip dosyasını seç.", "No hay mensajes de WhatsApp. Elige el .txt o .zip exportado."),
+      size: L("Dosya çok büyük. ", "El archivo es muy grande. ") + again,
+    }[e.message] || L("Dosya okunamadı. ", "No se pudo leer. ") + again;
+  }
+  button.disabled = false; button.textContent = label;
+}
+
 function intro() {
-  stopWorker();
+  stopWorker(); forget();
   go(() => {
-    const err = h("p", { className: "err", role: "alert" });
-    const both = h("input", { type: "checkbox", onchange: () => (err.textContent = "") });
-    const only = h("input", { type: "checkbox", checked: strict, onchange: () => { strict = only.checked; err.textContent = ""; } });
-    const file = h("input", { type: "file", accept: ".txt,.zip,text/plain,application/zip", hidden: true, onchange: () => file.files[0] && load({ open: true, file: file.files[0] }) });
-    const label = L("Sohbet dosyasını seç", "Elegir archivo del chat");
-    const pick = btn(label, () => {
-      if (!both.checked) { err.textContent = L("Önce ikinizin de istediğini onayla.", "Primero confirma que ambos quieren."); both.focus(); return; }
-      if (strict && navigator.onLine) { err.textContent = L("İnternet hâlâ açık. Uçak modunu aç, Wi-Fi'ı da kapat.", "Aún hay internet. Activa el modo avión y apaga el Wi-Fi."); return; }
-      file.click();
-    }, "main");
-    async function load(message) {
-      err.textContent = ""; pick.disabled = true; pick.textContent = L("Okunuyor…", "Leyendo…");
-      try { if (!worker) newWorker(); return names(await ask(message)); }
-      catch (e) {
-        stopWorker(); if (navigator.onLine) newWorker();
-        const again = L("Sohbeti “Medyasız” seçeneğiyle tekrar dışa aktarıp dene.", "Exporta el chat de nuevo “Sin archivos”.");
-        err.textContent = {
-          group: L("Bu bir grup sohbetine benziyor. İkinizin birebir sohbetini seç.", "Parece un grupo. Elige el chat de ustedes dos."),
-          one: L("Bu dosyada tek kişinin mesajları var. İkinizin sohbetini seç.", "Solo hay mensajes de una persona. Elige su chat."),
-          empty: L("Bu dosyada WhatsApp mesajı bulunamadı. Dışa aktarılan .txt ya da .zip dosyasını seç.", "No hay mensajes de WhatsApp. Elige el .txt o .zip exportado."),
-          size: L("Dosya çok büyük. ", "El archivo es muy grande. ") + again,
-        }[e.message] || L("Dosya okunamadı. ", "No se pudo leer. ") + again;
-      }
-      pick.disabled = false; pick.textContent = label; file.value = "";
-    }
     // The worker starts now, while online, so that reading still works after the internet is turned off.
     if (!worker) newWorker();
-    const how = (title, steps) => h("details", {}, h("summary", {}, title), h("ol", {}, steps.map((t) => h("li", {}, t))));
+    const err = h("p", { className: "err", role: "alert" });
     const proof = h("div", { ariaLive: "polite" });
-    const net = h("p", { className: "small" });
-    const showNet = () => { net.textContent = navigator.onLine ? L("İnternet şu an açık.", "Internet está activado.") : L("İnternet kapalı. Dosyanı şimdi seçebilirsin.", "Sin internet. Ya puedes elegir el archivo."); };
-    window.ononline = window.onoffline = showNet; showNet();
+    const demo = btn(L("Örnek sohbetle dene", "Probar con un ejemplo"), () => load({ open: true, demo: true }, err, demo), "ghost");
     return [
       h("h1", {}, L("Siz tahmin edin, mesajlar söylesin", "Adivinen, y que hablen los mensajes")),
       h("p", {}, L("Kim daha çok trip atıyor, kim geç cevap veriyor? Önce tahmin edersin, sonra sohbetiniz gerçeği gösterir.", "¿Quién hace más drama, quién tarda en responder? Primero adivinas, luego el chat dice la verdad.")),
+      stack(btn(L("Dosyam hazır, sözleşmeye geç", "Tengo el archivo, ir al acuerdo"), () => agreement(choose, intro), "main"), demo, err),
+      guide(),
       h("div", { className: "panel" }, h("h3", {}, L("Mesajların telefonundan çıkmaz", "Tus mensajes no salen del móvil")),
         h("p", { className: "small" }, L("Dosya bize yüklenmez, tarayıcının içinde sayılır. Bu sayfanın dışarı veri göndermesi de kapalı. İnanma, dene:", "El archivo no se sube; se cuenta en el navegador. Esta página tampoco puede enviar datos. Compruébalo:")),
         proof, btn(L("Göndermeyi dene", "Intentar enviar"), async (e) => {
@@ -91,12 +84,27 @@ function intro() {
             h("p", { className: "small" }, n === r.length ? L("Dört yolun dördü de tarayıcı tarafından engellendi.", `El navegador bloqueó las ${n} vías.`) : L("Tarayıcın bazı yolları engellemedi. Güncelle ya da interneti kapatarak kullan.", "Tu navegador no bloqueó todo. Actualízalo o úsalo sin internet.")));
           b.disabled = false;
         })),
-      how(L("iPhone'da dosyayı nasıl alırım?", "¿Cómo lo exporto en iPhone?"), L(["Sohbeti aç, üstteki isme dokun.", "En altta “Sohbeti dışa aktar”ı seç.", "“Medyasız” seç.", "“Dosyalar'a Kaydet” ile “iPhone'umda” bölümüne kaydet."], ["Abre el chat y toca el nombre arriba.", "Abajo, elige “Exportar chat”.", "Elige “Sin archivos”.", "Guárdalo en Archivos, “En mi iPhone”."])),
-      how(L("Android'de dosyayı nasıl alırım?", "¿Cómo lo exporto en Android?"), L(["Sohbeti aç, sağ üstteki üç noktaya dokun.", "“Diğer”, sonra “Sohbeti dışa aktar”ı seç.", "“Medyasız” seç.", "Telefonundaki dosya uygulamasına kaydet."], ["Abre el chat y toca los tres puntos.", "“Más” y luego “Exportar chat”.", "Elige “Sin archivos”.", "Guárdalo en la app de archivos del móvil."])),
-      stack(h("label", { className: "check" }, both, L("İkimiz de bu sohbetin analiz edilmesini istiyoruz.", "Ambos queremos analizar este chat.")),
-        h("label", { className: "check" }, only, L("Yalnızca internet kapalıyken oku.", "Leer solo sin internet.")), net, err, pick, file,
-        btn(L("Örnek sohbetle dene", "Probar con un ejemplo"), () => load({ open: true, demo: true }), "ghost")),
       mute(L("WhatsApp veya Meta ile bağlantımız yok.", "No tenemos relación con WhatsApp ni Meta."), true),
+    ];
+  }, { mode: "chat" });
+}
+
+// Only reached after both people have signed. The file input does not exist before this screen.
+function choose() {
+  go(() => {
+    const err = h("p", { className: "err", role: "alert" });
+    const only = h("input", { type: "checkbox", checked: strict, onchange: () => { strict = only.checked; err.textContent = ""; } });
+    const file = h("input", { type: "file", accept: ".txt,.zip,text/plain,application/zip", hidden: true, onchange: async () => { if (file.files[0]) { await load({ open: true, file: file.files[0] }, err, pick); file.value = ""; } } });
+    const pick = btn(L("Sohbet dosyasını seç", "Elegir archivo del chat"), () => {
+      if (strict && navigator.onLine) { err.textContent = L("İnternet hâlâ açık. Uçak modunu aç, Wi-Fi'ı da kapat.", "Aún hay internet. Activa el modo avión y apaga el Wi-Fi."); return; }
+      file.click();
+    }, "main");
+    const net = h("p", { className: "small" });
+    const showNet = () => { net.textContent = navigator.onLine ? L("İnternet şu an açık.", "Internet está activado.") : L("İnternet kapalı. Dosyanı şimdi seçebilirsin.", "Sin internet. Ya puedes elegir el archivo."); };
+    window.ononline = window.onoffline = showNet; showNet();
+    return [
+      h("h1", {}, L("Şimdi dosyayı seçin", "Ahora elijan el archivo")), signatures(),
+      stack(h("label", { className: "check" }, only, L("Yalnızca internet kapalıyken oku.", "Leer solo sin internet.")), net, err, pick, file, btn(L("Vazgeç", "Cancelar"), intro, "ghost")),
     ];
   }, { mode: "chat" });
 }
@@ -188,5 +196,5 @@ function result(r, names, year, total, right) {
 
 intro();
 // Leaving the page wipes everything, including the copy browsers keep for the back button.
-addEventListener("pagehide", () => { stopWorker(); document.getElementById("app").replaceChildren(); });
+addEventListener("pagehide", () => { stopWorker(); forget(); document.getElementById("app").replaceChildren(); });
 addEventListener("pageshow", (e) => { if (e.persisted) intro(); });

@@ -1,0 +1,113 @@
+// The export guide and the privacy agreement on the WhatsApp page.
+// Names and signatures live in this module's memory only: nothing here stores or sends them.
+import { cleanName } from "./core.js";
+import { L, btn, go, h, mute, stack, svg } from "./ui.js";
+
+// ---------------------------------------------------------------- Export guide
+
+const box = (x, y, w, hh, fill, r = 5) => svg("rect", { x, y, width: w, height: hh, rx: r, fill });
+const words = (x, y, text, size = 8.5, fill = "#1a1030", anchor = "start") => svg("text", { x, y, "font-size": size, "font-weight": 750, fill, "text-anchor": anchor }, text);
+const tap = (x, y) => svg("circle", { cx: x, cy: y, r: 11, fill: "#ff4b3a", "fill-opacity": 0.15, stroke: "#ff4b3a", "stroke-width": 3.5 });
+const phone = (...inside) => svg("svg", { viewBox: "0 0 120 132", "aria-hidden": "true" }, box(0, 0, 120, 132, "#1a1030", 17), box(5, 5, 110, 122, "#fff", 13), ...inside);
+const lines = (from, n) => Array.from({ length: n }, (_, i) => box(14, from + i * 19, i % 2 ? 58 : 76, 9, "#ece9f3"));
+const bar = (text) => [box(5, 5, 110, 26, "#ece9f3", 13), svg("circle", { cx: 21, cy: 18, r: 7, fill: "#3d5afe" }), words(33, 21, text)];
+const menu = (y, items, hit) => items.flatMap((t, i) => [box(12, y + i * 23, 96, 19, i === hit ? "#ffd84d" : "#ece9f3"), words(19, y + 13 + i * 23, t, 8)]);
+
+const steps = {
+  iphone: () => [
+    [L("Sohbeti aç, üstteki isme dokun.", "Abre el chat y toca el nombre arriba."), phone(...bar(L("Sevgilim", "Mi amor")), ...lines(44, 4), tap(94, 18))],
+    [L("En alta in, “Sohbeti dışa aktar”a dokun.", "Baja hasta el final y toca “Exportar chat”."), phone(...lines(14, 3), ...menu(76, [L("Sohbeti dışa aktar", "Exportar chat"), L("Sohbeti temizle", "Vaciar chat")], 0), tap(100, 86))],
+    [L("“Medyasız”ı seç. Fotoğraflar dosyaya girmez.", "Elige “Sin archivos”. Las fotos no se incluyen."), phone(...lines(14, 3), ...menu(76, [L("Medyayı ekle", "Adjuntar archivos"), L("Medyasız", "Sin archivos")], 1), tap(100, 109))],
+    [L("“Dosyalar'a Kaydet”e dokun, “iPhone'umda”yı seç.", "Toca “Guardar en Archivos” y elige “En mi iPhone”."), phone(...lines(14, 3), ...menu(76, [L("Dosyalar'a Kaydet", "Guardar en Archivos"), L("iPhone'umda", "En mi iPhone")], 0), tap(100, 86))],
+  ],
+  android: () => [
+    [L("Sohbeti aç, sağ üstteki üç noktaya dokun.", "Abre el chat y toca los tres puntos."), phone(...bar(L("Sevgilim", "Mi amor")), ...[12, 18, 24].map((y) => svg("circle", { cx: 103, cy: y, r: 1.8, fill: "#1a1030" })), ...lines(44, 4), tap(103, 18))],
+    [L("“Diğer”e, sonra “Sohbeti dışa aktar”a dokun.", "Toca “Más” y luego “Exportar chat”."), phone(...lines(14, 3), ...menu(76, [L("Diğer", "Más"), L("Sohbeti dışa aktar", "Exportar chat")], 1), tap(100, 109))],
+    [L("“Medyasız”ı seç. Fotoğraflar dosyaya girmez.", "Elige “Sin archivos”. Las fotos no se incluyen."), phone(...lines(14, 3), ...menu(76, [L("Medyasız", "Sin archivos"), L("Medyayı ekle", "Incluir archivos")], 0), tap(100, 86))],
+    [L("Açılan listeden dosya uygulamanı seç ve telefonuna kaydet.", "Elige tu app de archivos y guárdalo en el móvil."), phone(...lines(14, 3), ...menu(76, [L("Dosyalar", "Archivos"), L("Bu telefon", "Este móvil")], 0), tap(100, 86))],
+  ],
+};
+let system = /Android/i.test(navigator.userAgent) ? "android" : "iphone";
+export function guide() {
+  const root = h("section", { className: "guide" });
+  const draw = () => {
+    const tab = (id, name) => { const b = btn(name, () => { system = id; draw(); root.querySelector(`.tabs button:nth-child(${id === "iphone" ? 1 : 2})`).focus(); }, system === id ? "on" : ""); b.ariaPressed = String(system === id); return b; };
+    root.replaceChildren(h("h2", {}, L("Dosyayı WhatsApp'tan al", "Saca el archivo de WhatsApp")), h("div", { className: "tabs" }, tab("iphone", "iPhone"), tab("android", "Android")),
+      h("ol", { className: "how" }, steps[system]().map(([text, picture]) => h("li", {}, picture, h("span", {}, text)))),
+      mute(L("Menü adları WhatsApp sürümüne göre biraz değişebilir. Dosyayı kimseye gönderme, yalnızca telefonuna kaydet.", "Los nombres pueden variar según la versión. No envíes el archivo a nadie, solo guárdalo."), true));
+  };
+  draw();
+  return root;
+}
+
+// ---------------------------------------------------------------- Privacy agreement
+
+const empty = () => [0, 1].map(() => ({ name: "", strokes: [], typed: false }));
+let people = empty();
+export const forget = () => { people = empty(); };
+
+function paint(canvas, person, color) {
+  const w = canvas.width, hh = canvas.height, c = canvas.getContext("2d");
+  c.clearRect(0, 0, w, hh);
+  if (person.typed) {
+    c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = `italic 700 ${Math.min(hh * 0.42, (w * 1.5) / Math.max(4, person.name.length))}px "Snell Roundhand","Segoe Script",cursive`;
+    c.fillText(cleanName(person.name), w / 2, hh / 2);
+    return;
+  }
+  c.strokeStyle = color; c.lineWidth = w / 110; c.lineCap = c.lineJoin = "round";
+  for (const s of person.strokes) { c.beginPath(); s.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](x * w, y * hh)); c.stroke(); }
+}
+// A dot or a slip of the finger is not a signature.
+const drawn = (p) => p.strokes.reduce((sum, s) => sum + s.reduce((d, q, i) => d + (i ? Math.hypot(q[0] - s[i - 1][0], (q[1] - s[i - 1][1]) * 0.4) : 0), 0), 0) > 0.25;
+const signed = (p) => cleanName(p.name) && (p.typed || drawn(p));
+const INK = ["#d92c1c", "#3d5afe"];
+const pad = (person, i, label) => { const c = h("canvas", { width: 900, height: 360 }); c.setAttribute("role", "img"); c.setAttribute("aria-label", label); paint(c, person, INK[i]); return c; };
+
+export function agreement(done, back) {
+  go(() => {
+    const err = h("p", { className: "err", role: "alert" });
+    const block = (person, i) => {
+      const canvas = pad(person, i, L(`${i + 1}. imza alanı`, `Firma ${i + 1}`));
+      const redraw = () => { paint(canvas, person, INK[i]); err.textContent = ""; };
+      let line = null;
+      const at = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+      canvas.onpointerdown = (e) => { if (line) return; e.preventDefault(); canvas.setPointerCapture(e.pointerId); person.typed = false; typed.checked = false; line = [at(e)]; person.strokes.push(line); redraw(); };
+      canvas.onpointermove = (e) => { if (line) { line.push(at(e)); redraw(); } };
+      canvas.onpointerup = canvas.onpointercancel = () => { line = null; };
+      const name = h("input", { type: "text", maxLength: 24, autocomplete: "off", value: person.name, oninput: () => { person.name = name.value; redraw(); } });
+      const typed = h("input", { type: "checkbox", checked: person.typed, onchange: () => { person.typed = typed.checked; person.strokes = []; redraw(); } });
+      return h("div", { className: "sign" },
+        h("label", {}, h("span", { className: i ? "dot b" : "dot" }, L(` ${i + 1}. kişinin adı`, ` Nombre ${i + 1}`)), name),
+        h("div", { className: "pad" }, canvas, h("span", {}, L("Parmağınla imzala", "Firma con el dedo")), btn(L("Temizle", "Borrar"), () => { person.strokes = []; person.typed = typed.checked = false; redraw(); })),
+        h("label", { className: "check small" }, typed, L("Çizmek yerine adımla imzala", "Firmar con mi nombre")));
+    };
+    return [
+      h("h1", {}, L("Önce ikiniz de imzalayın", "Primero firman los dos")),
+      h("div", { className: "panel" }, h("h3", {}, L("Gizlilik sözleşmemiz", "Nuestro acuerdo de privacidad")),
+        h("ol", { className: "terms" }, L([
+          "Bu sohbetin sayılmasını ikimiz de istiyoruz. Kimse zorlanmadı.",
+          "Dosya bu telefonda okunur, siteye yüklenmez. Bunu ikimiz de anladık.",
+          "Çıkan sayıları birbirimize karşı kanıt olarak kullanmayacağız.",
+          "Karneyi ikimiz de istemeden kimseyle paylaşmayacağız.",
+          "İşimiz bitince sohbet dosyasını telefondan sileceğiz.",
+        ], [
+          "Los dos queremos analizar este chat. Nadie fue presionado.",
+          "El archivo se lee en este móvil y no se sube. Los dos lo entendemos.",
+          "No usaremos los números como prueba en contra del otro.",
+          "No compartiremos el boletín si no queremos los dos.",
+          "Al terminar borraremos el archivo del móvil.",
+        ]).map((t) => h("li", {}, t)))),
+      ...people.map(block), err,
+      stack(btn(L("İmzaladık, devam et", "Firmado, continuar"), () => {
+        const [a, b] = people.map((p) => cleanName(p.name));
+        if (!people.every(signed)) { err.textContent = L("İkinizin de adı ve imzası gerekiyor.", "Faltan el nombre y la firma de ambos."); return; }
+        if (a === b) { err.textContent = L("İki isim farklı olsun.", "Usen dos nombres distintos."); return; }
+        done();
+      }, "main"), btn(L("Geri", "Volver"), back, "ghost")),
+      mute(L("İmzalar yalnızca bu ekranda durur. Kaydedilmez, bize gönderilmez ve sayfa kapanınca silinir. Bu, aranızda verilmiş bir sözdür; resmî belge değildir.", "Las firmas solo están en esta pantalla. No se guardan ni se envían, y se borran al cerrar. Es una promesa entre ustedes, no un documento oficial."), true),
+    ];
+  }, { mode: "chat" });
+}
+export const signatures = () => h("div", { className: "panel signed" }, h("h3", {}, L("Sözleşme imzalandı", "Acuerdo firmado")),
+  h("div", {}, people.map((p, i) => h("figure", {}, pad(p, i, L(`${cleanName(p.name)} imzaladı`, `Firmado por ${cleanName(p.name)}`)), h("figcaption", {}, cleanName(p.name))))));
