@@ -78,6 +78,7 @@
 		respond @method 405
 		rewrite /whatsapp /whatsapp.html
 		rewrite /gizlilik /gizlilik.html
+		rewrite /privacy /privacy.html
 		file_server
 	}
 	handle_errors {

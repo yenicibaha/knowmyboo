@@ -18,5 +18,6 @@ onmessage = async ({ data }) => {
       messages = null;
       postMessage({ report: { ...r, rounds: r.rounds.map(({ id, v, winner }) => ({ id, v, winner })) } });
     }
-  } catch (e) { postMessage({ error: ["group", "one", "empty", "size"].includes(e.message) ? e.message : "file" }); }
+  } catch (e) { messages = null; postMessage({ error: ["group", "one", "empty", "size"].includes(e.message) ? e.message : "file" }); }
 };
+postMessage({ ready: true });

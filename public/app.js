@@ -42,7 +42,7 @@ function home() {
         h("ul", { className: "list" }, past.map((r) => h("li", { className: "row" }, h("span", {}, `${cleanName(r.a)} + ${cleanName(r.b)}, ${modeOf(r.m) ? P(modeOf(r.m).name) : ""}`), h("b", {}, pctText(Number(r.pct) || 0))))),
         btn(L("Hepsini sil", "Borrar todo", "Delete all"), () => { store.set("past", []); refresh(); }, "ghost"), mute(L("Yalnızca bu telefonda duruyor.", "Solo se guardan en este móvil.", "Stored only on this phone."), true)),
       h("footer", {}, mute(L("Üyelik yok. Cevaplarınızı saklamıyoruz, yalnızca kaç kez oynandığını anonim olarak sayıyoruz.", "Sin registro. No guardamos sus respuestas, solo contamos partidas de forma anónima.", "No sign-up. We don't keep your answers, we only count games anonymously."), true),
-        h("a", { href: "/gizlilik" }, L("Gizlilik ve kullanım", "Privacidad y uso (en turco)", "Privacy and use (in Turkish)"))),
+        h("a", { href: L("/gizlilik", "/privacy", "/privacy") }, L("Gizlilik ve kullanım", "Privacidad y uso (en inglés)", "Privacy and use"))),
     ];
   }, { wide: true });
 }

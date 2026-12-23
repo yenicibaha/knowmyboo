@@ -80,7 +80,8 @@ if (what === "screens") {
       // Two made-up signatures, drawn the way a finger would.
       await p.open(base + "/whatsapp");
       await p.js(`K('sözleşmeye geç');['Ece','Mert'].forEach((v,k)=>{const i=document.querySelectorAll('.sign input[type=text]')[k];i.value=v;i.dispatchEvent(new Event('input'));const c=document.querySelectorAll('.pad canvas')[k],b=c.getBoundingClientRect();c.setPointerCapture=()=>{};const e=(t,x,y)=>c.dispatchEvent(new PointerEvent(t,{pointerId:1,clientX:b.x+b.width*x,clientY:b.y+b.height*y,bubbles:true}));for(let j=0;j<=70;j++){const u=j/70,x=.2+.55*u+.05*Math.sin(u*(k?31:25)),y=.45+(.24-.13*u)*Math.cos(u*(k?31:25)+k*2);e(j?'pointermove':'pointerdown',x,y)}e('pointerup',0,0)})`); await save(p, "12-sozlesme", true);
-      await p.js("K('İmzaladık')"); await save(p, "13-imzali");
+      await p.js("K('İmzaladık')"); await p.cdp("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 }); await p.js("await U(()=>document.querySelector('input[type=file]'))"); await save(p, "13-imzali");
+      await p.cdp("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
     })(),
     (async () => {
       const p = await browser.page(size); await p.open(base);

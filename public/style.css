@@ -161,3 +161,4 @@ main .row{list-style:none}
 .pad>span{position:absolute;left:16px;bottom:12px;font-size:14px;font-weight:650;color:#5d5570;pointer-events:none}
 main .pad button{position:absolute;right:6px;bottom:4px;width:auto;min-height:44px;padding:0 12px;background:none;color:var(--ink);font-size:15px;text-decoration:underline}
 .signed div{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.signed figure{margin:0;min-width:0}.signed canvas{width:100%;height:auto;border-bottom:2px solid var(--line)}.signed figcaption{font-weight:750;font-size:15px;margin-top:6px;overflow-wrap:anywhere}
+.net{display:flex;align-items:center;gap:10px;font-weight:700}.net:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--red)}.net.off:before{background:#0f6b3f}

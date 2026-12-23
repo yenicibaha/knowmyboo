@@ -11,7 +11,7 @@
 - ZIP input is untrusted: real unpacked bytes are counted, directory size, offsets, encryption and method are checked, and reading stops after 60 seconds.
 - Phone numbers in place of names are dropped. The most used word is off by default on the share card. Nothing is written to storage, and leaving the page wipes it.
 - Both people sign a short agreement before the file input exists. Names and signatures stay in page memory and are wiped with the rest, so we hold no proof of consent. One person can still sign for both.
-- The page keeps working after the internet is turned off, so anyone can check the claim. It is optional, not a step.
+- Reading a real chat requires the internet to be off (`navigator.onLine`). Until then the file input does not exist. If the connection returns before the result, the reader is terminated and the messages go with it. This is a second layer and something people can see for themselves; the policy above is what blocks sending. Spare readers are loaded while online so that a retry works offline.
 - `test/privacy.test.js` fails if network code reaches these files.
 
 ## Live rooms

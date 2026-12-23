@@ -12,7 +12,7 @@ createServer(async (req, res) => {
   const path = new URL(req.url, "http://x").pathname;
   if (path.startsWith("/api/")) return req.pipe(request({ port: api.address().port, host: "127.0.0.1", path: req.url, method: req.method, headers: req.headers }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); res.on("close", () => r.destroy()); }));
   if (path.startsWith("/c/")) return res.writeHead(204).end();
-  const file = { "/": "/index.html", "/whatsapp": "/whatsapp.html", "/gizlilik": "/gizlilik.html" }[path] ?? normalize(path);
+  const file = { "/": "/index.html", "/whatsapp": "/whatsapp.html", "/gizlilik": "/gizlilik.html", "/privacy": "/privacy.html" }[path] ?? normalize(path);
   try {
     let data = await readFile(join(import.meta.dirname, "public", file));
     if (extname(file) === ".html") data = data.toString().replaceAll("__DOMAIN__", "localhost:4031").replace(/<!--CONTACT-->.*?<!--\/CONTACT-->/s, "");

@@ -26,6 +26,6 @@ test("both chat files are served with a policy that allows no connection", () =>
 test("no page loads anything from another site or writes raw HTML", () => {
   for (const f of readdirSync(join(root, "public")).filter((x) => /\.(js|html|css)$/.test(x))) {
     assert.doesNotMatch(read(`public/${f}`), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/, f);
-    assert.doesNotMatch(read(`public/${f}`).replace(/<link rel="canonical"[^>]*>|<meta property[^>]*>/g, ""), /(?:src|href)="(?:https?:)?\/\/|url\(|@import/, f);
+    assert.doesNotMatch(read(`public/${f}`).replace(/<link rel="(?:canonical|alternate)"[^>]* href="https:\/\/__DOMAIN__\/[^"]*">|<meta property[^>]*>/g, ""), /(?:src|href)="(?:https?:)?\/\/|url\(|@import/, f);
   }
 });

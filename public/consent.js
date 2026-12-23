@@ -87,19 +87,19 @@ export function agreement(done, back) {
       h("div", { className: "panel" }, h("h3", {}, L("Gizlilik sözleşmesi", "Acuerdo de privacidad", "Privacy agreement")),
         h("ol", { className: "terms" }, L([
           ["Verileriniz tarafımızca işlenmez.", "Mesajlarınız, isimleriniz ve imzalarınız bize ulaşmaz. Göremeyiz, kaydetmeyiz, kimseyle paylaşmayız."],
-          ["Sayım yalnızca bu telefonda yapılır.", "Dosyayı kendi tarayıcınız okur. Siteye yüklenmez, yapay zekâya gönderilmez."],
+          ["Sayım bu telefonda, internet kapalıyken yapılır.", "Dosyayı kendi tarayıcınız okur. Siteye yüklenmez, yapay zekâya gönderilmez."],
           ["Sitede kopya kalmaz.", "Mesajlar sonuç çıkınca, sayılar ve imzalar sayfa kapanınca silinir. Dışa aktardığınız dosya telefonunuzda kalır, onu siz silersiniz."],
           ["Karneyi yalnızca siz paylaşabilirsiniz.", "Siz paylaşmadıkça sonucu başka kimse göremez."],
           ["İkinizin de onayı gerekir.", "İmzalayarak bu sohbetin bu telefonda sayılmasını kabul edersiniz."],
         ], [
           ["No tratamos sus datos.", "Sus mensajes, nombres y firmas no nos llegan. No los vemos, guardamos ni compartimos."],
-          ["Todo se cuenta en este móvil.", "Su propio navegador lee el archivo. No se sube ni se envía a una IA."],
+          ["Se cuenta en este móvil y sin internet.", "Su propio navegador lee el archivo. No se sube ni se envía a una IA."],
           ["No queda copia en el sitio.", "Los mensajes se borran al salir el resultado; los números y las firmas, al cerrar la página. El archivo exportado sigue en su móvil hasta que lo borren."],
           ["Solo ustedes pueden compartir el boletín.", "Si no lo comparten, nadie más ve el resultado."],
           ["Hace falta el permiso de los dos.", "Al firmar aceptan que este chat se cuente en este móvil."],
         ], [
           ["We do not process your data.", "Your messages, names and signatures never reach us. We can't see them, we don't store them and we don't share them."],
-          ["Counting happens only on this phone.", "Your own browser reads the file. It isn't uploaded to the site or sent to an AI."],
+          ["Counting happens on this phone, with the internet off.", "Your own browser reads the file. It isn't uploaded to the site or sent to an AI."],
           ["No copy stays on the site.", "Messages are erased when the result appears; numbers and signatures when the page closes. The file you exported stays on your phone until you delete it."],
           ["Only you can share the report card.", "Unless you share it, nobody else can see the result."],
           ["Both of you must agree.", "By signing, you agree to this chat being counted on this phone."],

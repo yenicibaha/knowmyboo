@@ -3,23 +3,43 @@
 import { METRICS, YEAR } from "./chat.js";
 import { agreement, forget, guide, signatures } from "./consent.js";
 import { cleanName } from "./core.js";
-import { BG, L, P, btn, go, h, mute, num, progress, shareCard, stack, toast, venn, who, lang } from "./ui.js";
+import { BG, L, P, btn, go, h, mute, num, progress, refresh, shareCard, stack, toast, venn, who, lang } from "./ui.js";
 
-let worker;
+// Readers are loaded while online and wait, because the file is only read with the internet off.
+// Each one is terminated after a result, so the spares cover a second chat without reconnecting.
+let worker, spares = [];
 const stopWorker = () => { worker?.terminate(); worker = null; };
-function newWorker() {
-  stopWorker();
-  const policy = window.trustedTypes?.createPolicy ? (newWorker.policy ??= trustedTypes.createPolicy("chat", { createScriptURL: (u) => { if (u !== "/chat-worker.js") throw new Error("url"); return u; } })) : { createScriptURL: (u) => u };
-  worker = new Worker(policy.createScriptURL("/chat-worker.js"), { type: "module" });
+function prepare() {
+  const policy = window.trustedTypes?.createPolicy ? (prepare.policy ??= trustedTypes.createPolicy("chat", { createScriptURL: (u) => { if (u !== "/chat-worker.js") throw new Error("url"); return u; } })) : { createScriptURL: (u) => u };
+  while (navigator.onLine && spares.length < 3) {
+    const w = new Worker(policy.createScriptURL("/chat-worker.js"), { type: "module" }), spare = { w, ready: false };
+    w.onmessage = () => { spare.ready = true; if (stage === "choose") refresh(); };
+    w.onerror = () => { spares = spares.filter((x) => x !== spare); if (stage === "choose") refresh(); };
+    spares.push(spare);
+  }
 }
+const canRead = () => !!worker || spares.some((x) => x.ready);
 function ask(message) {
+  if (!worker) { const i = Math.max(0, spares.findIndex((x) => x.ready)); worker = spares.splice(i, 1)[0]?.w; }
   return new Promise((ok, no) => {
-    const timer = setTimeout(() => { stopWorker(); no(new Error("size")); }, 60e3);
-    worker.onmessage = ({ data }) => { clearTimeout(timer); data.error ? no(new Error(data.error)) : ok(data); };
-    worker.onerror = () => { clearTimeout(timer); no(new Error("file")); };
+    const w = worker;
+    if (!w) return no(new Error("file"));
+    // "gone": this reader was already replaced, for example because the internet came back.
+    const fail = (why) => { if (worker !== w) return no(new Error("gone")); stopWorker(); no(new Error(why)); }, timer = setTimeout(() => fail("size"), 60e3);
+    worker.onmessage = ({ data }) => { if (data.ready) return; clearTimeout(timer); data.error ? no(new Error(data.error)) : ok(data); };
+    worker.onerror = () => { clearTimeout(timer); fail("file"); };
     worker.postMessage(message);
   });
 }
+
+// "choose": waiting for a file. "held": the reader has a real chat in memory. The internet must stay off for both.
+let stage = "";
+addEventListener("offline", () => { if (stage === "choose") { refresh(); toast(L("İnternet kapandı, dosyayı seçebilirsin", "Sin internet: ya puedes elegir el archivo", "The internet is off, you can choose the file")); } });
+addEventListener("online", () => {
+  if (stage === "choose") refresh();
+  else if (stage === "held") { stopWorker(); choose(); toast(L("İnternet açıldı. Mesajları sildik, kapatıp yeniden seç.", "Volvió internet. Borramos los mensajes; apágalo y elige de nuevo.", "The internet came back on. We erased the messages. Turn it off and choose again.")); }
+  prepare();
+});
 
 // Tries to send a dummy request in every way a page can, so people can watch the browser refuse.
 // The requests carry nothing.
@@ -47,10 +67,11 @@ function blocked(run) {
 async function load(message, err, button) {
   const label = button.textContent;
   err.textContent = ""; button.disabled = true; button.textContent = L("Okunuyor…", "Leyendo…", "Reading…");
-  try { if (!worker) newWorker(); return names(await ask(message)); }
+  if (message.file) stage = "held";
+  try { return names(await ask(message)); }
   catch (e) {
-    // Offline, a stopped worker cannot be loaded again. A wrong file does not harm it, so keep it for another try.
-    if (navigator.onLine || !["group", "one", "empty"].includes(e.message)) { stopWorker(); if (navigator.onLine) newWorker(); }
+    if (e.message === "gone") return;
+    if (message.file) stage = "choose";
     const again = L("Sohbeti “Medyasız” seçeneğiyle tekrar dışa aktarıp dene.", "Exporta el chat de nuevo “Sin archivos”.", "Export the chat again with “Without media” and try once more.");
     err.textContent = {
       group: L("Bu bir grup sohbetine benziyor. İkinizin birebir sohbetini seç.", "Parece un grupo. Elige el chat de ustedes dos.", "This looks like a group chat. Choose the one-to-one chat between you two."),
@@ -63,10 +84,8 @@ async function load(message, err, button) {
 }
 
 function intro() {
-  stopWorker(); forget();
+  stopWorker(); forget(); stage = ""; prepare();
   go(() => {
-    // The worker starts now, while online, so that reading still works after the internet is turned off.
-    if (!worker) newWorker();
     const err = h("p", { className: "err", role: "alert" });
     const proof = h("div", { ariaLive: "polite" });
     const demo = btn(L("Örnek sohbetle dene", "Probar con un ejemplo", "Try a sample chat"), () => load({ open: true, demo: lang }, err, demo), "ghost");
@@ -76,12 +95,12 @@ function intro() {
       stack(btn(L("Dosyam hazır, sözleşmeye geç", "Tengo el archivo, ir al acuerdo", "I have my file, go to the agreement"), () => agreement(choose, intro), "main"), demo, err),
       guide(),
       h("div", { className: "panel" }, h("h3", {}, L("Mesajların telefonundan çıkmaz", "Tus mensajes no salen del móvil", "Your messages never leave your phone")),
-        h("p", { className: "small" }, L("Dosya bize yüklenmez, tarayıcının içinde sayılır. Bu sayfanın dışarı veri göndermesi de kapalı. İnanma, dene:", "El archivo no se sube; se cuenta en el navegador. Esta página tampoco puede enviar datos. Compruébalo:", "The file isn't uploaded to us. It's counted inside your browser. This page is also blocked from sending data out. Don't take our word for it, try:")),
+        h("p", { className: "small" }, L("Dosya bize yüklenmez, tarayıcının içinde sayılır. Sayım da yalnızca internet kapalıyken yapılır. Bu sayfanın dışarı veri göndermesi ayrıca kapalı. İnanma, dene:", "El archivo no se sube; se cuenta en el navegador. Además, solo se cuenta con internet apagado. Esta página tampoco puede enviar datos. Compruébalo:", "The file isn't uploaded to us. It's counted inside your browser, and only while the internet is off. This page is also blocked from sending data out. Don't take our word for it, try:")),
         proof, btn(L("Göndermeyi dene", "Intentar enviar", "Try to send"), async (e) => {
           const b = e.currentTarget; b.disabled = true;
           const r = await selfTest(), n = r.filter((x) => x[1]).length;
           proof.replaceChildren(h("ul", { className: "proof" }, r.map(([k, ok]) => h("li", {}, h("span", {}, k), h("b", {}, ok ? L("engellendi", "bloqueado", "blocked") : L("geçti", "pasó", "got through"))))),
-            h("p", { className: "small" }, n === r.length ? L("Dört yolun dördü de tarayıcı tarafından engellendi.", `El navegador bloqueó las ${n} vías.`, "Your browser blocked all four routes.") : L("Tarayıcın bazı yolları engellemedi. Güncelle ya da interneti kapatarak kullan.", "Tu navegador no bloqueó todo. Actualízalo o úsalo sin internet.", "Your browser didn't block some routes. Update it, or use this page with the internet off.")));
+            h("p", { className: "small" }, n === r.length ? L("Dört yolun dördü de tarayıcı tarafından engellendi.", `El navegador bloqueó las ${n} vías.`, "Your browser blocked all four routes.") : L("Tarayıcın bazı yolları engellemedi, güncellemeni öneririz. Dosya yine de yalnızca internet kapalıyken okunur.", "Tu navegador no bloqueó todo; conviene actualizarlo. Aun así, el archivo solo se lee sin internet.", "Your browser didn't block some routes, so it's worth updating. The file is still read only while the internet is off.")));
           b.disabled = false;
         })),
       mute(L("WhatsApp veya Meta ile bağlantımız yok.", "No tenemos relación con WhatsApp ni Meta.", "We have no connection with WhatsApp or Meta."), true),
@@ -89,16 +108,37 @@ function intro() {
   }, { mode: "chat" });
 }
 
-// Only reached after both people have signed. The file input does not exist before this screen.
+// Only reached after both people have signed. The file input exists only while the internet is off.
 function choose() {
+  stage = "choose";
   go(() => {
-    const err = h("p", { className: "err", role: "alert" });
-    const file = h("input", { type: "file", accept: ".txt,.zip,text/plain,application/zip", hidden: true, onchange: async () => { if (file.files[0]) { await load({ open: true, file: file.files[0] }, err, pick); file.value = ""; } } });
+    const online = navigator.onLine, err = h("p", { className: "err", role: "alert" });
+    const net = h("p", { className: online ? "net" : "net off" }, online ? L("İnternet açık", "Internet encendido", "The internet is on") : L("İnternet kapalı", "Internet apagado", "The internet is off"));
+    const cancel = btn(L("Vazgeç", "Cancelar", "Cancel"), intro, "ghost");
+    if (online) return [
+      h("h1", {}, L("Şimdi interneti kapatın", "Ahora apaguen internet", "Now turn off the internet")), net,
+      h("div", { className: "panel" }, h("ol", { className: "steps" }, [
+        L("Bu sayfadan çıkma. Ekranın üstünden aşağı kaydır (iPhone'da sağ üst köşeden).", "No salgas de esta página. Desliza desde arriba (en iPhone, desde la esquina derecha).", "Stay on this page. Swipe down from the top of the screen (on iPhone, from the top right corner)."),
+        L("Uçak modunu aç. Wi-Fi hâlâ açıksa onu da kapat.", "Activa el modo avión. Si el Wi-Fi sigue encendido, apágalo también.", "Turn on airplane mode. If Wi-Fi is still on, turn that off too."),
+        L("Buraya dön. Dosya seçme düğmesi kendiliğinden çıkar.", "Vuelve aquí. El botón para elegir el archivo aparecerá solo.", "Come back here. The button to choose the file appears by itself."),
+      ].map((t) => h("li", {}, t)))),
+      stack(cancel), signatures(),
+      mute(L("Kapattığın halde açık görünüyorsa VPN'i de kapat. Bilgisayardaysan Wi-Fi'ı kapatman ya da kabloyu çıkarman yeter.", "Si lo apagaste y sigue apareciendo encendido, apaga también la VPN. En un ordenador basta con apagar el Wi-Fi o quitar el cable.", "If you turned it off and it still shows as on, turn off your VPN too. On a computer, turning off Wi-Fi or unplugging the cable is enough."), true),
+    ];
+    if (!canRead()) return [
+      h("h1", {}, L("Bir kez daha bağlanman gerekiyor", "Conéctate una vez más", "You need to connect once more")), net,
+      h("p", {}, L("Dosyayı okuyan bölüm henüz telefonuna inmemiş. İnterneti aç, birkaç saniye bekle, sonra yeniden kapat.", "La parte que lee el archivo aún no está en tu móvil. Enciende internet, espera unos segundos y apágalo de nuevo.", "The part that reads the file isn't on your phone yet. Turn the internet on, wait a few seconds, then turn it off again.")), stack(cancel),
+    ];
+    const file = h("input", { type: "file", accept: ".txt,.zip,text/plain,application/zip", hidden: true, onchange: async () => {
+      const chosen = file.files[0]; if (!chosen) return;
+      if (navigator.onLine) return refresh();
+      await load({ open: true, file: chosen }, err, pick); file.value = "";
+    } });
     const pick = btn(L("Sohbet dosyasını seç", "Elegir archivo del chat", "Choose the chat file"), () => file.click(), "main");
     return [
-      h("h1", {}, L("Şimdi dosyayı seçin", "Ahora elijan el archivo", "Now choose the file")), signatures(),
-      stack(err, pick, file, btn(L("Vazgeç", "Cancelar", "Cancel"), intro, "ghost")),
-      mute(L("Dosya hiçbir durumda gönderilmez. Emin olmak istersen interneti kapatıp da seçebilirsin, sonuç yine çıkar.", "El archivo no se envía en ningún caso. Si quieres comprobarlo, apaga internet y elígelo: funciona igual.", "The file is never sent. If you want to be sure, turn off the internet and then choose it. You'll still get the result."), true),
+      h("h1", {}, L("Şimdi dosyayı seçin", "Ahora elijan el archivo", "Now choose the file")), net,
+      stack(err, pick, file, cancel), signatures(),
+      mute(L("Sonuç çıkana kadar interneti açma. Açarsan mesajları sileriz ve dosyayı yeniden seçmen gerekir.", "No enciendas internet hasta ver el resultado. Si lo haces, borramos los mensajes y tendrás que elegir el archivo otra vez.", "Keep the internet off until you see the result. If you turn it on, we erase the messages and you'll need to choose the file again."), true),
     ];
   }, { mode: "chat" });
 }
@@ -113,10 +153,10 @@ function names(info) {
       if (busy) return; busy = true;
       try {
         const { report } = await ask({ year });
-        stopWorker(); // the chat text is gone from memory from here on
+        stopWorker(); stage = ""; // the chat text is gone from memory from here on
         report.rounds = report.rounds.map((r) => ({ ...METRICS.find((m) => m.id === r.id), ...r }));
         guess(report, who, year, report.rounds.slice(0, 6), 0, 0);
-      } catch { intro(); toast(L("Bir şeyler ters gitti, tekrar dene", "Algo falló, inténtalo de nuevo", "Something went wrong, try again")); }
+      } catch (e) { if (e.message === "gone") return; intro(); toast(L("Bir şeyler ters gitti, tekrar dene", "Algo falló, inténtalo de nuevo", "Something went wrong, try again")); }
     };
     return [
       h("h1", {}, L(`${num(info.total)} mesaj bulundu`, `${num(info.total)} mensajes`, `${num(info.total)} messages found`)),
@@ -181,11 +221,12 @@ function result(r, names, year, total, right) {
         btn(L("Sonucu sil", "Borrar resultado", "Delete the result"), () => { intro(); toast(L("Silindi", "Borrado", "Deleted")); }, "ghost")),
       h("div", { className: "panel" }, h("h3", {}, L("İşin bitince", "Al terminar", "When you're done")),
         h("ol", { className: "small steps" }, [
-          L("Kartı paylaş ya da kaydet.", "Comparte o guarda la tarjeta.", "Share or save the card."),
-          L("Bu sekmeyi kapat. Mesajlar zaten silindi, sonuç da sekmeyle birlikte silinir. İnterneti kapattıysan sekmeyi kapattıktan sonra aç.", "Cierra esta pestaña. Los mensajes ya se borraron y el resultado se borra con ella. Si apagaste internet, enciéndelo después de cerrarla.", "Close this tab. The messages are already erased, and the result goes with the tab. If you turned the internet off, turn it back on after closing it."),
+          L("“Kartı paylaş”a dokun ve görüntüyü telefonuna kaydet.", "Toca “Compartir tarjeta” y guarda la imagen en tu móvil.", "Tap “Share the card” and save the image to your phone."),
+          L("Bu sekmeyi kapat. Mesajlar zaten silindi, sonuç da sekmeyle birlikte silinir.", "Cierra esta pestaña. Los mensajes ya se borraron y el resultado se borra con ella.", "Close this tab. The messages are already erased, and the result goes with the tab."),
+          L("Şimdi interneti aç. Kaydettiğin kartı istediğin yerde paylaşabilirsin.", "Ahora enciende internet. Ya puedes compartir la tarjeta guardada.", "Now turn the internet back on. You can share the saved card anywhere."),
           L("Dışa aktardığın sohbet dosyasını Dosyalar uygulamasından sil, “Son Silinenler”i de boşalt.", "Borra el archivo exportado desde Archivos y vacía “Eliminado”.", "Delete the exported chat file in your Files app and empty “Recently Deleted” too."),
         ].map((t) => h("li", {}, t)))),
-      stack(btn(L("Oyunları gör", "Ver los juegos", "See the games"), () => location.assign("/"), "ghost")),
+      stack(btn(L("Oyunları gör", "Ver los juegos", "See the games"), () => (navigator.onLine ? location.assign("/") : toast(L("Önce bu sekmeyi kapat, sonra interneti aç", "Cierra esta pestaña y luego enciende internet", "Close this tab first, then turn the internet on"))), "ghost")),
     ];
   }, { mode: "chat" });
 }

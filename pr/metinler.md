@@ -24,7 +24,7 @@ Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz
 **Sabit yorum:** Karneniz yüzde kaç geldi? Yazın, en düşüğü merak ediyoruz.
 
 ### 2. `videolar/2-mesajlar-soylesin.mp4`
-> Önce tahmin ediyorsun, sonra sohbetiniz doğrusunu söylüyor. Dosya telefonundan çıkmıyor: sayfa açılınca interneti kapat, yine çalışıyor.
+> Önce tahmin ediyorsun, sonra sohbetiniz doğrusunu söylüyor. Dosya telefonundan çıkmıyor: sayım yalnızca internet kapalıyken yapılıyor.
 > İkiniz de istiyorsanız deneyin. Link profilde.
 >
 > #sevgili #whatsapp #çift
@@ -48,7 +48,7 @@ Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz
 **Sabit yorum:** Sevgilin seni 10 soruda kaç bilir? Oynamadan önce tahminini yaz.
 
 ### 5. `videolar/5-mesajlarimi-goruyor-mu.mp4`
-> "Mesajlarımı görüyor musunuz?" Hayır. Sayfadaki düğmeye bas, tarayıcının engellediğini gör. İkna olmadıysan interneti kapat, dosyayı öyle seç.
+> "Mesajlarımı görüyor musunuz?" Hayır. Sayfadaki düğmeye bas, tarayıcının engellediğini gör. Dosyayı da zaten interneti kapatınca seçebiliyorsun.
 > Partnerinin haberi olmadan deneme. Link profilde.
 >
 > #sevgili #whatsapp #gizlilik
@@ -107,7 +107,7 @@ Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu 
 **Sabit yorum:** "Yok bir şey" en son ne zaman gerçekten yok bir şeydi?
 
 ### 13. `videolar/13-nasil-yapilir.mp4` (WhatsApp sorularına cevap)
-> WhatsApp karnesi 3 adımda: sohbeti dışa aktar, medyasız kaydet, ikiniz de sözleşmeyi imzalayıp dosyayı seçin.
+> WhatsApp karnesi 3 adımda: sohbeti dışa aktar, medyasız kaydet, ikiniz de sözleşmeyi imzalayın, interneti kapatıp dosyayı seçin.
 > Mesajlar telefonundan çıkmıyor. Link profilde.
 >
 > #whatsapp #sevgili #nasılyapılır
@@ -176,7 +176,7 @@ Oyunda 2026 Karnesi dahil sekiz mod var; birinde soruları çift kendisi yazıyo
 
 ## Gelebilecek sorular
 **Mesajlarımı görüyor musunuz?**
-Hayır. Dosya tarayıcının içinde sayılıyor, bize gönderilmiyor. Sayfadaki "Göndermeyi dene" düğmesi, tarayıcının dışarı gönderimi engellediğini gösterir. Emin olmak istersen sayfa açılınca interneti kapat, dosyayı öyle seç.
+Hayır. Dosya tarayıcının içinde sayılıyor, bize gönderilmiyor. Sayfadaki "Göndermeyi dene" düğmesi, tarayıcının dışarı gönderimi engellediğini gösterir. Üstelik site, internet kapanmadan dosya seçtirmiyor. Sonuç çıkmadan internet açılırsa mesajları bellekten atıyor.
 
 **Quiz cevaplarımı saklıyor musunuz?**
 Hayır. Canlı oyunda cevaplar şifreli olarak sunucudan geçiyor ve diske yazılmıyor. Eski karnelerinizin özeti yalnızca kendi telefonunda duruyor, oradan silebilirsin. Linkle oynarsan cevapların linkin içinde taşınıyor, bu yüzden linki yalnızca partnerine gönder.
