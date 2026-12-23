@@ -138,7 +138,7 @@ function guess(r, names, year, rounds, i, right) {
         const bar = h("i"); bar.style.width = `${(m.v[k] / max) * 100}%`;
         return h("div", {}, h("span", {}, h("span", {}, n), h("span", {}, `${num(m.v[k])} ${P(m.unit)}`)), bar);
       })),
-      m.id === "slow" && mute(L("Ortanca cevap süresi. 8 saatten uzun aralar sayılmaz.", "Mediana de respuesta. No cuenta pausas de más de 8 horas."), true),
+      m.id === "slow" && mute(L("Ortalama cevap süresi. 8 saatten uzun aralar sayılmaz.", "Promedio de respuesta. No cuenta pausas de más de 8 horas."), true),
       btn(i + 1 === rounds.length ? L("Karneyi gör", "Ver boletín") : L("Sıradaki", "Siguiente"), () => guess(r, names, year, rounds, i + 1, right + ok), "main"),
     ], { mode: "chat" });
   };

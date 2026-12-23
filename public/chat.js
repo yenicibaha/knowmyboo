@@ -11,7 +11,12 @@ const LINE = new RegExp(String.raw`^\[?${DATE},?\s+${TIME}(?:\]\s*|\s*[-–]\s+)
 
 const MEDIA = /^<?(?:medya|görüntü|resim|fotoğraf|video|ses|çıkartma|gif|belge|kişi kartı|media|image|video note|audio|sticker|document|contact card)[^<>\n]{0,20}(?:dahil edilmedi|atlandı|omitted)>?$|^<?(?:multimedia|imagen|video|audio|sticker|gif|documento|tarjeta de contacto)[^<>\n]{0,20}omitid[oa]>?$/i;
 const DELETED = /^(?:bu mesaj silindi|bu mesajı sildiniz|this message was deleted|you deleted this message|se eliminó este mensaje|eliminaste este mensaje)\.?$/i;
-const SYSTEM = /uçtan uca şifreli|end-to-end encrypted|cifrad[oa]s de extremo a extremo|código de seguridad|llamada perdida|güvenlik kodu|security code|(?:sesli|görüntülü) arama|missed (?:voice|video) call/i;
+const SYSTEM = /uçtan uca şifreli|end-to-end encrypted|cifrad[oa]s de extremo a extremo|código de seguridad|llamada perdida|güvenlik kodu|security code|(?:sesli|görüntülü) arama|missed (?:voice|video) call|^(?:voice|video) call\b|^(?:llamada|videollamada)[ .]/i;
+
+// iPhone puts U+200E before everything WhatsApp writes itself, in every language: calls, media, deletions, blocks.
+const OWN = /^\u200e?\[[^\]]{8,40}\] (?:[^:\n]|:(?! )){1,100}: \u200e/;
+const OMITTED = /omitted|dahil edilmedi|omitid[oa]|^<[^<>]{1,20}: ?[^<>]+>$|^(?:location|konum|ubicación):/i;
+const EDITED = /\s*<[^<>]{0,40}(?:edited|düzenlendi|editó|editado)[^<>]{0,10}>$/i;
 
 export function parseChat(text) {
   const raw = [];
@@ -22,7 +27,7 @@ export function parseChat(text) {
       if (raw.length) raw[raw.length - 1].body += "\n" + line;
       continue;
     }
-    raw.push({ d: [+m[1], +m[2], +m[3]], half: m[4] || m[7] || "", h: +m[5], min: +m[6], body: m[8] });
+    raw.push({ d: [+m[1], +m[2], +m[3]], half: m[4] || m[7] || "", h: +m[5], min: +m[6], body: m[8], own: OWN.test(source.slice(0, 200)) });
   }
   // Day-first unless the file itself proves month-first.
   const monthFirst = raw.some((r) => r.d[1] > 12) && !raw.some((r) => r.d[0] > 12);
@@ -32,7 +37,7 @@ export function parseChat(text) {
     const bare = cut < 0 && /^[^:\n]{1,60}:$/.test(r.body);
     if (cut < 1 && !bare) continue; // system line without a sender
     const name = bare ? r.body.slice(0, -1) : r.body.slice(0, cut);
-    const body = bare ? "" : r.body.slice(cut + 2).trim();
+    const body = bare ? "" : r.body.slice(cut + 2).trim().replace(EDITED, "");
     if (SYSTEM.test(body)) continue;
     let [p, q, y] = r.d;
     if (p > 31) [p, q, y] = [y, q, p];
@@ -42,10 +47,11 @@ export function parseChat(text) {
     if (r.half) h = (h % 12) + (/^(?:ÖS|p)/i.test(r.half) ? 12 : 0);
     const t = new Date(y, q - 1, p, h, r.min).getTime();
     if (Number.isNaN(t)) continue;
-    const kind = MEDIA.test(body) ? "media" : DELETED.test(body) ? "deleted" : "text";
+    const kind = DELETED.test(body) ? "deleted" : MEDIA.test(body) || (r.own && OMITTED.test(body)) ? "media" : "text";
+    if (r.own && kind === "text") continue; // a call, a block notice and the like
     out.push({ t, name: name.trim(), body, kind });
   }
-  return out;
+  return out.sort((x, y) => x.t - y.t); // phones that were offline leave rows out of order
 }
 
 export function pickPair(messages) {
@@ -70,11 +76,8 @@ const STOP = new Set(("ama ben sen biz siz bir bi bu şu o da de ki mi mı mu m�
   "https http www com medya dahil edilmedi mesaj düzenlendi " +
   "que qué los las una uno con por para pero como cómo más muy del este esta eso todo sin sus sí tú mis les nos hay fue ser estoy está").split(" "));
 
-const median = (v) => {
-  if (!v.length) return 0;
-  const s = [...v].sort((x, y) => x - y), i = s.length >> 1;
-  return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2;
-};
+// The median is 0 or 1 minute for most couples, so it says nothing. The mean of same-day replies does.
+const mean = (v) => (v.length ? v.reduce((x, y) => x + y, 0) / v.length : 0);
 const topOf = (map) => [...map].sort((x, y) => y[1] - x[1])[0]?.[0] ?? null;
 const HOUR = 3600e3;
 
@@ -122,7 +125,7 @@ export function analyze(all, pair, year = null) {
     for (const w of s.replace(/https?:\S+/g, "").match(/\p{L}{3,}/gu) || [])
       if (!STOP.has(w) && !nameWords.has(w)) words.set(w, (words.get(w) || 0) + 1);
   }
-  v.slow = gaps.map((g) => Math.round(median(g)));
+  v.slow = gaps.map((g) => Math.round(mean(g)));
 
   const rounds = METRICS
     .map((m) => ({ ...m, v: v[m.id], winner: v[m.id][0] > v[m.id][1] ? 0 : 1 }))

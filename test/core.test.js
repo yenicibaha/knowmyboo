@@ -40,7 +40,7 @@ for (const [label, line, t] of [
   ["Android comma", "22/12/2026, 14:05 - Ece: selam", at(2026, 12, 22, 14, 5)],
   ["Android US", "12/22/26, 2:05\u202fPM - Ece: selam", at(2026, 12, 22, 14, 5)],
   ["iPhone TR", "[22.12.2026 14:05:33] Ece: selam", at(2026, 12, 22, 14, 5)],
-  ["iPhone comma + marks", "\u200e[22.12.2026, 14:05:33] Ece: \u200eselam", at(2026, 12, 22, 14, 5)],
+  ["iPhone comma + marks", "\u200e[22.12.2026, 14:05:33] \u200eEce: selam", at(2026, 12, 22, 14, 5)],
   ["TR 12h prefix", "22.12.2026 ÖS 2:05 - Ece: selam", at(2026, 12, 22, 14, 5)],
   ["TR 12h suffix", "[22.12.2026 12:05:10 ÖÖ] Ece: selam", at(2026, 12, 22, 0, 5)],
   ["iPhone ES", "[22/12/26, 2:05:33\u202fp.\u00a0m.] Ece: selam", at(2026, 12, 22, 14, 5)],
@@ -199,4 +199,15 @@ test("text built to slow the parser down stays fast", () => {
 });
 test("unsaved contacts are recognised as phone numbers", () => {
   assert.ok(looksLikePhone("+90 532 000 00 00")); assert.ok(!looksLikePhone("Ece 2026"));
+});
+
+test("iPhone rows written by WhatsApp itself are not counted as messages", () => {
+  const L = "\u200e", at = (n) => `[5.03.2026, 21:0${n}:10] `;
+  const m = parseChat([
+    `${L}${at(1)}Ece: ${L}Video call. ${L}12 min`, `${L}${at(1)}Mert: ${L}Voice call. ${L}No answer`, `${L}${at(1)}Ece: ${L}Missed video call. ${L}Click to call back`,
+    `${L}${at(1)}Ece: ${L}Görüntülü arama. ${L}Cevap yok`, `${L}${at(1)}Ece: ${L}You blocked this person.`,
+    `${at(4)}Ece: tamam ${L}<This message was edited>`, `${at(3)}Mert: selam: nasılsın`, `${L}${at(5)}Ece: ${L}sticker omitted`,
+    `${L}${at(6)}Ece: rapor.pdf • ${L}3 pages ${L}document omitted`.replace("Ece: r", `Ece: ${L}r`), `${L}${at(7)}Ece: ${L}You deleted this message.`,
+  ].join("\r\n"));
+  assert.deepEqual(m.map((x) => [x.name, x.kind, x.kind === "text" ? x.body : ""]), [["Mert", "text", "selam: nasılsın"], ["Ece", "text", "tamam"], ["Ece", "media", ""], ["Ece", "media", ""], ["Ece", "deleted", ""]]);
 });
