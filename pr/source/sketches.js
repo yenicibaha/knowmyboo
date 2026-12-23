@@ -1,6 +1,6 @@
 // Voiced sketches. Ece is the red circle, Mert the blue one. Every line is cut from a recorded take:
 // [speaker, [take, from, to], subtitle, gap before the line, {moods}]
-const SHOTS=["rehber-1","rehber-2","rehber-3","rehber-4","12-sozlesme","13-imzali","9-whatsapp-tahmin","10-whatsapp-karne","8-whatsapp-kanit"];
+const SHOTS=["rehber-1","rehber-2","rehber-3","rehber-4","12-sozlesme","13-interneti-kapat","14-dosyayi-sec","15-kanit","16-silindi","9-whatsapp-tahmin","10-whatsapp-karne","8-whatsapp-kanit"];
 const rnd=i=>{const x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x)};
 const SVG=(inner,extra="")=>`<svg style="position:absolute;left:0;top:0;${extra}" width="1080" height="1920" viewBox="0 0 1080 1920">${inner}</svg>`;
 const snow=(t,n=46)=>SVG(Array.from({length:n},(_,i)=>{const s=5+rnd(i)*9,y=(rnd(i+90)*1980+t*(70+s*14))%1980-30,x=rnd(i+40)*1080+Math.sin(t*1.1+i)*26;return`<circle cx="${x}" cy="${y}" r="${s}" fill="#fff" opacity="${.35+rnd(i+7)*.5}"/>`}).join(""));
@@ -108,8 +108,8 @@ const SK={
   ["E",["nasil-ece",0,2.52],"WhatsApp karnenizi üç adımda çıkarın.",0,{E:"happy"}],
   ["E",["nasil-ece",3.37,9.107],"Sohbeti açın, üstteki isme dokunun ve sohbeti dışa aktarın.",.25,{E:"neutral"}],
   ["E",["nasil-ece",10.022,14.272],"Medyasız seçin, telefonunuza kaydedin.",.25,{}],
-  ["E",["nasil-ece",15.069,21.066],"İkiniz de gizlilik sözleşmesini imzalayın, sonra dosyayı seçin.",.25,{E:"happy"}],
-  ["E",["nasil-ece",21.833,26.964],"Mesajlar telefonunuzdan çıkmıyor. İnanmıyorsanız interneti kapatın, öyle seçin.",.25,{E:"neutral"}],
+  ["E",["onay-ece",0,4.78],"İkiniz de sözleşmeyi onaylayın. Sonra interneti kapatın ve dosyayı seçin.",.25,{E:"happy"}],
+  ["E",["onay-ece",5.24,11.45],"Sohbetiniz ve internet hiç aynı anda açık olmuyor. İnternet açılınca, site her şeyi siliyor.",.25,{E:"neutral"}],
   ["E",["nasil-ece",27.604,31.2],"",.35,{E:"happy"}]],
   cta:["Kim daha çok trip atmış?","Birlikte görün."],
   cues:s=>[1,2,3,4].map(i=>[s[i],"hit"]),
@@ -119,11 +119,11 @@ const SK={
     if(t<s[1])return T(215,104,"WhatsApp karneniz, 3 adımda",1,"c")+PH("10-whatsapp-karne",265,470,550,870,140*k(t,.6,1.6),rise(t));
     if(t<s[2])return step(1,"Sohbeti dışa aktar")+pair("rehber-1","rehber-2",s[1]+.6,s[1]+3.6);
     if(t<s[3])return step(2,"Medyasız kaydet")+pair("rehber-3","rehber-4",s[2]+.5,s[2]+2.3);
-    if(t<s[4]){const u=s[3]+3.8;return step(3,"İkiniz de imzalayın")+(t<u?PH("12-sozlesme",265,400,550,940,60+1110*k(t,s[3]+.9,2.1),rise(t,s[3])):PH("13-imzali",265,400,550,940,0,`transform:scale(${.94+.06*pop(t,u)})`))}
-    const u=s[4]+2.2;return t<u?T(215,96,"Mesajlar telefondan çıkmaz",1,"c")+PH("8-whatsapp-kanit",265,470,550,870,PROOF,rise(t,s[4])):T(215,96,"İnanma, interneti kapat",1,"c")+SVG(`<g transform="translate(540 850) scale(${pop(t,u)})"><circle r="270" fill="#1a1030"/><g fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round"><path d="M-150 -50Q0 -180 150 -50"/><path d="M-85 30Q0 -45 85 30"/></g><circle cy="100" r="28" fill="#fff"/><path d="M-160 160L160 -160" stroke="${R}" stroke-width="42" stroke-linecap="round" stroke-dasharray="460" stroke-dashoffset="${460*(1-k(t,u+.3,.4))}"/></g>`);
+    if(t<s[4]){const u=s[3]+2.15,w=s[3]+3.75,at=(n,x)=>PH(n,265,400,550,940,0,`transform:scale(${.94+.06*pop(t,x)})`);return step(3,t<u?"Birlikte onaylayın":t<w?"İnterneti kapatın":"Dosyayı seçin")+(t<u?PH("12-sozlesme",265,400,550,940,60+PACT*k(t,s[3]+.4,1.3),rise(t,s[3])):t<w?at("13-interneti-kapat",u):at("14-dosyayi-sec",w))}
+    const u=s[4]+3.35;return t<u?T(215,92,"İkisi hiç aynı anda açık değil",1,"c")+PH("15-kanit",265,470,550,870,0,rise(t,s[4])):T(215,92,"İnternet açılınca silinir",1,"c")+PH("16-silindi",265,470,550,870,0,`transform:scale(${.94+.06*pop(t,u)})`);
   }}
 };
-let PROOF=1420;
+let PACT=600;
 for(const v of Object.values(SK)){let at=v.pre;v.at=[];v.script.forEach(([,c,,gap],i)=>{const d=c[2]-c[1]+.12;if(gap==="same")v.at.push(v.at[i-1]);else{at+=gap;v.at.push(at);at+=d}});v.len=at+.9;v.end=v.at.at(-1)}
 const sketchInfo=()=>Object.entries(SK).map(([id,v])=>({id,track:v.track,len:v.len,voices:v.script.map((l,i)=>({at:v.at[i],clip:l[1]})),cues:[...v.cues(v.at),[v.end,"hit"],[v.end+.7,"ding"]]}));
 function sketchFrame(id,t){

@@ -24,12 +24,19 @@ const tile = (id, m, onclick, cls = "") => {
 const ORDER = ["karne", "newyear", "duel", "daily", "love", "travel", "future"];
 const modeTiles = (pick) => ORDER.map((id) => tile(id, MODES[id], () => pick(id)));
 
+// Set when the WhatsApp page sends people here after erasing itself.
+let wiped = false;
 function home() {
+  let note = wiped; wiped = false;
   history.replaceState(null, "", "/");
   go(() => {
     const code = h("input", { type: "text", maxLength: 5, placeholder: L("Oda kodu", "Código", "Room code"), ariaLabel: L("Oda kodu", "Código de sala", "Room code"), autocomplete: "off", autocapitalize: "characters", spellcheck: false });
     const past = store.get("past", []);
     return [
+      note && h("section", { className: "panel erased" }, h("h2", {}, L("Sohbetin silindi ✓", "Tu chat se borró ✓", "Your chat is erased ✓")),
+        h("p", {}, L("Mesajlar ve sonuç, internet açılmadan önce yalnızca o sayfadaydı. Sayfa kapandı, bize hiçbiri ulaşmadı.", "Los mensajes y el resultado solo estaban en esa página, sin internet. La página se cerró y nada nos llegó.", "The messages and the result existed only in that page, while the internet was off. The page is closed and none of it reached us.")),
+        h("p", {}, h("strong", {}, L("Son adım: ", "Último paso: ", "Last step: ")), L("Dışa aktardığın sohbet dosyasını Dosyalar uygulamasından sil, “Son Silinenler”i de boşalt.", "Borra el archivo exportado desde Archivos y vacía “Eliminado”.", "Delete the exported chat file in your Files app and empty “Recently Deleted” too.")),
+        btn(L("Tamam", "Vale", "OK"), () => { note = false; refresh(); }, "main")),
       h("section", { className: "hero" }, venn(L("%?", "?%", "?%"), 0.5),
         h("div", {}, h("h1", {}, L("Yüzde kaç biz?", "¿Qué tan iguales somos?", "How alike are we?")),
           mute(L("Aynı soruları ayrı ayrı cevaplayın. Ne kadar aynı düşünürseniz daireler o kadar iç içe geçer.", "Respondan lo mismo por separado. Cuanto más coincidan, más se unen los círculos.", "Answer the same questions separately. The more alike you think, the more the circles overlap.")),
@@ -387,6 +394,7 @@ $("home").onclick = (e) => { e.preventDefault(); if (room && !confirm(L("Odadan 
 
 async function route() {
   const [, kind, data] = /^#(oyna|karne|oda)=(.+)$/.exec(location.hash) || [];
+  if (location.hash === "#silindi") { wiped = true; return home(); }
   if (kind === "oda") {
     // Take the secret out of the address bar and history at once.
     history.replaceState(null, "", "/");

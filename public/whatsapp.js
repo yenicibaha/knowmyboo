@@ -1,7 +1,7 @@
 // The WhatsApp page. It hands the chosen file to chat-worker.js and only ever gets back names and numbers.
 // This page must not import live.js or anything else that can talk to the server.
 import { METRICS, YEAR } from "./chat.js";
-import { agreement, forget, guide, signatures } from "./consent.js";
+import { agreement, guide } from "./consent.js";
 import { cleanName } from "./core.js";
 import { BG, L, P, btn, go, h, mute, num, progress, refresh, shareCard, stack, toast, venn, who, lang } from "./ui.js";
 
@@ -34,12 +34,14 @@ function ask(message) {
   });
 }
 
-// "choose": waiting for a file. "held": the reader has a real chat in memory. The internet must stay off for both.
-let stage = "";
+// "choose": waiting for a file. "held": the reader has a real chat in memory. "result": its numbers are on screen.
+// A real chat and the internet never exist here at the same time: whichever stage it is, a connection wipes it.
+let stage = "", since = null;
 addEventListener("offline", () => { if (stage === "choose") { refresh(); toast(L("İnternet kapandı, dosyayı seçebilirsin", "Sin internet: ya puedes elegir el archivo", "The internet is off, you can choose the file")); } });
 addEventListener("online", () => {
   if (stage === "choose") refresh();
   else if (stage === "held") { stopWorker(); choose(); toast(L("İnternet açıldı. Mesajları sildik, kapatıp yeniden seç.", "Volvió internet. Borramos los mensajes; apágalo y elige de nuevo.", "The internet came back on. We erased the messages. Turn it off and choose again.")); }
+  else if (stage === "result" || stage === "done") leave();
   prepare();
 });
 
@@ -66,10 +68,46 @@ function blocked(run) {
   });
 }
 
+// What this page did since the file was chosen, measured when the result is ready.
+const stored = async () => {
+  try {
+    const own = { ...localStorage }; delete own.lang;
+    return JSON.stringify([own, { ...sessionStorage }, document.cookie, (await indexedDB.databases?.())?.length ?? 0, (await window.caches?.keys())?.length ?? 0]);
+  } catch { return "blocked"; }
+};
+async function measure() {
+  return { requests: performance.getEntriesByType("resource").filter((e) => e.startTime >= since.at && !e.name.startsWith("blob:")).length, clean: (await stored()) === since.stored };
+}
+function evidence(p) {
+  const row = (k, v, ok) => h("li", {}, h("span", {}, k), h("b", { className: ok ? "" : "bad" }, v));
+  return h("div", { className: "panel" }, h("h3", {}, L("Sohbetin ve internet hiç aynı anda açık olmadı", "Tu chat e internet nunca estuvieron abiertos a la vez", "Your chat and the internet were never on at the same time")),
+    h("ul", { className: "proof" },
+      row(L("Dosyayı seçtiğinden beri internet", "Internet desde que elegiste el archivo", "Internet since you chose the file"), L("kapalı", "apagado", "off"), true),
+      row(L("Sayfanın bu sürede yaptığı istek", "Peticiones de la página en ese tiempo", "Requests this page made since then"), num(p.requests), !p.requests),
+      row(L("Tarayıcıya kaydedilen sohbet bilgisi", "Datos del chat guardados en el navegador", "Chat data saved in the browser"), p.clean ? L("yok", "ninguno", "none") : L("değişiklik var", "hubo cambios", "something changed"), p.clean),
+      row(L("Mesajlar", "Mensajes", "Messages"), L("bellekten silindi", "borrados de la memoria", "erased from memory"), true)),
+    h("p", { className: "small" }, L("Bunları sayfa kendisi ölçtü. Asıl kanıt sende: uçak modunu sen açtın ve hâlâ açık. İnternet geldiği anda bu sayfa kendini siler ve ana sayfa açılır.", "Esto lo mide la propia página. La prueba la tienes tú: activaste el modo avión y sigue activo. En cuanto vuelva internet, esta página se borra y se abre la principal.", "The page measured these itself. The real proof is in your hands: you turned on airplane mode and it's still on. The moment the internet returns, this page erases itself and the home page opens.")));
+}
+// The result is gone from the page before the browser is asked to load anything.
+function leave() {
+  stopWorker(); stage = "leaving";
+  go(() => [h("h1", {}, L("Silindi", "Borrado", "Erased")), h("p", {}, L("Ana sayfa açılıyor…", "Abriendo la página principal…", "Opening the home page…"))], { mode: "chat" });
+  // Phones report a connection a moment before it works.
+  setTimeout(() => (navigator.onLine ? location.replace("/#silindi") : done()), 1500);
+}
+function done() {
+  stopWorker(); stage = "done";
+  go(() => [
+    h("h1", {}, L("Sonuç silindi", "Resultado borrado", "The result is erased")),
+    h("p", {}, L("Şimdi interneti aç. Ana sayfa kendiliğinden açılır.", "Ahora enciende internet. La página principal se abrirá sola.", "Now turn the internet back on. The home page opens by itself.")),
+    stack(btn(L("Başka sohbet say", "Contar otro chat", "Count another chat"), intro, "ghost")),
+  ], { mode: "chat" });
+}
+
 async function load(message, err, button) {
   const label = button.textContent;
   err.textContent = ""; button.disabled = true; button.textContent = L("Okunuyor…", "Leyendo…", "Reading…");
-  if (message.file) stage = "held";
+  if (message.file) { stage = "held"; since = { at: performance.now(), stored: await stored() }; }
   try { return names(await ask(message)); }
   catch (e) {
     if (e.message === "gone") return;
@@ -86,7 +124,7 @@ async function load(message, err, button) {
 }
 
 function intro() {
-  stopWorker(); forget(); stage = ""; prepare();
+  stopWorker(); stage = ""; prepare();
   go(() => {
     const err = h("p", { className: "err", role: "alert" });
     const proof = h("div", { ariaLive: "polite" });
@@ -110,7 +148,7 @@ function intro() {
   }, { mode: "chat" });
 }
 
-// Only reached after both people have signed. The file input exists only while the internet is off.
+// Only reached after the agreement. The file input exists only while the internet is off.
 function choose() {
   stage = "choose";
   go(() => {
@@ -124,7 +162,7 @@ function choose() {
         L("Uçak modunu aç. Wi-Fi hâlâ açıksa onu da kapat.", "Activa el modo avión. Si el Wi-Fi sigue encendido, apágalo también.", "Turn on airplane mode. If Wi-Fi is still on, turn that off too."),
         L("Buraya dön. Dosya seçme düğmesi kendiliğinden çıkar.", "Vuelve aquí. El botón para elegir el archivo aparecerá solo.", "Come back here. The button to choose the file appears by itself."),
       ].map((t) => h("li", {}, t)))),
-      stack(cancel), signatures(),
+      stack(cancel),
       mute(L("Kapattığın halde açık görünüyorsa VPN'i de kapat. Bilgisayardaysan Wi-Fi'ı kapatman ya da kabloyu çıkarman yeter.", "Si lo apagaste y sigue apareciendo encendido, apaga también la VPN. En un ordenador basta con apagar el Wi-Fi o quitar el cable.", "If you turned it off and it still shows as on, turn off your VPN too. On a computer, turning off Wi-Fi or unplugging the cable is enough."), true),
     ];
     if (!canRead()) return [
@@ -139,7 +177,7 @@ function choose() {
     const pick = btn(L("Sohbet dosyasını seç", "Elegir archivo del chat", "Choose the chat file"), () => file.click(), "main");
     return [
       h("h1", {}, L("Şimdi dosyayı seçin", "Ahora elijan el archivo", "Now choose the file")), net,
-      stack(err, pick, file, cancel), signatures(),
+      stack(err, pick, file, cancel),
       mute(L("Sonuç çıkana kadar interneti açma. Açarsan mesajları sileriz ve dosyayı yeniden seçmen gerekir.", "No enciendas internet hasta ver el resultado. Si lo haces, borramos los mensajes y tendrás que elegir el archivo otra vez.", "Keep the internet off until you see the result. If you turn it on, we erase the messages and you'll need to choose the file again."), true),
     ];
   }, { mode: "chat" });
@@ -155,7 +193,9 @@ function names(info) {
       if (busy) return; busy = true;
       try {
         const { report } = await ask({ year });
-        stopWorker(); stage = ""; // the chat text is gone from memory from here on
+        stopWorker(); // the chat text is gone from memory from here on
+        report.proof = stage === "held" ? await measure() : null;
+        if (stage === "held") stage = "result"; else if (stage) return; // the internet came back in between
         report.rounds = report.rounds.map((r) => ({ ...METRICS.find((m) => m.id === r.id), ...r }));
         guess(report, who, year, report.rounds.slice(0, 6), 0, 0);
       } catch (e) { if (e.message === "gone") return; intro(); toast(L("Bir şeyler ters gitti, tekrar dene", "Algo falló, inténtalo de nuevo", "Something went wrong, try again")); }
@@ -220,20 +260,20 @@ function result(r, names, year, total, right) {
           on.add(f.id);
         } }), `${f.k}: ${f.v}`))),
       stack(btn(L("Kartı paylaş", "Compartir tarjeta", "Share the card"), () => shareCard({ title, names, big: num(r.total), overlap: 0.45, grade: L("mesaj yazdık", "mensajes", "messages written"), line, ask: L("Sizinki ne diyor?", "¿Y el suyo?", "What does yours say?"), bg: BG.chat, rows: facts.filter((f) => on.has(f.id)).map((f) => [f.k, f.v]) }), "main"),
-        btn(L("Sonucu sil", "Borrar resultado", "Delete the result"), () => { intro(); toast(L("Silindi", "Borrado", "Deleted")); }, "ghost")),
-      h("div", { className: "panel" }, h("h3", {}, L("İşin bitince", "Al terminar", "When you're done")),
+        r.proof ? btn(L("Bitirdim, sonucu sil", "Terminé, borrar resultado", "I'm done, delete the result"), done, "ghost") : btn(L("Sonucu sil", "Borrar resultado", "Delete the result"), () => { intro(); toast(L("Silindi", "Borrado", "Deleted")); }, "ghost")),
+      r.proof && evidence(r.proof),
+      r.proof && h("div", { className: "panel" }, h("h3", {}, L("İşin bitince", "Al terminar", "When you're done")),
         h("ol", { className: "small steps" }, [
-          L("“Kartı paylaş”a dokun ve görüntüyü telefonuna kaydet.", "Toca “Compartir tarjeta” y guarda la imagen en tu móvil.", "Tap “Share the card” and save the image to your phone."),
-          L("Bu sekmeyi kapat. Mesajlar zaten silindi, sonuç da sekmeyle birlikte silinir.", "Cierra esta pestaña. Los mensajes ya se borraron y el resultado se borra con ella.", "Close this tab. The messages are already erased, and the result goes with the tab."),
-          L("Şimdi interneti aç. Kaydettiğin kartı istediğin yerde paylaşabilirsin.", "Ahora enciende internet. Ya puedes compartir la tarjeta guardada.", "Now turn the internet back on. You can share the saved card anywhere."),
+          L("“Kartı paylaş”a dokun ve görüntüyü telefonuna kaydet. İnternet açılınca buradaki sonuç silinir.", "Toca “Compartir tarjeta” y guarda la imagen en tu móvil. Al volver internet, este resultado se borra.", "Tap “Share the card” and save the image to your phone. When the internet returns, the result here is erased."),
+          L("İnterneti aç. Bu sayfa kendini siler ve ana sayfa açılır.", "Enciende internet. Esta página se borra y se abre la principal.", "Turn the internet back on. This page erases itself and the home page opens."),
           L("Dışa aktardığın sohbet dosyasını Dosyalar uygulamasından sil, “Son Silinenler”i de boşalt.", "Borra el archivo exportado desde Archivos y vacía “Eliminado”.", "Delete the exported chat file in your Files app and empty “Recently Deleted” too."),
         ].map((t) => h("li", {}, t)))),
-      stack(btn(L("Oyunları gör", "Ver los juegos", "See the games"), () => (navigator.onLine ? location.assign("/") : toast(L("Önce bu sekmeyi kapat, sonra interneti aç", "Cierra esta pestaña y luego enciende internet", "Close this tab first, then turn the internet on"))), "ghost")),
+      !r.proof && stack(btn(L("Oyunları gör", "Ver los juegos", "See the games"), () => location.assign("/"), "ghost")),
     ];
   }, { mode: "chat" });
 }
 
 intro();
 // Leaving the page wipes everything, including the copy browsers keep for the back button.
-addEventListener("pagehide", () => { stopWorker(); forget(); document.getElementById("app").replaceChildren(); });
+addEventListener("pagehide", () => { stopWorker(); document.getElementById("app").replaceChildren(); });
 addEventListener("pageshow", (e) => { if (e.persisted) intro(); });

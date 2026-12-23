@@ -1,6 +1,4 @@
-// The export guide and the privacy agreement on the WhatsApp page.
-// Names and signatures live in this module's memory only: nothing here stores or sends them.
-import { cleanName } from "./core.js";
+// The export guide and the privacy agreement on the WhatsApp page. The tick is not stored or sent.
 import { L, btn, go, h, mute, stack, svg } from "./ui.js";
 
 // ---------------------------------------------------------------- Export guide
@@ -42,78 +40,37 @@ export function guide() {
 
 // ---------------------------------------------------------------- Privacy agreement
 
-const empty = () => [0, 1].map(() => ({ name: "", strokes: [], typed: false }));
-let people = empty();
-export const forget = () => { people = empty(); };
-
-function paint(canvas, person, color) {
-  const w = canvas.width, hh = canvas.height, c = canvas.getContext("2d");
-  c.clearRect(0, 0, w, hh);
-  if (person.typed) {
-    c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle";
-    c.font = `italic 700 ${Math.min(hh * 0.42, (w * 1.5) / Math.max(4, person.name.length))}px "Snell Roundhand","Segoe Script",cursive`;
-    c.fillText(cleanName(person.name), w / 2, hh / 2);
-    return;
-  }
-  c.strokeStyle = color; c.lineWidth = w / 110; c.lineCap = c.lineJoin = "round";
-  for (const s of person.strokes) { c.beginPath(); s.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](x * w, y * hh)); c.stroke(); }
-}
-// A dot or a slip of the finger is not a signature.
-const drawn = (p) => p.strokes.reduce((sum, s) => sum + s.reduce((d, q, i) => d + (i ? Math.hypot(q[0] - s[i - 1][0], (q[1] - s[i - 1][1]) * 0.4) : 0), 0), 0) > 0.25;
-const signed = (p) => cleanName(p.name) && (p.typed || drawn(p));
-const INK = ["#d92c1c", "#3d5afe"];
-const pad = (person, i, label) => { const c = h("canvas", { width: 900, height: 360 }); c.setAttribute("role", "img"); c.setAttribute("aria-label", label); paint(c, person, INK[i]); return c; };
-
 export function agreement(done, back) {
   go(() => {
     const err = h("p", { className: "err", role: "alert" });
-    const block = (person, i) => {
-      const canvas = pad(person, i, L(`${i + 1}. imza alanı`, `Firma ${i + 1}`, `Signature area ${i + 1}`));
-      const redraw = () => { paint(canvas, person, INK[i]); err.textContent = ""; };
-      let line = null;
-      const at = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
-      canvas.onpointerdown = (e) => { if (line) return; e.preventDefault(); canvas.setPointerCapture(e.pointerId); person.typed = false; typed.checked = false; line = [at(e)]; person.strokes.push(line); redraw(); };
-      canvas.onpointermove = (e) => { if (line) { line.push(at(e)); redraw(); } };
-      canvas.onpointerup = canvas.onpointercancel = () => { line = null; };
-      const name = h("input", { type: "text", maxLength: 24, autocomplete: "off", value: person.name, oninput: () => { person.name = name.value; redraw(); } });
-      const typed = h("input", { type: "checkbox", checked: person.typed, onchange: () => { person.typed = typed.checked; person.strokes = []; redraw(); } });
-      return h("div", { className: "sign" },
-        h("label", {}, h("span", { className: i ? "dot b" : "dot" }, L(` ${i + 1}. kişinin adı`, ` Nombre ${i + 1}`, ` Name of person ${i + 1}`)), name),
-        h("div", { className: "pad" }, canvas, h("span", {}, L("Parmağınla imzala", "Firma con el dedo", "Sign with your finger")), btn(L("Temizle", "Borrar", "Clear"), () => { person.strokes = []; person.typed = typed.checked = false; redraw(); })),
-        h("label", { className: "check small" }, typed, L("Çizmek yerine adımla imzala", "Firmar con mi nombre", "Sign with my name instead of drawing")));
-    };
+    const tick = h("input", { type: "checkbox", onchange: () => (err.textContent = "") });
     return [
-      h("h1", {}, L("Önce ikiniz de imzalayın", "Primero firman los dos", "Both of you need to sign first")),
+      h("h1", {}, L("Önce birlikte okuyun", "Primero lean esto juntos", "Read this together first")),
       h("div", { className: "panel" }, h("h3", {}, L("Gizlilik sözleşmesi", "Acuerdo de privacidad", "Privacy agreement")),
         h("ol", { className: "terms" }, L([
-          ["Verileriniz tarafımızca işlenmez.", "Mesajlarınız, isimleriniz ve imzalarınız bize ulaşmaz. Göremeyiz, kaydetmeyiz, kimseyle paylaşmayız."],
+          ["Verileriniz tarafımızca işlenmez.", "Mesajlarınız ve isimleriniz bize ulaşmaz. Göremeyiz, kaydetmeyiz, kimseyle paylaşmayız."],
           ["Sayım bu telefonda, internet kapalıyken yapılır.", "Dosyayı kendi tarayıcınız okur. Siteye yüklenmez, yapay zekâya gönderilmez."],
-          ["Sitede kopya kalmaz.", "Mesajlar sonuç çıkınca, sayılar ve imzalar sayfa kapanınca silinir. Dışa aktardığınız dosya telefonunuzda kalır, onu siz silersiniz."],
+          ["Sitede kopya kalmaz.", "Mesajlar sonuç çıkınca silinir. İnternet açılınca sonuç da silinir ve ana sayfa açılır. Dışa aktardığınız dosya telefonunuzda kalır, onu siz silersiniz."],
           ["Karneyi yalnızca siz paylaşabilirsiniz.", "Siz paylaşmadıkça sonucu başka kimse göremez."],
-          ["İkinizin de onayı gerekir.", "İmzalayarak bu sohbetin bu telefonda sayılmasını kabul edersiniz."],
+          ["İkinizin de onayı gerekir.", "Kutuyu işaretleyerek bu sohbetin bu telefonda sayılmasını kabul edersiniz."],
         ], [
-          ["No tratamos sus datos.", "Sus mensajes, nombres y firmas no nos llegan. No los vemos, guardamos ni compartimos."],
+          ["No tratamos sus datos.", "Sus mensajes y nombres no nos llegan. No los vemos, guardamos ni compartimos."],
           ["Se cuenta en este móvil y sin internet.", "Su propio navegador lee el archivo. No se sube ni se envía a una IA."],
-          ["No queda copia en el sitio.", "Los mensajes se borran al salir el resultado; los números y las firmas, al cerrar la página. El archivo exportado sigue en su móvil hasta que lo borren."],
+          ["No queda copia en el sitio.", "Los mensajes se borran al salir el resultado. Al volver internet se borra también el resultado y se abre la página principal. El archivo exportado sigue en su móvil hasta que lo borren."],
           ["Solo ustedes pueden compartir el boletín.", "Si no lo comparten, nadie más ve el resultado."],
-          ["Hace falta el permiso de los dos.", "Al firmar aceptan que este chat se cuente en este móvil."],
+          ["Hace falta el permiso de los dos.", "Al marcar la casilla aceptan que este chat se cuente en este móvil."],
         ], [
-          ["We do not process your data.", "Your messages, names and signatures never reach us. We can't see them, we don't store them and we don't share them."],
+          ["We do not process your data.", "Your messages and names never reach us. We can't see them, we don't store them and we don't share them."],
           ["Counting happens on this phone, with the internet off.", "Your own browser reads the file. It isn't uploaded to the site or sent to an AI."],
-          ["No copy stays on the site.", "Messages are erased when the result appears; numbers and signatures when the page closes. The file you exported stays on your phone until you delete it."],
+          ["No copy stays on the site.", "Messages are erased when the result appears. When the internet comes back, the result is erased too and the home page opens. The file you exported stays on your phone until you delete it."],
           ["Only you can share the report card.", "Unless you share it, nobody else can see the result."],
-          ["Both of you must agree.", "By signing, you agree to this chat being counted on this phone."],
+          ["Both of you must agree.", "By ticking the box, you agree to this chat being counted on this phone."],
         ]).map(([t, d]) => h("li", {}, h("strong", {}, t), h("span", {}, d))))),
-      ...people.map(block), err,
-      stack(btn(L("İmzaladık, devam et", "Firmado, continuar", "We've signed, continue"), () => {
-        const [a, b] = people.map((p) => cleanName(p.name));
-        if (!people.every(signed)) { err.textContent = L("İkinizin de adı ve imzası gerekiyor.", "Faltan el nombre y la firma de ambos.", "Both names and both signatures are needed."); return; }
-        if (a === b) { err.textContent = L("İki isim farklı olsun.", "Usen dos nombres distintos.", "Use two different names."); return; }
+      h("label", { className: "check panel" }, tick, h("span", {}, L("İkimizin de haberi var ve kabul ediyoruz.", "Los dos lo sabemos y estamos de acuerdo.", "We both know about this and we agree."))), err,
+      stack(btn(L("Devam et", "Continuar", "Continue"), () => {
+        if (!tick.checked) { err.textContent = L("Devam etmek için kutuyu birlikte işaretleyin.", "Marquen la casilla juntos para continuar.", "Tick the box together to continue."); tick.focus(); return; }
         done();
       }, "main"), btn(L("Geri", "Volver", "Back"), back, "ghost")),
-      mute(L("İmzalar kaydedilmediği için bu sözleşme resmî belge yerine geçmez.", "Como las firmas no se guardan, este acuerdo no es un documento oficial.", "Signatures aren't stored, so this agreement is not an official document."), true),
     ];
   }, { mode: "chat" });
 }
-export const signatures = () => h("div", { className: "panel signed" }, h("h3", {}, L("Sözleşme imzalandı", "Acuerdo firmado", "Agreement signed")),
-  h("div", {}, people.map((p, i) => h("figure", {}, pad(p, i, L(`${cleanName(p.name)} imzaladı`, `Firmado por ${cleanName(p.name)}`, `${cleanName(p.name)} signed`)), h("figcaption", {}, cleanName(p.name))))));

@@ -87,11 +87,9 @@ const tests = {
     const p = await b.page(); await p.open(base + "/whatsapp"); await snap(p, "wa");
     await p.js("K('Göndermeyi dene');await U(()=>document.querySelector('.proof'))"); assert.equal(await p.js("return [...document.querySelectorAll('.proof b')].map(b=>b.innerText).join()"), "engellendi,engellendi,engellendi,engellendi"); await snap(p, "wa-proof");
     assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0);
-    await p.js("K('sözleşmeye geç');K('İmzaladık')"); assert.match(await p.js("return T()"), /adı ve imzası gerekiyor/); await snap(p, "wa-agreement"); assert.match(await p.js("return T()"), /Verileriniz tarafımızca işlenmez/);
-    const draw = async (n) => { const r = await p.js(`const c=document.querySelectorAll('.pad canvas')[${n}];c.scrollIntoView({block:'center'});const b=c.getBoundingClientRect();return [b.x,b.y,b.width,b.height]`); const at = (type, k) => p.cdp("Input.dispatchMouseEvent", { type, x: r[0] + r[2] * (0.2 + k * 0.06), y: r[1] + r[3] * (0.45 + 0.2 * Math.sin(k * 1.7)), button: "left", buttons: 1, clickCount: 1 }); await at("mousePressed", 0); for (let k = 1; k < 10; k++) await at("mouseMoved", k); await at("mouseReleased", 10); };
-    await p.js("['Ece','Mert'].forEach((v,k)=>{const i=document.querySelectorAll('.sign input[type=text]')[k];i.value=v;i.dispatchEvent(new Event('input'))})");
-    await draw(0); await p.js("K('İmzaladık')"); assert.match(await p.js("return T()"), /adı ve imzası gerekiyor/);
-    await draw(1); await snap(p, "wa-signing"); await p.js("K('İmzaladık')"); assert.match(await p.js("return T()"), /Sözleşme imzalandı/); await snap(p, "wa-signed");
+    const agree = () => p.js("K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click();K('Devam et')");
+    await p.js("K('sözleşmeye geç');K('Devam et')"); assert.match(await p.js("return T()"), /kutuyu birlikte işaretleyin/); assert.match(await p.js("return T()"), /Verileriniz tarafımızca işlenmez/); await snap(p, "wa-agreement");
+    await p.js("K('Geri')"); await agree();
     const f = join(mkdtempSync(join(tmpdir(), "chat-")), "chat.txt"); const lines = []; for (let i = 0; i < 400; i++) lines.push(`${String((i % 27) + 1).padStart(2, "0")}.${String((i % 11) + 1).padStart(2, "0")}.2026 ${String((i % 14) + 9).padStart(2, "0")}:10 - ${i % 3 ? "Ece" : "+90 532 000 00 00"}: ${i % 5 ? "GIZLIKELIME tamam" : "tamam"}`); writeFileSync(f, lines.join("\n"));
     const wrong = f + ".wrong.txt"; writeFileSync(wrong, "hello");
     const net = (on) => p.cdp("Network.emulateNetworkConditions", { offline: !on, latency: 0, downloadThroughput: on ? -1 : 0, uploadThroughput: on ? -1 : 0 }), inputs = () => p.js("return document.querySelectorAll('input[type=file]').length");
@@ -108,12 +106,16 @@ const tests = {
     await p.js("K('yılını say');let n=0;await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('fieldset'))b?.click();return document.querySelector('fieldset')})");
     // The spare readers are the only thing the page may load, and only when it is back online.
     assert.deepEqual(p.requests.slice(before).filter((u) => !u.startsWith("blob:") && !/\/(chat-worker|chat)\.js$/.test(u)), []);
-    assert.equal(await p.js("return JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage})"), "{}{}"); await snap(p, "wa-result"); assert.match(await p.js("return T()"), /Bu sekmeyi kapat/);
-    await p.js("K('Sonucu sil');await W(50)"); assert.match(await p.js("return T()"), /Siz tahmin edin/);
-    await p.js("K('sözleşmeye geç')"); assert.equal(await p.js("return [...document.querySelectorAll('.sign input[type=text]')].map(i=>i.value).join('')"), "", "old signatures must be gone");
-    // A second chat works without reconnecting.
-    await p.js("['Ece','Mert'].forEach((v,k)=>{const i=document.querySelectorAll('.sign input[type=text]')[k];i.value=v;i.dispatchEvent(new Event('input'))})"); await draw(0); await draw(1); await p.js("K('İmzaladık')"); await give(f); await p.js("await U(()=>T().includes('400 mesaj'))");
-    await net(true); return p;
+    assert.equal(await p.js("return JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage})"), "{}{}"); await snap(p, "wa-result");
+    const proof = () => p.js("return [...document.querySelectorAll('.proof b')].map(b=>b.innerText+(b.className?'!':'')).join()"); assert.equal(await proof(), "kapalı,0,yok,bellekten silindi");
+    await p.js("document.querySelector('.proof').scrollIntoView({block:'center'})"); await snap(p, "wa-evidence");
+    // A second chat works without reconnecting, and the evidence notices when something is stored.
+    const finish = "K('yılını say');await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('fieldset'))b?.click();return document.querySelector('fieldset')})";
+    await p.js("K('Bitirdim');K('Başka sohbet say')"); await agree(); await give(f); await p.js("await U(()=>T().includes('400 mesaj'));localStorage.setItem('leak','1');" + finish); assert.equal(await proof(), "kapalı,0,değişiklik var!,bellekten silindi"); await p.js("localStorage.removeItem('leak')");
+    // The internet returns: the result goes first, then the page itself, and Back does not bring it back.
+    await net(true); await p.js("await U(()=>T().includes('Ana sayfa açılıyor'))"); assert.doesNotMatch(await p.js("return T()"), /Ece|400/);
+    await new Promise((r) => setTimeout(r, 2600)); assert.match(await p.js("return location.pathname+location.hash+T()"), /^\/Sohbetin silindi/); await snap(p, "wa-home");
+    await p.js("K('Tamam')"); assert.doesNotMatch(await p.js("return T()"), /Sohbetin silindi/); await p.js("history.back();await W(600)").catch(() => {}); assert.doesNotMatch(await p.js("return document.body.innerText"), /400|Trip şampiyonu/); return p;
   },
   async "English: menu, game, result, agreement, sample chat, privacy page"() {
     const p = await b.page({ width: 320, height: 700 }); await p.open(base); await p.js("document.getElementById('lang').click()"); await snap(p, "lang-menu"); await p.js("K('English')"); assert.match(await p.js("return T()"), /How alike are we/); await snap(p, "en-home");

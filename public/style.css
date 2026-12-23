@@ -155,13 +155,9 @@ main .row{list-style:none}
 .how li{counter-increment:s;display:grid;gap:9px;align-content:start;font-weight:700;font-size:16px;line-height:1.3}
 .how li span:before{content:counter(s) ". ";font-weight:900}.how svg{width:100%;height:auto;display:block}
 .terms{margin:12px 0 0;padding-left:24px;font-size:16px}.terms li{margin:14px 0}.terms span{display:block;margin-top:2px;line-height:1.4}
-.sign{margin-top:22px;display:grid;gap:10px}
-.pad{position:relative;border-radius:20px;background:#fff;color:var(--ink);overflow:hidden;box-shadow:inset 0 0 0 2px var(--line)}
-.pad canvas{display:block;width:100%;height:auto;aspect-ratio:5/2;touch-action:none;cursor:crosshair}
-.pad>span{position:absolute;left:16px;bottom:12px;font-size:14px;font-weight:650;color:#5d5570;pointer-events:none}
-main .pad button{position:absolute;right:6px;bottom:4px;width:auto;min-height:44px;padding:0 12px;background:none;color:var(--ink);font-size:15px;text-decoration:underline}
-.signed div{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.signed figure{margin:0;min-width:0}.signed canvas{width:100%;height:auto;border-bottom:2px solid var(--line)}.signed figcaption{font-weight:750;font-size:15px;margin-top:6px;overflow-wrap:anywhere}
 .net{display:flex;align-items:center;gap:10px;font-weight:700}.net:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--red)}.net.off:before{background:#0f6b3f}
 .step{margin:22px 0 0;font-weight:800;font-size:15px}.step+.ask{margin-top:4px}.yours{margin:10px 0 0;font-size:16px}
 .opts.for-a em{background:var(--red);color:var(--ink);box-shadow:none}.opts.for-b em{background:var(--blue);color:#fff;box-shadow:none}
 .emojis{padding:5px;margin:0 -5px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-height:60dvh;overflow-y:auto;overscroll-behavior:contain}dialog .emojis button{min-height:46px;padding:0;text-align:center;font-size:28px;background:none}
+.proof .bad{color:#b3261e}.erased{background:#d9f26e;color:var(--ink);margin-bottom:26px}.erased h2{margin-top:0}.erased .main{margin-top:14px}
+.panel h3+ol{margin-top:10px}

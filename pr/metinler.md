@@ -107,7 +107,7 @@ Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu 
 **Sabit yorum:** "Yok bir şey" en son ne zaman gerçekten yok bir şeydi?
 
 ### 13. `videolar/13-nasil-yapilir.mp4` (WhatsApp sorularına cevap)
-> WhatsApp karnesi 3 adımda: sohbeti dışa aktar, medyasız kaydet, ikiniz de sözleşmeyi imzalayın, interneti kapatıp dosyayı seçin.
+> WhatsApp karnesi 3 adımda: sohbeti dışa aktar, medyasız kaydet, sözleşmeyi birlikte onaylayın, interneti kapatıp dosyayı seçin.
 > Mesajlar telefonundan çıkmıyor. Link profilde.
 >
 > #whatsapp #sevgili #nasılyapılır
@@ -139,8 +139,9 @@ Bunlar gerçek bir çiftle çekilmeli; en çok işe yarayacak içerik muhtemelen
 **B. Uçak modu (15 sn)**
 1. Telefon ekranı: "Bu site mesajlarımı görüyor mu?"
 2. Sayfa açıkken uçak modunu aç, sohbet dosyasını seç.
-3. Karne çıkar. Yazı: "İnternet kapalıyken de çalıştı."
-4. Ekranda gerçek mesaj, numara ya da başka birinin adı görünmesin.
+3. Karne çıkar. Yazı: "İnternet kapalıydı. Kime gidecek ki?"
+4. Uçak modunu kapat. Sayfa kendini siler, ana sayfa açılır. Yazı: "Gitti."
+5. Ekranda gerçek mesaj, numara ya da başka birinin adı görünmesin.
 
 **C. Yılbaşı masası (20 sn, 31 Aralık)**
 1. Masada bir çift, telefon elden ele. Yazı: "Tombala bitti, sıra bunda."
@@ -176,7 +177,7 @@ Oyunda 2026 Karnesi dahil sekiz mod var; birinde soruları çift kendisi yazıyo
 
 ## Gelebilecek sorular
 **Mesajlarımı görüyor musunuz?**
-Hayır. Dosya tarayıcının içinde sayılıyor, bize gönderilmiyor. Sayfadaki "Göndermeyi dene" düğmesi, tarayıcının dışarı gönderimi engellediğini gösterir. Üstelik site, internet kapanmadan dosya seçtirmiyor. Sonuç çıkmadan internet açılırsa mesajları bellekten atıyor.
+Hayır. Dosya tarayıcının içinde sayılıyor, bize gönderilmiyor. Sayfadaki "Göndermeyi dene" düğmesi, tarayıcının dışarı gönderimi engellediğini gösterir. Üstelik site, internet kapanmadan dosya seçtirmiyor. İnternet geldiği anda sayfa her şeyi silip ana sayfaya dönüyor. Yani sohbetin ve internet hiç aynı anda açık olmuyor.
 
 **Quiz cevaplarımı saklıyor musunuz?**
 Hayır. Canlı oyunda cevaplar şifreli olarak sunucudan geçiyor ve diske yazılmıyor. Eski karnelerinizin özeti yalnızca kendi telefonunda duruyor, oradan silebilirsin. Linkle oynarsan cevapların linkin içinde taşınıyor, bu yüzden linki yalnızca partnerine gönder.
@@ -185,7 +186,7 @@ Hayır. Canlı oyunda cevaplar şifreli olarak sunucudan geçiyor ve diske yazı
 Kaç kez oynandığını anonim olarak sayıyoruz. İsim, cevap ve IP adresi kaydetmiyoruz.
 
 **Partnerimin haberi olmadan sohbeti yükleyebilir miyim?**
-Yapma. Mesajların yarısı onun. Site, dosyayı seçmeden önce ikinizin de kısa bir gizlilik sözleşmesini imzalamasını istiyor. İmzalar kaydedilmiyor.
+Yapma. Mesajların yarısı onun. Site, dosyayı seçmeden önce kısa gizlilik sözleşmesini birlikte onaylamanızı istiyor.
 
 **Yüzde bilimsel mi?**
 Hayır, eğlence için. Kaç soruya aynı cevabı verdiğinizi gösteriyor.

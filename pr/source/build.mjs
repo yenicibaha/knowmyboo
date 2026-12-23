@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { launch } from "../../test/browser.mjs";
+import { demoChat } from "../../public/chat.js";
 const here = import.meta.dirname, out = join(here, ".."), what = process.argv[2] ?? "stills", FPS = 30;
 const browser = await launch();
 
@@ -68,8 +69,8 @@ if (what === "screens") {
       const p = await browser.page(size), q = await browser.page(size); await p.open(base);
       await p.js("K('Sevgi ve');K('İki telefonda');document.querySelector('input').value='Ece';K('Oda kur');await U(()=>document.querySelector('.code'));K('Daveti gönder');await W(50)");
       await q.open(await p.js("return shared.url")); await q.js("document.querySelector('input').value='Mert';K('Odaya gir');await U(()=>document.querySelector('.opt'))");
-      await p.js("document.querySelectorAll('.opt')[2].click();await W(150);document.querySelectorAll('.opt')[2].click()"); await q.js("await U(()=>document.querySelector('.seat.done'))"); await save(q, "6-canli-b");
-      await q.js("document.querySelectorAll('.opt')[2].click();await W(150);document.querySelectorAll('.opt')[2].click()"); await p.js("await U(()=>document.querySelector('.reveal'))"); await save(p, "6-canli-a");
+      await p.js("document.querySelectorAll('.opt')[2].click();await W(900);document.querySelectorAll('.opt')[2].click()"); await q.js("await U(()=>document.querySelector('.seat.done'))"); await save(q, "6-canli-b");
+      await q.js("document.querySelectorAll('.opt')[2].click();await W(900);document.querySelectorAll('.opt')[2].click()"); await p.js("await U(()=>document.querySelector('.reveal'))"); await save(p, "6-canli-a");
     })(),
     (async () => {
       const p = await browser.page(size); await p.open(base + "/whatsapp"); await save(p, "7-whatsapp", true);
@@ -77,11 +78,15 @@ if (what === "screens") {
       await p.js("K('Göndermeyi dene');await U(()=>document.querySelector('.proof'))"); await save(p, "8-whatsapp-kanit", true);
       await p.js("K('Örnek');await U(()=>T().includes('yılını say'));K('yılını say');await U(()=>document.querySelector('.duo button'))"); await save(p, "9-whatsapp-tahmin");
       await p.js("let n=0;await U(()=>{if(document.querySelector('fieldset'))return true;const b=document.querySelectorAll('.duo button');(b.length?b[n++%2]:document.querySelector('main .main')).click();return false},20000)"); await save(p, "10-whatsapp-karne", true);
-      // Two made-up signatures, drawn the way a finger would.
-      await p.open(base + "/whatsapp");
-      await p.js(`K('sözleşmeye geç');['Ece','Mert'].forEach((v,k)=>{const i=document.querySelectorAll('.sign input[type=text]')[k];i.value=v;i.dispatchEvent(new Event('input'));const c=document.querySelectorAll('.pad canvas')[k],b=c.getBoundingClientRect();c.setPointerCapture=()=>{};const e=(t,x,y)=>c.dispatchEvent(new PointerEvent(t,{pointerId:1,clientX:b.x+b.width*x,clientY:b.y+b.height*y,bubbles:true}));for(let j=0;j<=70;j++){const u=j/70,x=.2+.55*u+.05*Math.sin(u*(k?31:25)),y=.45+(.24-.13*u)*Math.cos(u*(k?31:25)+k*2);e(j?'pointermove':'pointerdown',x,y)}e('pointerup',0,0)})`); await save(p, "12-sozlesme", true);
-      await p.js("K('İmzaladık')"); await p.cdp("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 }); await p.js("await U(()=>document.querySelector('input[type=file]'))"); await save(p, "13-imzali");
-      await p.cdp("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+      // A made-up chat, given the way a real one is: agreement, internet off, file, result with the evidence panel.
+      const chat = join(mkdtempSync(join(tmpdir(), "ykb-chat-")), "chat.txt"); writeFileSync(chat, demoChat("tr"));
+      const net = (on) => p.cdp("Network.emulateNetworkConditions", { offline: !on, latency: 0, downloadThroughput: on ? -1 : 0, uploadThroughput: on ? -1 : 0 });
+      await p.open(base + "/whatsapp"); await p.js("K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click()"); await save(p, "12-sozlesme", true);
+      await p.js("K('Devam et')"); await save(p, "13-interneti-kapat"); await net(false); await p.js("await U(()=>document.querySelector('input[type=file]'))"); await p.js("await W(3000)"); await save(p, "14-dosyayi-sec");
+      const { root } = await p.cdp("DOM.getDocument"), { nodeId } = await p.cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" }); await p.cdp("DOM.setFileInputFiles", { nodeId, files: [chat] });
+      await p.js("await U(()=>T().includes('yılını say'));K('yılını say');let n=0;await U(()=>{if(document.querySelector('fieldset'))return true;const b=document.querySelectorAll('.duo button');(b.length?b[n++%2]:document.querySelector('main .main')).click();return false},20000);document.querySelector('.proof').scrollIntoView({block:'center'})"); await p.js("await W(1300)");
+      const y = await p.js("return Math.max(0,document.querySelector('.proof').parentElement.getBoundingClientRect().top+scrollY-90)"); writeFileSync(join(out, "ekranlar", "15-kanit.png"), await p.shot({ captureBeyondViewport: true, clip: { x: 0, y, width: 390, height: 844, scale: 1 } }));
+      await net(true); await new Promise((r) => setTimeout(r, 3500)); await save(p, "16-silindi");
     })(),
     (async () => {
       const p = await browser.page(size); await p.open(base);
