@@ -40,7 +40,7 @@ const SK={
   ["E",["tamam-ece",6.84,8.755],"Saydıralım. Hiç korkum yok.",.12,{E:"smug"}],
   ["M",["tamam-mert",9.892,11.44],"Bin altmış dört!",1.5,{M:"happy",E:"shock"}],
   ["E",["tamam-ece",9.496,10.657],"Bu telefon bozuk.",.35,{E:"cold"}],
-  ["E",["tamam-ece",11.312,15.2],"",.45,{}]],
+  ["E",["tamam-ece",11.312,13.9],"",.45,{}]],
   cta:["Kim daha çok trip atmış?","Siz de sayın. Mesajlar telefonunuzdan çıkmaz."],
   cues:s=>[[s[1],"pop"],[s[3]+.5,"ding"],...Array.from({length:12},(_,i)=>[s[7]-1.35+i*.11,"tick"]),[s[7],"hit"]],
   draw(t,s){
@@ -62,7 +62,7 @@ const SK={
   ["M",["gece-mert",14.949,16.066],"Karnemiz kaç gelmiş?",.7,{M:"neutral"}],
   ["E",["gece-ece",9.04,10.242],"Yüzde kırk.",.3,{E:"shy"}],
   ["M",["gece-mert",17.021,18.56],"Seneye çalışırız.",.35,{M:"happy",E:"happy"}],
-  ["E",["gece-ece",11.024,14.72],"",.4,{}]],
+  ["E",["gece-ece",11.024,12.6],"",.4,{}]],
   cta:["Siz bu yıl yüzde kaçsınız?","2026 karneniz 10 soruda hazır."],
   enter:s=>s[3]-.35,
   cues:s=>[[s[3]-.3,"pop"],[s[5],"hit"],[s[7]+.05,"tick"],[s[7]+.7,"tick"],[s[7]+1.35,"tick"],[s[8]-.3,"boom"],[s[8]+.35,"boom"],[s[8]+1,"boom"],[s[10],"ding"]],
@@ -81,7 +81,7 @@ const SK={
   ["M",["karar-mert",3.958,5.223],"Yanında oturuyorum.",.25,{M:"shock"}],
   ["E",["karar-ece",7.363,7.856],"Tamam.",.5,{E:"cold"}],
   ["M",["karar-mert",6.644,7.95],"Dört dakika dayandı.",.75,{M:"shy"}],
-  ["E",["karar-ece",8.777,13.44],"",.5,{}]],
+  ["E",["karar-ece",8.777,12.09],"",.5,{}]],
   cta:["Önce 2026 karnenizi çıkarın.","Sözü sonra verin."],
   cues:s=>[[s[0]+2,"ding"],[s[1]+1.4,"ding"],[s[2]-.95,"hit"],[s[4]+.1,"hit"]],
   draw(t,s){
@@ -97,7 +97,7 @@ const SK={
   ["E",["hediye-ece",5.137,6.039],"Yok bir şey.",.35,{E:"cold"}],
   ["M",["hediye-mert",5.689,8.48],"Şaka yaptım, ağacın altına bak!",.9,{M:"shock"}],
   ["E",["hediye-ece",6.591,7.599],"Biliyordum!",.3,{E:"happy",M:"happy"}],
-  ["E",["hediye-ece",8.176,13.28],"",.6,{}]],
+  ["E",["hediye-ece",8.176,11.93],"",.6,{}]],
   cta:["Partnerin ne derdi, tahmin et.","Yanılan bulaşıkları yıkar."],
   cues:s=>[[s[1]-.75,"hit"],[s[4]+.2,"hit"],[s[5]+1.5,"pop"],[s[6],"ding"]],
   draw(t,s){
@@ -110,7 +110,7 @@ const SK={
   ["E",["nasil-ece",10.022,14.272],"Medyasız seçin, telefonunuza kaydedin.",.25,{}],
   ["E",["onay-ece",0,4.78],"İkiniz de sözleşmeyi onaylayın. Sonra interneti kapatın ve dosyayı seçin.",.25,{E:"happy"}],
   ["E",["onay-ece",5.24,11.45],"Sohbetiniz ve internet hiç aynı anda açık olmuyor. İnternet açılınca, site her şeyi siliyor.",.25,{E:"neutral"}],
-  ["E",["nasil-ece",27.604,31.2],"",.35,{E:"happy"}]],
+  ["E",["nasil-ece",27.604,29.86],"",.35,{E:"happy"}]],
   cta:["Kim daha çok trip atmış?","Birlikte görün."],
   cues:s=>[1,2,3,4].map(i=>[s[i],"hit"]),
   draw(t,s){
@@ -121,16 +121,55 @@ const SK={
     if(t<s[3])return step(2,"Medyasız kaydet")+pair("rehber-3","rehber-4",s[2]+.5,s[2]+2.3);
     if(t<s[4]){const u=s[3]+2.15,w=s[3]+3.75,at=(n,x)=>PH(n,265,400,550,940,0,`transform:scale(${.94+.06*pop(t,x)})`);return step(3,t<u?"Birlikte onaylayın":t<w?"İnterneti kapatın":"Dosyayı seçin")+(t<u?PH("12-sozlesme",265,400,550,940,60+PACT*k(t,s[3]+.4,1.3),rise(t,s[3])):t<w?at("13-interneti-kapat",u):at("14-dosyayi-sec",w))}
     const u=s[4]+3.35;return t<u?T(215,92,"İkisi hiç aynı anda açık değil",1,"c")+PH("15-kanit",265,470,550,870,0,rise(t,s[4])):T(215,92,"İnternet açılınca silinir",1,"c")+PH("16-silindi",265,470,550,870,0,`transform:scale(${.94+.06*pop(t,u)})`);
+  }},
+"14-parmak-indir":{track:"lofi",bg:C.duel,pre:.15,solo:true,script:[
+  ["E",["parmak-ece",.08,4.12],"",0,{E:"happy"}],
+  ["E",["parmak-ece",5.33,9.2],"",.3,{E:"smug"}],
+  ["E",["parmak-ece",10.14,13.2],"",.3,{}],
+  ["E",["parmak-ece",14.06,17.27],"",.3,{E:"cold"}],
+  ["E",["parmak-ece",18.06,20.87],"",.3,{E:"smug"}],
+  ["E",["parmak-ece",21.8,24.71],"",.3,{E:"happy"}],
+  ["E",["parmak-ece",25.5,28.9],"",.4,{E:"happy"}]],
+  cta:["Kim kimi daha iyi tanıyor?","Tahmin turunda belli olur."],
+  cues:s=>[[s[1]+3.3,"pop"],[s[2]+2.4,"pop"],[s[3]+2.56,"pop"],[s[4]+2.16,"pop"],[s[5]+2.4,"pop"],[s[6],"ding"]],
+  draw(t,s){
+    const down=[s[1]+3.3,s[2]+2.4,s[3]+2.56,s[4]+2.16,s[5]+2.4],fold=down.map(a=>k(t,a,.3)),n=down.filter(a=>t>a).length;
+    const line=["Parmak indirme: sevgili versiyonu","“Tamam” yazıp aslında tamam değilsen","Evden çıkmadan “yoldayım” dediysen","Yeni bölümü onsuz izlediysen","Hediyesini son güne bıraktıysan","“5 dakikaya hazırım” dediysen","Kaç parmağın kaldı?"],i=s.slice(0,7).filter(a=>t>=a-.1).length-1;
+    const ink='stroke="#1a1030" stroke-width="12" stroke-linejoin="round"',fing=(x,h,q)=>{const y=-70-h*(1-q)-70*q;return`<rect x="${x}" y="${y}" width="104" height="${-y+80}" rx="52" fill="#ffcf4a" ${ink}/>`};
+    const hand=`<g transform="translate(540 1160) rotate(${2.5*Math.sin(t*2)})"><g transform="translate(200 40) rotate(${42-70*fold[4]}) scale(1 ${1-.35*fold[4]})"><rect x="-50" y="-250" width="104" height="300" rx="52" fill="#ffcf4a" ${ink}/></g>${fing(-222,210,fold[0])}${fing(-114,300,fold[1])}${fing(-6,330,fold[2])}${fing(102,270,fold[3])}<rect x="-224" y="-70" width="432" height="350" rx="120" fill="#ffcf4a" ${ink}/></g>`;
+    const on=k(t,Math.max(0,s[Math.max(0,i)]-.1),.2);
+    return T(215,i===0||i===6?116:104,line[Math.max(0,i)],on,"c")+SVG(hand)+(i>0&&i<6?chip(580,t>down[i-1]?"İndir!":`${i} / 5`,t>down[i-1]?R:"#fff",t>down[i-1]?"#fff":"#1a1030"):i===6?chip(480,"Az kalan bulaşıkları yıkar","#1a1030","#fff",k(t,s[6]+1.35)):chip(560,"Birer elinizi kaldırın","#fff","#1a1030",k(t,s[0]+2.6)));
+  }},
+"15-cift-odulleri":{track:"acoustic",bg:"linear-gradient(#5b1028,#8c1c3c 62%,#c98a3a 62.2%,#a86c26)",pre:.15,script:[
+  ["E",["odul-ece",.08,2.3],"Çift Ödülleri’ne hoş geldiniz!",0,{E:"happy",M:"happy"}],
+  ["M",["odul-mert",.16,3.62],"Yılın en uzun beş dakikası ödülü… Ece!",.25,{M:"smug",E:"neutral"}],
+  ["E",["odul-ece",3.5,4.62],"Hazırlanıyordum!",.3,{E:"angry"}],
+  ["E",["odul-ece",6.06,8.94],"Yılın “yoldayım” yalanı ödülü… Mert!",.45,{E:"smug",M:"neutral"}],
+  ["M",["odul-mert",4.78,5.58],"Yoldaydım.",.3,{M:"shy"}],
+  ["E",["odul-ece",9.98,11],"Yataktaydın.",.25,{E:"cold"}],
+  ["M",["odul-mert",6.95,8.86],"Ve yılın trip ödülü…",.5,{M:"smug",E:"smug"}],
+  ["M",["gece-mert",10.395,10.983],"Sen!",.55,{M:"shock",E:"shock"}],
+  ["E",["gece-ece",5.38,5.944],"Sen!","same",{}],
+  ["M",["odul-mert",10.14,11.04],"Berabere.",.6,{M:"happy",E:"happy"}],
+  ["E",["odul-ece",11.98,13.92],"",.55,{}]],
+  cta:["Sizin evde ödüller kime gider?","2026 karneniz 10 soruda hazır."],
+  cues:s=>[[s[1]+2.85,"boom"],[s[3]+2.3,"boom"],[s[6]+1.95,"tick"],[s[6]+2.15,"tick"],[s[7],"hit"],[s[9],"ding"]],
+  draw(t,s){
+    const cup=(y,z)=>SVG(`<g transform="translate(540 ${y}) scale(${z})"><path d="M-70 -90h140v50a70 74 0 0 1-140 0zM-70 -72h-42q0 74 58 78M70 -72h42q0 74 -58 78" fill="#ffd84d" stroke="#8a5a00" stroke-width="9" stroke-linejoin="round"/><path d="M-14 32h28v34h36v26h-100v-26h36z" fill="#ffd84d" stroke="#8a5a00" stroke-width="9" stroke-linejoin="round"/></g>`);
+    const beam=SVG([-1,1].map(d=>`<path d="M${540+d*560} 0L${540+d*(120+60*Math.sin(t*1.3))} 1190h${-d*330}z" fill="#fff" opacity=".07"/>`).join(""));
+    const show=(name,who,at,c)=>`<div class="t c" style="top:205px;color:#fff;font-size:72px">${name}</div>`+(t>at?`<div class="t c" style="top:375px;color:${c};font-size:150px;transform:scale(${pop(t,at)})">${who}</div>`+burst(t,at,540,450,"#ffd84d",460).replace(/^/,'<svg style="position:absolute;left:0;top:0" width="1080" height="1920">')+"</svg>":cup(470,.9+.05*Math.sin(t*9)));
+    return beam+(t<s[1]-.1?`<div class="t c" style="top:215px;color:#fff;font-size:100px">2026 Çift Ödülleri</div>`+cup(490,pop(t,.1)):t<s[3]-.1?show("Yılın en uzun “5 dakika”sı","Ece",s[1]+2.85,"#ff9d90"):t<s[6]-.1?show("Yılın “yoldayım” yalanı","Mert",s[3]+2.3,"#a9b8ff"):show("Yılın tribi",t>s[9]?"Berabere":"?",s[7],"#ffd84d"));
   }}
 };
 let PACT=600;
-for(const v of Object.values(SK)){let at=v.pre;v.at=[];v.script.forEach(([,c,,gap],i)=>{const d=c[2]-c[1]+.12;if(gap==="same")v.at.push(v.at[i-1]);else{at+=gap;v.at.push(at);at+=d}});v.len=at+.9;v.end=v.at.at(-1)}
+// Every sketch ends with its closing line and then "Adres ekranda": the address is on screen, because small TikTok accounts have no clickable link.
+for(const v of Object.values(SK)){v.script.push(["E",["parmak-ece",29.1,30.14],"",.15,{}]);let at=v.pre;v.at=[];v.script.forEach(([,c,,gap],i)=>{const d=c[2]-c[1]+.12;if(gap==="same")v.at.push(v.at[i-1]);else{at+=gap;v.at.push(at);at+=d}});v.len=at+.9;v.end=v.at.at(-2)}
 const sketchInfo=()=>Object.entries(SK).map(([id,v])=>({id,track:v.track,len:v.len,voices:v.script.map((l,i)=>({at:v.at[i],clip:l[1]})),cues:[...v.cues(v.at),[v.end,"hit"],[v.end+.7,"ding"]]}));
 function sketchFrame(id,t){
   const v=SK[id],s=v.at,mood={E:"neutral",M:"neutral"},open={E:0,M:0};let cur=[];
   v.script.forEach(([who,c,text,,m],i)=>{if(t>=s[i]-.12)Object.assign(mood,m);const d=c[2]-c[1]+.12;if(t>=s[i]&&t<s[i]+d){const e=ENV[id]?.[i]??[],q=(t-s[i])*30,a=e[Math.floor(q)]??0,b=e[Math.floor(q)+1]??a;open[who]=Math.max(open[who],a+(b-a)*(q%1))}
     const next=v.script.findIndex((l,j)=>j>i&&s[j]>s[i]),until=Math.min(s[i]+d+.35,next<0?1e9:s[next]);if(text&&t>=s[i]&&t<until)cur.push([who,text,k(t,s[i],.18)])});
-  if(t>=v.end){const u=t-v.end;const x=330-125*k(u,.1,.7);f.style.background=C.karne;f.innerHTML=LOGO(230)+face(540-x,780,200,R,"happy",open.E,t,1,0,-1)+face(540+x,780,200,B,"happy",open.M,t,-1,1.3,1)+SVG(`<path transform="translate(540 530) scale(${pop(u,.7)*(1+.07*Math.sin(t*6))})" d="M0 62C-92 -4 -58 -66 -18 -52Q-4 -47 0 -30Q4 -47 18 -52C58 -66 92 -4 0 62Z" fill="#d92338"/>`)+T(1075,96,v.cta[0],k(u,.15),"c")+S(1290,46,v.cta[1],k(u,.4),"c")+`<div class="pill" style="top:1445px;transform:scale(${pop(u,.8)})">Link profilde</div>`;return}
+  if(t>=v.end){const u=t-v.end;const x=330-125*k(u,.1,.7);f.style.background=C.karne;f.innerHTML=LOGO(230)+face(540-x,780,200,R,"happy",open.E,t,1,0,-1)+face(540+x,780,200,B,"happy",open.M,t,-1,1.3,1)+SVG(`<path transform="translate(540 530) scale(${pop(u,.7)*(1+.07*Math.sin(t*6))})" d="M0 62C-92 -4 -58 -66 -18 -52Q-4 -47 0 -30Q4 -47 18 -52C58 -66 92 -4 0 62Z" fill="#d92338"/>`)+T(1075,96,v.cta[0],k(u,.15),"c")+S(1290,46,v.cta[1],k(u,.4),"c")+`<div class="pill" style="top:1430px;font-size:76px;padding:30px;transform:scale(${pop(u,.8)})">knowmyboo.com</div>`;return}
   f.style.background=v.bg;
   if(v.solo){const l=cur.at(-1);f.innerHTML=v.draw(t,s)+face(165,1500,120,R,mood.E,open.E,t,1,0,-1)+(l?`<div style="position:absolute;left:315px;top:1385px;width:640px;background:#fff;border-radius:44px;padding:28px 36px;font-size:46px;font-weight:800;line-height:1.15;letter-spacing:-.02em">${l[1]}</div>`:"");return}
   const en=v.enter?.(s),ex=en?-300+580*k(t,en,.5):285;

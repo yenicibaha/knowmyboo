@@ -22,7 +22,7 @@ const S=(y,size,text,o=1,extra="")=>`<div class="s ${extra}" style="top:${y}px;f
 const V=(cy,r,ov,text="",fs=.7)=>{const d=r*2.04*(1-ov),i=(x,c,m="")=>`<i style="left:${540+x-r}px;top:0;width:${2*r}px;height:${2*r}px;background:${c};${m}"></i>`;return `<div class="v" style="left:0;top:${cy-r}px;width:1080px;height:${2*r}px">${i(-d/2,R)}${i(d/2,B,"mix-blend-mode:multiply")}<b style="font-size:${r*fs}px">${text}</b></div>`};
 const LOGO=y=>`<div class="logo" style="top:${y}px"><svg width="70" viewBox="0 0 64 64"><circle cx="19" cy="20" r="13" fill="${R}"/><circle cx="45" cy="44" r="13" fill="${B}"/><path d="M47 10 17 54" stroke="#1a1030" stroke-width="7" stroke-linecap="round"/></svg>Yüzde Kaç Biz?</div>`;
 const A=(y,c,text,o=1)=>`<div class="card" style="top:${y}px;opacity:${o};transform:translateY(${(1-o)*50}px)"><span class="dot" style="background:${c}"></span>${text}</div>`;
-const CTA=(t,head,sub="")=>LOGO(230)+V(760,250,.25+.45*k(t,.1,1.1),"%?",.75)+T(1090,104,head,k(t,.2),"c")+S(1240,46,sub,k(t,.4),"c")+`<div class="pill" style="top:1370px;transform:scale(${pop(t,.7)})">Link profilde</div>`;
+const CTA=(t,head,sub="")=>LOGO(230)+V(760,250,.25+.45*k(t,.1,1.1),"%?",.75)+T(1090,104,head,k(t,.2),"c")+S(1240,46,sub,k(t,.4),"c")+`<div class="pill" style="top:1370px;font-size:76px;padding:30px;transform:scale(${pop(t,.7)})">knowmyboo.com</div>`;
 const seat=(t,at,x,name,c)=>{const f=t>at;return `<div style="position:absolute;left:${x}px;top:360px;display:flex;gap:20px;align-items:center;font-size:46px;font-weight:850"><span style="width:76px;height:76px;border-radius:50%;box-shadow:inset 0 0 0 10px ${c};background:${f?c:"none"};transform:scale(${f?pop(t,at):1})"></span><span>${name}<br><small style="font-size:32px;font-weight:650;opacity:.7">${f?"seçti":"düşünüyor"}</small></span></div>`};
 
 // A real app screen in a phone frame. pan = share of the picture scrolled up.
@@ -79,7 +79,12 @@ const VIDEOS={
 "8-reklam-6sn":{track:"lofi",scenes:[
  [2,C.karne,t=>T(400,160,"Kim daha çok trip atıyor?")+V(1200,210,.1+.3*Math.sin(t*2.6)**2)],
  [1.6,C.love,t=>A(620,R,"Ece: “Mert.”",k(t,.1,.25))+A(790,B,"Mert: “Ece.”",k(t,.4,.25))+T(1020,120,"%40",k(t,.8,.3),"c")],
- [2.4,"#fff",t=>CTA(t+.3,"Siz yüzde kaçsınız?")]]}};
+ [2.4,"#fff",t=>CTA(t+.3,"Siz yüzde kaçsınız?")]]},
+"16-bunu-ona-gonder":{track:"romance",scenes:[
+ [2.6,C.love,t=>T(400,160,"Bunu sevgiline gönder.")+S(960,70,"Açıklama yapma.",k(t,.9))],
+ [3.6,C.karne,t=>S(270,56,"Tek soru:")+T(360,130,"Bu yıl en çok kim trip attı?")+A(960,R,"Ben",k(t,.7))+A(1110,B,"O",k(t,1))],
+ [3,C.duel,t=>T(400,120,"“Ben” derse hemen ekran görüntüsü al.")+S(960,66,"“Sen” derse sıradaki soruya geçin.",k(t,1))],
+ [3.4,"#fff",t=>CTA(t,"9 soru daha var","Ayrı ayrı cevaplayın, yüzdeniz çıksın.")]]}};
 
 const mini=(items,y)=>items.map(([a,c],i)=>`<div class="card" style="top:${y+i*136}px;background:${c};padding:32px 40px">${a}</div>`).join("");
 const STILLS={
@@ -90,8 +95,8 @@ const STILLS={
 "gonderi-2-nasil":[1350,C.daily,()=>T(90,110,"Aynı soruları ayrı ayrı cevaplayın.")+A(470,R,"Ece: “En çok Mert trip attı.”")+A(630,B,"Mert: “En çok Ece trip attı.”")+S(820,60,"Seçimler, ikiniz de cevaplayınca açılır.")+V(1130,140,0)],
 "gonderi-3-modlar":[1350,"#fff",()=>T(90,110,"8 modu var")+mini([["2026 Karnesi",C.karne],["Yılbaşı Gecesi",C.newyear],["Kim Daha?",C.duel],["Sevgi ve Romantizm",C.love],["Tatil ve Macera",C.travel],["Kendi Sorularınız",C.future]],270)+S(1120,50,"İki mod daha var. İki telefonda canlı ya da tek telefonda.")],
 "gonderi-3b-tahmin":[1350,C.duel,()=>T(90,116,"Partnerinin cevabını da tahmin et.")+METER(500,"Ece bildi",7,R,1)+METER(740,"Mert bildi",3,B,1)+S(1020,58,"Kaybeden bulaşıkları yıkar.")],
-"gonderi-4-whatsapp":[1350,C.chat,()=>T(90,120,"İsterseniz WhatsApp da konuşsun.")+S(520,56,"Kim geç cevap veriyor, kim özür diliyor, kim gece yazıyor?")+`<div class="card" style="top:780px;display:block;font-size:50px;line-height:1.3">Mesajların telefonundan çıkmaz.<br><span style="font-weight:600">Sayfa açılınca interneti kapat, yine çalışır.</span></div>`],
-"gonderi-5-cagri":[1350,"#fff",()=>T(90,150,"Siz yüzde kaçsınız?")+V(760,270,.62,"%?",.75)+`<div class="pill" style="top:1120px">Link profilde</div>`],
+"gonderi-4-whatsapp":[1350,C.chat,()=>T(90,120,"İsterseniz WhatsApp da konuşsun.")+S(520,56,"Kim geç cevap veriyor, kim özür diliyor, kim gece yazıyor?")+`<div class="card" style="top:780px;display:block;font-size:50px;line-height:1.3">Mesajların telefonundan çıkmaz.<br><span style="font-weight:600">Dosya yalnızca internet kapalıyken seçilir.</span></div>`],
+"gonderi-5-cagri":[1350,"#fff",()=>T(90,150,"Siz yüzde kaçsınız?")+V(760,270,.62,"%?",.75)+`<div class="pill" style="top:1110px;font-size:76px;padding:30px">knowmyboo.com</div>`],
 "profil-fotografi":[1080,"#fff",()=>`<svg style="position:absolute;left:190px;top:190px" width="700" viewBox="0 0 64 64"><circle cx="19" cy="20" r="13" fill="${R}"/><circle cx="45" cy="44" r="13" fill="${B}"/><path d="M47 10 17 54" stroke="#1a1030" stroke-width="7" stroke-linecap="round"/></svg>`]};
 const f=document.getElementById("f"),ENV={};
 </script><script src="sketches.js"></script><script>
