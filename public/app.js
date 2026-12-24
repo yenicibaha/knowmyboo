@@ -26,12 +26,36 @@ const tile = (id, m, onclick, cls = "") => {
 const ORDER = ["karne", "awards", "newyear", "duel", "daily", "love", "travel", "future"];
 const modeTiles = (pick) => ORDER.map((id) => tile(id, MODES[id], () => pick(id)));
 
+// ---------------------------------------------------------------- Going back
+
+// The screens opened on the way from home: mode, then names. The browser history holds one entry for each,
+// so the back button of the phone leads to the same place as the one on the page.
+history.scrollRestoration = "manual";
+const trail = [];
+let base = history.state?.at ?? 0, depth = 0, moving = false;
+function settle() {
+  if (moving) return;
+  if (depth > trail.length) { moving = true; history.go(trail.length - depth); }
+  while (depth < trail.length) history.pushState({ at: base + ++depth }, "");
+}
+const open = (screen) => { trail.push(screen); settle(); screen(); };
+const back = () => { trail.pop(); (trail.at(-1) ?? home)(); settle(); };
+const leaveRoom = () => !room || confirm(L("Odadan çıkılsın mı?", "¿Salir de la sala?", "Leave the room?"));
+addEventListener("popstate", (e) => {
+  depth = (e.state?.at ?? 0) - base;
+  if (moving) { moving = false; return settle(); }
+  if (depth < 0) { base += depth; depth = 0; } // back to a page from before a reload
+  else if (depth >= trail.length) return settle(); // the forward button has nothing to show
+  if (!leaveRoom()) return settle();
+  closeRoom(); trail.length = depth; (trail.at(-1) ?? home)();
+});
+
 // Set when the WhatsApp page sends people here after erasing itself.
 let wiped = false;
 function home() {
-  tint();
+  tint(); trail.length = 0; settle();
   let note = wiped; wiped = false;
-  history.replaceState(null, "", "/");
+  if (location.hash) history.replaceState(history.state, "", "/");
   go(() => {
     const code = h("input", { type: "text", maxLength: 5, placeholder: L("Oda kodu", "Código", "Room code"), ariaLabel: L("Oda kodu", "Código de sala", "Room code"), autocomplete: "off", autocapitalize: "characters", spellcheck: false });
     return [
@@ -46,7 +70,7 @@ function home() {
             code, h("button", {}, L("Katıl", "Entrar", "Join"))))),
       h("h2", {}, L("Bir mod seç", "Elige un modo", "Pick a mode")),
       h("div", { className: "tiles" }, tile("chat", { name: ["WhatsApp gerçeği söylesin", "Que WhatsApp diga la verdad", "Let WhatsApp tell the truth"], desc: ["Kim trip atıyor, kim geç yazıyor? Mesajlar telefonundan çıkmaz.", "¿Quién hace drama, quién tarda? Los mensajes no salen de tu móvil.", "Who sulks, who replies late? Messages never leave your phone."] }, () => location.assign("/whatsapp"), "chat"),
-        modeTiles(setup), tile("custom", CUSTOM, editor)),
+        modeTiles((id) => open(() => setup(id))), tile("custom", CUSTOM, () => open(editor))),
       h("footer", {}, mute(L("Üyelik yok. Cevaplarınızı saklamıyoruz, yalnızca kaç kez oynandığını anonim olarak sayıyoruz.", "Sin registro. No guardamos sus respuestas, solo contamos partidas de forma anónima.", "No sign-up. We don't keep your answers, we only count games anonymously."), true),
         h("a", { href: L("/gizlilik", "/privacy", "/privacy") }, L("Gizlilik ve kullanım", "Privacidad y uso (en inglés)", "Privacy and use") + (["tr", "en", "es"].includes(lang) ? "" : " (English)"))),
     ];
@@ -72,8 +96,8 @@ function setup(mode, custom) {
       venn(String(custom?.length ?? (mode === "karne" ? 10 : prefs.n)), 0.55),
       h("h1", {}, P(m.name)), mute(P(m.desc)), options(mode),
       stack(
-        btn(L("İki telefonda canlı oyna", "Jugar en vivo con dos móviles", "Play live on two phones"), () => nameScreen(mode, start()), "main"),
-        btn(L("Tek telefonda sırayla oyna", "Jugar por turnos en un móvil", "Take turns on one phone"), () => namesScreen(mode, start())),
+        btn(L("İki telefonda canlı oyna", "Jugar en vivo con dos móviles", "Play live on two phones"), () => { const game = start(); open(() => nameScreen(mode, game)); }, "main"),
+        btn(L("Tek telefonda sırayla oyna", "Jugar por turnos en un móvil", "Take turns on one phone"), () => { const game = start(); open(() => namesScreen(mode, game)); }),
         btn(L("Modlara dön", "Volver a los modos", "Back to modes"), home, "ghost")),
     ];
   }, { mode });
@@ -96,7 +120,7 @@ function editor() {
         btn(L("Hazır, oynayalım", "Listo, a jugar", "Ready, let's play"), () => {
           const ok = cleanCustom(draft);
           if (!ok || ok.length < draft.length) return toast(L("Her sorunun kendisini ve en az 2 seçeneğini yaz", "Completa cada pregunta con al menos 2 opciones", "Write every question and at least 2 options for each"));
-          setup("custom", ok.map((x) => ({ q: x.q[0], o: x.o.map((o) => o[0]) })));
+          const custom = ok.map((x) => ({ q: x.q[0], o: x.o.map((o) => o[0]) })); open(() => setup("custom", custom));
         }, "main"), btn(L("Modlara dön", "Volver a los modos", "Back to modes"), home, "ghost")),
     ];
   }, { mode: "custom" });
@@ -126,7 +150,7 @@ function namesScreen(mode, game) {
         const d = { v: 2, m: mode, n: game.n, s: game.s ?? seed(), a: A, b: B, ...(game.custom ? { custom: cleanCustom(game.custom) } : {}) };
         quiz(d, 0, game.guess, (x, p) => handOff({ ...d, x, ...(game.guess ? { p } : {}) }));
       },
-    }, h("label", {}, L("Senin adın", "Tu nombre", "Your name"), a), h("label", {}, L("Partnerinin adı", "Nombre de tu pareja", "Your partner's name"), b), err, h("button", { className: "main" }, L("Başla", "Empezar", "Start")))];
+    }, h("label", {}, L("Senin adın", "Tu nombre", "Your name"), a), h("label", {}, L("Partnerinin adı", "Nombre de tu pareja", "Your partner's name"), b), err, h("button", { className: "main" }, L("Başla", "Empezar", "Start")), btn(L("Geri", "Atrás", "Back"), back, "ghost"))];
   }, { mode });
 }
 
@@ -201,14 +225,14 @@ function liveForm(mode, title, action, connect) {
         const n = cleanName(name.value);
         if (!n) { err.textContent = L("Adını yaz.", "Escribe tu nombre.", "Enter your name."); name.focus(); return; }
         store.set("me", n); submit.disabled = true; err.textContent = "";
-        try { closeRoom(); const r = await connect(n); room = r; count("live"); drawRoom(r); }
+        try { closeRoom(); const r = await connect(n); if (!name.isConnected) return r.leave(); room = r; count("live"); drawRoom(r); }
         catch (x) {
           submit.disabled = false;
           err.textContent = { 404: L("Bu kodla açık oda yok. Kodu kontrol et.", "No hay sala con ese código. Revísalo.", "There's no open room with that code. Check it."), 409: L("Bu oda dolu. Yeni bir oda kurun.", "La sala está llena. Creen otra.", "This room is full. Create a new one."), 429: L("Şu an çok yoğun. Bir dakika sonra dene.", "Hay mucha gente. Prueba en un minuto.", "It's very busy right now. Try again in a minute.") }[x.status]
             || L("Bağlanamadık. İnternetini kontrol edip tekrar dene.", "No pudimos conectar. Revisa tu internet.", "We couldn't connect. Check your internet and try again.");
         }
       },
-    }, h("label", {}, L("Partnerin bu ismi görecek", "Tu pareja verá este nombre", "Your partner will see this name"), name), err, submit, btn(L("Vazgeç", "Cancelar", "Cancel"), home, "ghost"))];
+    }, h("label", {}, L("Partnerin bu ismi görecek", "Tu pareja verá este nombre", "Your partner will see this name"), name), err, submit, btn(L("Geri", "Atrás", "Back"), back, "ghost"))];
   }, { mode });
 }
 
@@ -250,7 +274,7 @@ function drawRoom(r) {
   if (!s.g) return go(() => {
     if (me === 0 && !r.key) return [
       venn("½", 0.1), h("h2", { className: "center" }, L("Partnerin bekleniyor", "Esperando a tu pareja", "Waiting for your partner")), h("p", { className: "code" }, r.code),
-      stack(btn(L("Daveti gönder", "Enviar invitación", "Send the invite"), () => sendLink(L("Odaya gel. Yüzde kaç biz?", "Entra a la sala. ¿Qué tan iguales somos?", "Join my room. How alike are we?"), `${location.origin}/#oda=${r.code}.${r.secret}`), "main"), btn(L("Vazgeç", "Cancelar", "Cancel"), () => { closeRoom(); home(); }, "ghost")),
+      stack(btn(L("Daveti gönder", "Enviar invitación", "Send the invite"), () => sendLink(L("Odaya gel. Yüzde kaç biz?", "Entra a la sala. ¿Qué tan iguales somos?", "Join my room. How alike are we?"), `${location.origin}/#oda=${r.code}.${r.secret}`), "main"), btn(L("Vazgeç", "Cancelar", "Cancel"), () => { closeRoom(); back(); }, "ghost")),
       mute(L("Davet linkine dokunsun ya da ana sayfada bu kodu yazsın. WhatsApp'a geçip dönebilirsin, oda açık kalır.", "Que abra el enlace o escriba este código en la página principal. Puedes ir a WhatsApp y volver.", "They can tap the invite link or type this code on the home page. You can switch to WhatsApp and back, the room stays open."), true)];
     // Joined by typing the code: compare signs, because only the link carries the shared secret.
     if (r.key && !r.linked && !r.approved) return [
@@ -374,14 +398,14 @@ function result(d) {
 
 // ---------------------------------------------------------------- Routing
 
-$("home").onclick = (e) => { e.preventDefault(); if (room && !confirm(L("Odadan çıkılsın mı?", "¿Salir de la sala?", "Leave the room?"))) return; closeRoom(); home(); };
+$("home").onclick = (e) => { e.preventDefault(); if (!leaveRoom()) return; closeRoom(); home(); };
 
 async function route() {
   const [, kind, data] = /^#(oyna|karne|oda)=(.+)$/.exec(location.hash) || [];
   if (location.hash === "#silindi") { wiped = true; return home(); }
   if (kind === "oda") {
     // Take the secret out of the address bar and history at once.
-    history.replaceState(null, "", "/");
+    history.replaceState(history.state, "", "/");
     const [, code, secret = ""] = /^([A-Z2-9]{5})(?:\.([\w-]{24}))?$/i.exec(data) || [];
     if (code) return joinScreen(code.toUpperCase(), secret);
   }

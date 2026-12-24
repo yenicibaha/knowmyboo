@@ -40,6 +40,19 @@ const tests = {
     await p.js("document.getElementById('home').click();await W(300)"); assert.equal(await colors(), "rgb(255, 75, 58)|rgb(61, 90, 254)");
     return p;
   },
+  async "changing your mind: the page's and the phone's back buttons lead to the chosen mode"() {
+    const p = await b.page(); await p.open(base);
+    await p.js(`window.confirm=()=>window.yes;window.at=()=>/İki telefonda canlı/.test(T())?'mode '+document.querySelector('h1').innerText:/Bir mod seç/.test(T())?'home':/Partnerin bekleniyor/.test(T())?'room':/Kimler oynuyor|Adın ne/.test(T())?'names':/Şimdi .* cevaplıyor/.test(T())?'quiz':'?';
+      window.is=(x)=>U(()=>at()===x,4000).catch(()=>{throw Error('expected '+x+', at '+at())});window.gone=async(x)=>{await W(150);history.back();await is(x);await W(150)}`);
+    await p.js("K('Çift Ödülleri');K('Tek telefonda');await is('names');K('Geri');await is('mode Çift Ödülleri');await W(200);K('İki telefonda');await is('names');K('Geri');await is('mode Çift Ödülleri')");
+    await p.js("await W(200);K('İki telefonda');await gone('mode Çift Ödülleri');K('Tek telefonda');await gone('mode Çift Ödülleri');await gone('home')");
+    await p.js("K('Kim Daha?');K('Modlara dön');K('Günlük Yaşam');K('Tek telefonda');await W(300);await gone('mode Günlük Yaşam');K('Tek telefonda');" + names("Ece", "Mert") + "await is('quiz');await gone('mode Günlük Yaşam')");
+    const room = "K('İki telefonda');document.querySelector('main input').value='Ece';K('Oda kur');await is('room');";
+    await p.js(room + "K('Vazgeç');await is('mode Günlük Yaşam');await W(200);" + room + "window.yes=false;await W(150);history.back();await W(500);await is('room');window.yes=true;await gone('mode Günlük Yaşam');await gone('home')");
+    await p.js("K('Kim Daha?');await gone('home');history.forward();await W(400);await is('home');K('Kim Daha?');await W(200);location.reload()"); await new Promise((r) => setTimeout(r, 1200));
+    assert.match(await p.js("return T()"), /Bir mod seç/); await p.js("K('Kim Daha?');await W(200);history.back();await U(()=>/Bir mod seç/.test(T()),3000)");
+    return p;
+  },
   async "links sent earlier: partner, result link, old and broken links, hostile name"() {
     const p = await b.page(), q = await b.page();
     await q.open(`${base}/#oyna=${Buffer.from(JSON.stringify({ v: 2, m: "karne", n: 10, s: 7, a: "Ece", b: "<img src=x onerror=alert(1)>", x: Array(10).fill(0), p: Array(10).fill(1) })).toString("base64url")}`);
