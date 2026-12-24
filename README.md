@@ -2,7 +2,7 @@
 
 **How alike do you think?** A quiz for two that runs in the browser: answer the same questions on two phones and get one percentage. Eleven languages, no sign-up, no database and no npm dependencies.
 
-[Live demo](https://yuzdekacbiz.92-5-50-141.sslip.io) · [Security notes](SECURITY.md)
+[Live demo](https://knowmyboo.com) · [Security notes](SECURITY.md)
 
 ![Yüzde Kaç Biz?](public/og.png)
 
