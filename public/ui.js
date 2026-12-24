@@ -144,9 +144,9 @@ export function save(blob, name) {
 
 function drawHeader() {
   document.documentElement.lang = lang;
-  const brand = lang === "tr" ? "Yüzde Kaç Biz?" : "Know My Boo";
+  const brand = "Know My BOO!";
   document.querySelector("#home span").textContent = brand;
-  document.title = location.pathname === "/whatsapp" ? `${L("WhatsApp Karnesi", "Boletín de WhatsApp", "WhatsApp Report Card")} | ${brand}` : `${brand}${lang === "tr" ? " Çift oyunu" : ""}`;
+  document.title = location.pathname === "/whatsapp" ? `${L("WhatsApp Karnesi", "Boletín de WhatsApp", "WhatsApp Report Card")} | ${brand}` : `${brand} ${L("Çift oyunu", "Juego de pareja", "Couples quiz")}`;
   document.documentElement.dir = RTL.includes(lang) ? "rtl" : "ltr";
   $("lang").textContent = lang.toUpperCase();
   $("lang").ariaLabel = `${L("Dil", "Idioma", "Language")}: ${LANGS[lang]}`;

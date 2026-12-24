@@ -35,10 +35,10 @@ function home() {
     return [
       note && h("section", { className: "panel erased" }, h("h2", {}, L("Sohbetin silindi ✓", "Tu chat se borró ✓", "Your chat is erased ✓")),
         h("p", {}, L("Mesajlar ve sonuç, internet açılmadan önce yalnızca o sayfadaydı. Sayfa kapandı, bize hiçbiri ulaşmadı.", "Los mensajes y el resultado solo estaban en esa página, sin internet. La página se cerró y nada nos llegó.", "The messages and the result existed only in that page, while the internet was off. The page is closed and none of it reached us.")),
-        h("p", {}, h("strong", {}, L("Son adım: ", "Último paso: ", "Last step: ")), L("Dışa aktardığın sohbet dosyasını Dosyalar uygulamasından sil, “Son Silinenler”i de boşalt.", "Borra el archivo exportado desde Archivos y vacía “Eliminado”.", "Delete the exported chat file in your Files app and empty “Recently Deleted” too.")),
+        h("p", {}, h("strong", {}, L("Son adım: ", "Último paso: ", "Last step: ")), L("Dışa aktardığın sohbet dosyasını sil, “Son Silinenler”i ya da çöp kutusunu da boşalt.", "Borra el archivo exportado y vacía también “Eliminado” o la papelera.", "Delete the exported chat file, and empty “Recently Deleted” or the trash too.")),
         btn(L("Tamam", "Vale", "OK"), () => { note = false; refresh(); }, "main")),
       h("section", { className: "hero" }, venn(L("%?", "?%", "?%"), 0.5),
-        h("div", {}, h("h1", {}, L("Yüzde kaç biz?", "¿Qué tan iguales somos?", "How alike are we?")),
+        h("div", {}, h("h1", { className: "brand" }, "Know My BOO!"), h("p", { className: "tagline" }, L("Yüzde kaç biz?", "¿Qué tan iguales somos?", "How alike are we?")),
           mute(L("Aynı soruları ayrı ayrı cevaplayın. Ne kadar aynı düşünürseniz daireler o kadar iç içe geçer.", "Respondan lo mismo por separado. Cuanto más coincidan, más se unen los círculos.", "Answer the same questions separately. The more alike you think, the more the circles overlap.")),
           h("form", { className: "join", onsubmit: (e) => { e.preventDefault(); const c = code.value.trim().toUpperCase(); if (c.length === 5) joinScreen(c, ""); else { toast(L("Kod 5 haneli", "El código tiene 5 letras", "The code has 5 characters")); code.focus(); } } },
             code, h("button", {}, L("Katıl", "Entrar", "Join"))))),
@@ -111,7 +111,12 @@ const errorLine = () => h("p", { className: "err", role: "alert" });
 function namesScreen(mode, game) {
   go(() => {
     const a = nameInput(myName(), "given-name"), b = nameInput(), err = errorLine();
-    return [h("h2", {}, L("Kimler oynuyor?", "¿Quiénes juegan?", "Who is playing?")), h("form", {
+    return [h("h2", {}, L("Kimler oynuyor?", "¿Quiénes juegan?", "Who is playing?")),
+      h("ol", { className: "steps order" }, [
+        L("Önce sen bütün soruları cevaplarsın.", "Primero respondes tú todas las preguntas.", "First you answer all the questions."),
+        L("Sonra telefonu partnerine uzatırsın, aynı soruları o cevaplar.", "Luego le das el móvil a tu pareja, que responde las mismas.", "Then you hand the phone to your partner, who answers the same ones."),
+        L("İkiniz de bitirince yüzde kaç aynı düşündüğünüz çıkar.", "Al terminar los dos, verán cuánto piensan igual.", "When you've both finished, you see how alike you think."),
+      ].map((t) => h("li", {}, t))), h("form", {
       className: "stack", noValidate: true,
       onsubmit: (e) => {
         e.preventDefault();
@@ -146,6 +151,7 @@ function quiz(d, seat, guess, done, mine = [], theirs = []) {
   go(() => [
     h("div", { className: "top" }, h("span", { className: seat ? "dot b" : "dot" }, ` ${me}`), h("span", {}, `\u2066${i + 1} / ${qs.length}\u2069`)),
     progress((i + (second ? 0.5 : 0)) / qs.length),
+    h("p", { className: "turn" }, seat ? L(`Şimdi ${me} cevaplıyor. Bitince sonuç açılır.`, `Ahora responde ${me}. Al terminar se abre el resultado.`, `${me} is answering now. The result opens at the end.`) : L(`Şimdi ${me} cevaplıyor. Hepsi bitince sıra: ${other}`, `Ahora responde ${me}. Al terminar sigue: ${other}`, `${me} is answering now. After the last question it's the turn of: ${other}`)),
     guess && stepLabel(second ? "guess" : "own", other),
     second && h("p", { className: "ask" }, fill(P(qs[i].q), d.a, d.b)),
     h("h2", {}, second ? L(`Sence ${other} hangisini seçer?`, `¿Qué crees que elige ${other}?`, `Which one do you think ${other} will pick?`) : fill(P(qs[i].q), d.a, d.b)),
@@ -317,19 +323,6 @@ function remember(d) {
   store.set("past", [{ a: d.a, b: d.b, m: d.m, pct: score(d.x, d.y) }, ...store.get("past", [])].slice(0, 12));
 }
 
-const random = (list) => list[Math.floor(Math.random() * list.length)];
-// The reading is assembled on the phone from the couple's own answers. No AI service sees them.
-function fortune(d, pct) {
-  const qs = questions(d), at = d.x.map((v, i) => i), Q = (i) => fill(P(qs[i].q), d.a, d.b), A = (i, n) => fill(P(qs[i].o[n]), d.a, d.b).replace(/\.$/, "");
-  const same = at.filter((i) => d.x[i] === d.y[i]), diff = at.filter((i) => d.x[i] !== d.y[i]), out = [];
-  out.push(pct >= 60 ? random([L("Fincanda iki yol var, ikisi de aynı kapıya çıkıyor.", "En la taza hay dos caminos y llevan a la misma puerta.", "There are two paths in the cup and both lead to the same door."), L("Fincanın dibinde tek bir şekil var: ikiniz aynı koltukta.", "En el fondo de la taza hay una sola figura: ustedes en el mismo sofá.", "There's only one shape in the cup: the two of you on the same sofa.")])
-    : random([L("Fincanda iki yol var. Biri kestirme diyor, diğeri manzaralı.", "Hay dos caminos: uno dice atajo, el otro dice vistas.", "There are two paths in the cup. One says shortcut, the other says scenic route."), L("Fincan biraz bulanık. Demek ki konuşacak çok şey var.", "La taza está turbia. Hay mucho de qué hablar.", "The cup is a little cloudy. You must have a lot to talk about.")]));
-  if (same.length) { const i = random(same); out.push(/^\{[ab]\}$/.test(qs[i].o[d.x[i]][0]) ? L(`“${Q(i)}” sorusunda ikiniz de ${A(i, d.x[i])} dediniz. Bu konu kapanmıştır.`, `En “${Q(i)}” los dos dijeron ${A(i, d.x[i])}. Caso cerrado.`, `On “${Q(i)}” you both said ${A(i, d.x[i])}. Case closed.`) : L(`“${A(i, d.x[i])}” konusunda aynı kafadasınız, bunu kaybetmeyin.`, `En “${A(i, d.x[i])}” piensan igual, no lo pierdan.`, `You're of one mind on “${A(i, d.x[i])}”. Don't lose that.`)); }
-  if (diff.length) { const i = random(diff); out.push(L(`Ama “${Q(i)}” sorusu bu hafta yeniden açılacak. Çayı koyun.`, `Pero “${Q(i)}” volverá esta semana. Preparen té.`, `But “${Q(i)}” will come up again this week. Put the kettle on.`)); }
-  out.push(random([L("Üç vakte kadar bir plan görünüyor. Bu sefer giden taraf olun.", "Se acerca un plan. Esta vez, háganlo.", "A plan is on its way. This time, be the ones who actually go."), L("Yakında bir sürpriz var. Yapan kişi bu yazıyı okuyan olabilir.", "Viene una sorpresa. Quizá la prepare quien lee esto.", "A surprise is coming soon. The one planning it may be reading this."), L("Yıldızlar özür dilemeyi ilk beceren tarafa gülüyor.", "Las estrellas sonríen a quien pide perdón primero.", "The stars smile on whoever manages to say sorry first.")]));
-  return out.join(" ");
-}
-
 // A calendar file made on the phone: the note opens on the next 14 February.
 function capsule(d) {
   const text = h("textarea", { maxLength: 300, rows: 3, placeholder: L("Bir yıl içinde bizi nerede görüyorsun?", "¿Dónde nos ves dentro de un año?", "Where do you see us in a year?"), ariaLabel: L("Kapsül notu", "Nota de la cápsula", "Capsule note") });
@@ -349,30 +342,30 @@ function capsule(d) {
 function result(d) {
   const pct = score(d.x, d.y), v = verdict(pct), qs = questions(d), T = (i, n) => fill(P(qs[i].o[n]), d.a, d.b), name = P(modeOf(d.m).name);
   const kA = d.p ? hits(d.p, d.y) : 0, kB = d.r ? hits(d.r, d.x) : 0, know = Math.round(((kA + kB) / (2 * qs.length)) * 100), type = d.p && coupleType(pct, know);
-  const loser = !d.p || kA === kB ? L("İkiniz birden:", "Los dos:", "Both of you:") : `${kA < kB ? d.a : d.b}:`, dare = DARES[(d.s ?? 0) % DARES.length];
-  let all = false, reading = fortune(d, pct), readIn = lang, first = true, box;
+  // Only the guessing round has a loser: whoever guessed fewer of the other's answers.
+  const loser = d.p && kA !== kB ? (kA < kB ? d.a : d.b) : "", dare = DARES[(d.s ?? 0) % DARES.length];
+  let all = false, first = true, box;
   const view = () => {
     const from = first ? 0.05 : undefined; first = false;
-    if (readIn !== lang) { readIn = lang; reading = fortune(d, pct); }
-    const text = h("p", {}, reading);
-    const items = qs.map((q, i) => ({ i, same: d.x[i] === d.y[i] })).filter((x) => all || !x.same);
-    const diffs = d.x.filter((x, i) => x !== d.y[i]).length;
+    const items = qs.map((q, i) => ({ i, same: d.x[i] === d.y[i] })).filter((x) => all || x.same);
+    const same = d.x.filter((x, i) => x === d.y[i]).length;
     const tab = (label, value) => h("button", { type: "button", ariaPressed: String(all === value), onclick: () => { all = value; const y = scrollY; refresh(); scrollTo(0, y); } }, label);
     const meter = (n, who, cls) => { const i = h("i"); i.style.width = `${Math.max(4, (n / qs.length) * 100)}%`; return h("div", {}, h("span", {}, h("span", {}, who), h("span", {}, `\u2066${n} / ${qs.length}\u2069`)), i); };
     const rows = d.p ? [[L(`${d.a} bildi`, `${d.a} acertó`, `${d.a} got right`), `\u2066${kA} / ${qs.length}\u2069`], [L(`${d.b} bildi`, `${d.b} acertó`, `${d.b} got right`), `\u2066${kB} / ${qs.length}\u2069`], [L("Çift tipi", "Tipo de pareja", "Couple type"), P(type.name)]] : [];
     return [
       venn(pctText(pct), pct / 100, from), who(d.a, d.b),
-      h("div", { className: "center" }, h("h1", {}, P(v.grade)), h("p", {}, P(v.line)), mute(L(`${qs.length} soruda ${qs.length - diffs} aynı cevap`, `${qs.length - diffs} de ${qs.length} iguales`, `${qs.length - diffs} matching answers out of ${qs.length}`), true)),
+      h("div", { className: "center" }, h("h1", {}, L(`${pctText(pct)} aynı düşünüyorsunuz`, `Piensan igual en un ${pctText(pct)}`, `You think ${pctText(pct)} alike`)), mute(L(`${qs.length} soruda ${same} aynı cevap`, `${same} de ${qs.length} iguales`, `${same} matching answers out of ${qs.length}`)), h("p", {}, h("b", {}, `${P(v.grade)}. `), P(v.line))),
       type && h("section", { className: "panel" }, h("h3", {}, L("Birbirinizi ne kadar tanıyorsunuz?", "¿Cuánto se conocen?", "How well do you know each other?")),
         h("div", { className: "bars" }, meter(kA, L(`${d.a} bildi`, `${d.a} acertó`, `${d.a} got right`)), meter(kB, L(`${d.b} bildi`, `${d.b} acertó`, `${d.b} got right`))),
         h("p", {}, h("b", {}, `${P(type.name)}. `), P(type.line))),
-      stack(btn(L("Kartı paylaş", "Compartir tarjeta", "Share the card"), () => { count("share"); shareCard({ title: name, names: [d.a, d.b], big: pctText(pct), overlap: pct / 100, grade: P(v.grade), line: P(v.line), rows, ask: L("Siz yüzde kaçsınız?", "¿Y ustedes?", "How alike are you two?"), bg: BG[d.m] }); }, "main"),
+      stack(btn(L("Kartı paylaş", "Compartir tarjeta", "Share the card"), () => { count("share"); shareCard({ title: name, names: [d.a, d.b], big: pctText(pct), overlap: pct / 100, grade: L("aynı düşünüyoruz", "pensamos igual", "alike"), line: `${P(v.grade)}. ${P(v.line)}`, rows, ask: L("Siz yüzde kaçsınız?", "¿Y ustedes?", "How alike are you two?"), bg: BG[d.m] }); }, "main"),
         d.fresh && btn(L(`Sonucu ${d.a} ile paylaş`, `Enviar resultado a ${d.a}`, `Share the result with ${d.a}`), () => { const { fresh, again, ...link } = d; sendLink(L(`Sonuç geldi: ${pctText(pct)}`, `Llegó el resultado: ${pctText(pct)}`, `The result is in: ${pctText(pct)}`), linkFor("karne", link)); })),
-      h("section", { className: "panel" }, h("h3", {}, L("Kaybeden yapar", "Quien pierde, cumple", "Loser's dare")), h("p", {}, h("b", {}, `${loser} `), P(dare))),
-      h("section", { className: "panel" }, h("h3", {}, L("İlişki falınız", "Su lectura de pareja", "Your fortune")), text, btn(L("Yeni fal", "Otra lectura", "New fortune"), () => { reading = fortune(d, pct); text.textContent = reading; })),
-      h("div", { className: "tabs" }, tab(L(`Ayrıldıklarınız (${diffs})`, `Diferentes (${diffs})`, `Where you differ (${diffs})`), false), tab(L(`Hepsi (${qs.length})`, `Todas (${qs.length})`, `All (${qs.length})`), true)),
+      loser && h("section", { className: "panel" }, h("h3", {}, L(`Kaybeden: ${loser}`, `Pierde: ${loser}`, `The loser: ${loser}`)),
+        h("p", { className: "small" }, L(`Doğru tahmin sayısı: ${d.a} ${kA}, ${d.b} ${kB}. Az bilen görevi yapar.`, `Aciertos: ${d.a} ${kA}, ${d.b} ${kB}. Quien acierta menos cumple el reto.`, `Right guesses: ${d.a} ${kA}, ${d.b} ${kB}. Whoever knew less does the dare.`)),
+        h("p", {}, h("b", {}, L("Görev: ", "Reto: ", "Dare: ")), P(dare))),
+      h("div", { className: "tabs" }, tab(L(`Aynı cevaplar (${same})`, `Iguales (${same})`, `Same answers (${same})`), false), tab(L(`Hepsi (${qs.length})`, `Todas (${qs.length})`, `All (${qs.length})`), true)),
       h("ul", { className: "list" }, items.length ? items.map(({ i, same }) => h("li", {}, h("b", {}, fill(P(qs[i].q), d.a, d.b)),
-        same ? h("span", { className: "same" }, T(i, d.x[i])) : [h("span", { className: "dot" }, T(i, d.x[i])), h("span", { className: "dot b" }, T(i, d.y[i]))])) : h("li", {}, L("Hiç ayrılmadınız. Bu biraz ürkütücü.", "No difieren en nada. Da un poco de miedo.", "You never disagreed. That's slightly scary."))),
+        same ? h("span", { className: "same" }, T(i, d.x[i])) : [h("span", { className: "dot" }, T(i, d.x[i])), h("span", { className: "dot b" }, T(i, d.y[i]))])) : h("li", {}, L("Hiç aynı cevap yok. Zıt kutuplar birbirini çeker derler.", "Ninguna respuesta igual. Dicen que los opuestos se atraen.", "Not one matching answer. They say opposites attract."))),
       box ??= capsule(d),
       stack(d.again ? btn(L("Birlikte başka mod oyna", "Jugar otro modo juntos", "Play another mode together"), d.again, "main") : btn(L("Başka mod oyna", "Jugar otro modo", "Play another mode"), home, "main"),
         d.again && btn(L("Odadan çık", "Salir de la sala", "Leave the room"), () => { closeRoom(); home(); }, "ghost")),

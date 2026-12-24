@@ -9,16 +9,16 @@ import { launch } from "./browser.mjs";
 let base = process.argv[2]?.replace(/\/$/, ""), dev;
 if (!base) { dev = spawn("node", [join(import.meta.dirname, "../dev.js")], { env: { ...process.env, PORT: 4039 }, stdio: "inherit" }); base = "http://localhost:4039"; await new Promise((r) => setTimeout(r, 700)); }
 const b = await launch(), snap = async (p, n) => process.env.SHOTS && writeFileSync(join(process.env.SHOTS, `${n}.png`), await p.shot());
-const auto = (k) => `let c=0,last='';while(!T().includes('Kaybeden yapar')){const o=[...document.querySelectorAll('.opt')];const s=T().slice(0,200);if(o.length&&!o[0].disabled&&s!==last){last=s;o[(c++*${k})%o.length].click()}await W(60);if(c>60)throw Error('stuck '+T())}`;
+const auto = (k) => `let c=0,last='';while(!T().includes('Zaman kapsülü')){const o=[...document.querySelectorAll('.opt')];const s=T().slice(0,200);if(o.length&&!o[0].disabled&&s!==last){last=s;o[(c++*${k})%o.length].click()}await W(60);if(c>60)throw Error('stuck '+T())}`;
 const names = (x, y) => `const i=document.querySelectorAll('input[type=text]');i[0].value='${x}';i[1].value='${y}';K('Başla');`;
 
 const tests = {
   async "same phone with guessing, card, capsule, history"() {
-    const p = await b.page(); await p.open(base); await snap(p, "home");
+    const p = await b.page(); await p.open(base); assert.equal(await p.js("return document.querySelector('h1').innerText"), "Know My BOO!"); await snap(p, "home");
     await p.js("K('Kim Daha?');if(document.querySelector('.check input').checked)throw Error('guessing is on by default');if(/link/i.test(T()))throw Error('link play is offered');document.querySelector('.check input').click();K('Tek telefonda');" + names("Ece", "Mert") + "await W(50)"); await snap(p, "q1");
     await p.js("document.querySelector('.opt').click();await U(()=>T().includes('Sence Mert'))"); await snap(p, "guess");
-    await p.js(`let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[n++%2].click();await W(n%2?760:260)}K('Telefon bende');n=0;while(!T().includes('Kaybeden yapar')){document.querySelectorAll('.opt')[n++%3%2].click();await W(n%2?760:260)}await W(1100)`);
-    const t = await p.js("return T()"); assert.match(t, /%\d+/); assert.match(t, /Ece bildi/); assert.match(t, /Fal|fal/); await snap(p, "result");
+    await p.js(`let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[n++%2].click();await W(n%2?760:260)}K('Telefon bende');n=0;while(!T().includes('Zaman kapsülü')){document.querySelectorAll('.opt')[n++%3%2].click();await W(n%2?760:260)}await W(1100)`);
+    const t = await p.js("return T()"); assert.match(t, /%\d+/); assert.match(t, /Ece bildi/); assert.match(t, /%\d+ aynı düşünüyorsunuz/); assert.doesNotMatch(t, /falınız|Yeni fal/); assert.match(t, /Aynı cevaplar \(\d+\)/); await snap(p, "result");
     const size = await p.js("K('Kartı paylaş');await U(()=>window.shared);const i=new Image();i.src=URL.createObjectURL(shared.files[0]);await i.decode();return [i.naturalWidth,i.naturalHeight]"); assert.deepEqual(size, [1080, 1920]);
     if (process.env.SHOTS) writeFileSync(join(process.env.SHOTS, "card.png"), Buffer.from(await p.js("return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(shared.files[0])})"), "base64"));
     const ics = await p.js("const o=URL.createObjectURL;let got;URL.createObjectURL=x=>{got=x;return o(x)};document.querySelector('textarea').value='Birlikte; çok, uzun bir not '.repeat(8);K('Takvime ekle');return got.text()");
@@ -28,8 +28,8 @@ const tests = {
   },
   async "one tap per question by default"() {
     const p = await b.page(); await p.open(base);
-    const taps = await p.js("K('2026 Karnesi');K('Tek telefonda');" + names("Ece", "Mert") + "if(/adım/.test(T()))throw Error('guess step shown');let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[0].click();n++;await W(260)}return n");
-    assert.equal(taps, 10); await p.js("K('Telefon bende');" + auto(1).replace("await W(60)", "await W(260)")); assert.doesNotMatch(await p.js("return T()"), /Ece bildi/); return p;
+    const taps = await p.js("K('2026 Karnesi');K('Tek telefonda');" + names("Ece", "Mert") + "if(!/Şimdi Ece cevaplıyor[\\s\\S]*sıra: Mert/.test(T()))throw Error('order is not explained');if(/\\d\\. adım/.test(T()))throw Error('guess step shown');let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[0].click();n++;await W(260)}return n");
+    assert.equal(taps, 10); await p.js("K('Telefon bende');" + auto(1).replace("await W(60)", "await W(260)")); assert.doesNotMatch(await p.js("return T()"), /Ece bildi|Kaybeden/); return p;
   },
   async "links sent earlier: partner, result link, old and broken links, hostile name"() {
     const p = await b.page(), q = await b.page();
@@ -54,7 +54,7 @@ const tests = {
     await p.js("K('😂')"); await q.js("await U(()=>document.querySelector('.fly'))");
     await q.js("await W(500);document.querySelector('.react .more').click()"); await snap(q, "emojis"); await q.js("K('💔')"); assert.equal(await q.js("return document.getElementById('sheet').open"), false); await p.js("await U(()=>[...document.querySelectorAll('.fly')].some(x=>x.innerText.includes('💔')))");
     await p.open(base); await p.js("await U(()=>document.querySelector('.reveal'))");
-    const run = (x, k) => x.js(`window.stop=0;let last='',c=0;while(!T().includes('Kaybeden yapar')){const n=[...document.querySelectorAll('main .main')].find(b=>/Sıradaki soru|Sonucu gör/.test(b.innerText)&&!b.disabled);const s=T().slice(0,260),o=[...document.querySelectorAll('.opt')];if(n&&${k === 1})n.click();else if(o.length&&!o[0].disabled&&s!==last){last=s;o[(c++*${k})%o.length].click()}await W(70)}return T().slice(0,120)`);
+    const run = (x, k) => x.js(`window.stop=0;let last='',c=0;while(!T().includes('Zaman kapsülü')){const n=[...document.querySelectorAll('main .main')].find(b=>/Sıradaki soru|Sonucu gör/.test(b.innerText)&&!b.disabled);const s=T().slice(0,260),o=[...document.querySelectorAll('.opt')];if(n&&${k === 1})n.click();else if(o.length&&!o[0].disabled&&s!==last){last=s;o[(c++*${k})%o.length].click()}await W(70)}return T().slice(0,120)`);
     const [x, y] = await Promise.all([run(p, 1), run(q, 2)]); assert.equal(x, y);
     await q.js("K('Birlikte başka');await W(50);K('Yılbaşı Gecesi')"); await p.js("await U(()=>T().includes('Yılbaşı Gecesi')&&document.querySelector('.opt'))");
     p.errors.push(...q.errors); return p;
@@ -90,10 +90,10 @@ const tests = {
   },
   async "WhatsApp: self-test blocks everything, file never leaves, wipe on exit"() {
     const p = await b.page(); await p.open(base + "/whatsapp"); await snap(p, "wa");
-    await p.js("K('Göndermeyi dene');await U(()=>document.querySelector('.proof'))"); assert.equal(await p.js("return [...document.querySelectorAll('.proof b')].map(b=>b.innerText).join()"), "engellendi,engellendi,engellendi,engellendi"); await snap(p, "wa-proof");
+    assert.match(await p.js("return T()"), /Bu sayfada 0 çerez var/); await p.js("K('Göndermeyi dene');await U(()=>document.querySelector('.proof'))"); assert.equal(await p.js("return [...document.querySelectorAll('.proof b')].map(b=>b.innerText).join()"), "engellendi,engellendi,engellendi,engellendi"); await snap(p, "wa-proof");
     assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0);
-    const agree = () => p.js("K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click();K('Devam et')");
-    await p.js("K('sözleşmeye geç');K('Devam et')"); assert.match(await p.js("return T()"), /kutuyu birlikte işaretleyin/); assert.match(await p.js("return T()"), /Verileriniz tarafımızca işlenmez/); await snap(p, "wa-agreement");
+    const agree = () => p.js("document.querySelector('.devices button')?.click();K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click();K('Devam et')");
+    await p.js("document.querySelector('.devices button')?.click();K('sözleşmeye geç');K('Devam et')"); assert.match(await p.js("return T()"), /kutuyu birlikte işaretleyin/); assert.match(await p.js("return T()"), /Verileriniz tarafımızca işlenmez/); await snap(p, "wa-agreement");
     await p.js("K('Geri')"); await agree();
     const f = join(mkdtempSync(join(tmpdir(), "chat-")), "chat.txt"); const lines = []; for (let i = 0; i < 400; i++) lines.push(`${String((i % 27) + 1).padStart(2, "0")}.${String((i % 11) + 1).padStart(2, "0")}.2026 ${String((i % 14) + 9).padStart(2, "0")}:10 - ${i % 3 ? "Ece" : "+90 532 000 00 00"}: ${i % 5 ? "GIZLIKELIME tamam" : "tamam"}`); writeFileSync(f, lines.join("\n"));
     const wrong = f + ".wrong.txt"; writeFileSync(wrong, "hello");
@@ -127,7 +127,7 @@ const tests = {
     const p = await b.page({ width: 1280, height: 850, dpr: 1 });
     await p.cdp("Page.addScriptToEvaluateOnNewDocument", { source: "Object.defineProperty(navigator,'onLine',{get:()=>true});for(const t of ['online','offline'])addEventListener(t,e=>e.stopImmediatePropagation(),true)" });
     await p.open(base + "/whatsapp"); const net = (on) => p.cdp("Network.emulateNetworkConditions", { offline: !on, latency: 0, downloadThroughput: on ? -1 : 0, uploadThroughput: on ? -1 : 0 });
-    await p.js("K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click();K('Devam et');await W(2500)"); assert.match(await p.js("return T()"), /İnternet açık[\s\S]*Wi-Fi simgesine/); assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0); await snap(p, "mac-online");
+    await p.js("K('Bilgisayar');K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click();K('Devam et');await W(2500)"); assert.match(await p.js("return T()"), /İnternet açık[\s\S]*Wi-Fi simgesine/); assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0); await snap(p, "mac-online");
     await net(false); await p.js("await U(()=>document.querySelector('input[type=file]'),7000)"); await snap(p, "mac-offline");
     const f = join(mkdtempSync(join(tmpdir(), "chat-")), "chat.txt"); writeFileSync(f, Array.from({ length: 300 }, (_, i) => `${String((i % 27) + 1).padStart(2, "0")}.03.2026 ${String((i % 14) + 9).padStart(2, "0")}:10 - ${i % 3 ? "Ece" : "Mert"}: tamam`).join("\n"));
     const { root } = await p.cdp("DOM.getDocument"), { nodeId } = await p.cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" }); await p.cdp("DOM.setFileInputFiles", { nodeId, files: [f] });
@@ -142,19 +142,19 @@ const tests = {
   async "WhatsApp when the connection dies silently and requests hang"() {
     const p = await b.page(); await p.cdp("Page.addScriptToEvaluateOnNewDocument", { source: "Object.defineProperty(navigator,'onLine',{get:()=>true})" }); await p.open(base + "/whatsapp"); await p.js("await W(600)");
     await p.cdp("Fetch.enable", { patterns: [{ urlPattern: "*/ping.css*" }] }); assert.equal(await (await fetch(base + "/ping.css")).headers.get("cache-control"), "no-store"); assert.equal(await (await fetch(base + "/whatsapp")).headers.get("cache-control"), "no-cache");
-    await p.js("K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click();K('Devam et');await W(1500)"); assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0); await p.js("await U(()=>document.querySelector('input[type=file]'),6000)");
+    await p.js("document.querySelector('.devices button')?.click();K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click();K('Devam et');await W(1500)"); assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0); await p.js("await U(()=>document.querySelector('input[type=file]'),6000)");
     await p.cdp("Fetch.disable"); await p.js("await U(()=>T().includes('İnternet açık')&&!document.querySelector('input[type=file]'),6000)"); return p;
   },
   async "English: menu, game, result, agreement, sample chat, privacy page"() {
-    const p = await b.page({ width: 320, height: 700 }); await p.open(base); await p.js("document.getElementById('lang').click()"); await snap(p, "lang-menu"); await p.js("K('English')"); assert.match(await p.js("return T()"), /How alike are we/); assert.equal(await p.js("return document.querySelector('#home span').innerText+document.title"), "Know My BooKnow My Boo"); await snap(p, "en-home");
+    const p = await b.page({ width: 320, height: 700 }); await p.open(base); await p.js("document.getElementById('lang').click()"); await snap(p, "lang-menu"); await p.js("K('English')"); assert.match(await p.js("return T()"), /How alike are we/); assert.equal(await p.js("return document.querySelector('#home span').innerText+document.title"), "Know My BOO!Know My BOO! Couples quiz"); await snap(p, "en-home");
     // Nothing in English may still show Turkish-only letters or miss a translation.
     const clean = async (at) => { const t = await p.js("return T()"); assert.doesNotMatch(t, /[ğışĞİŞ¿¡]|undefined/, at); assert.ok(await p.js("return document.documentElement.scrollWidth<=innerWidth"), `${at} overflows`); };
     await clean("home"); await p.open(base); assert.equal(await p.js("return document.documentElement.lang"), "en");
     for (const m of ["Daily Life", "Future and Money", "2026 Report Card"]) {
       await p.open(base); await p.js(`K('${m}')`); await clean(m); await p.js("K('Take turns')"); await p.js("['Ann','Bob'].forEach((v,k)=>{const i=document.querySelectorAll('main input[type=text]')[k];i.value=v;i.dispatchEvent(new Event('input'))});K('Start')"); await clean(m + " question"); await snap(p, "en-question");
     }
-    await p.js("let n=0;while(!T().includes('Pass the phone')){document.querySelectorAll('.opt')[n++%2].click();await W(n%2?760:260)}K('I have the phone');n=0;while(!T().includes(\"Loser's dare\")){document.querySelectorAll('.opt')[n++%3%2].click();await W(n%2?760:260)}await W(1100)"); await clean("result"); assert.match(await p.js("return T()"), /\d+%/); await snap(p, "en-result");
-    await p.open(base + "/whatsapp"); await clean("chat"); await p.js("K('go to the agreement')"); await clean("agreement"); assert.match(await p.js("return T()"), /We do not process your data/); await snap(p, "en-agreement");
+    await p.js("let n=0;while(!T().includes('Pass the phone')){document.querySelectorAll('.opt')[n++%2].click();await W(n%2?760:260)}K('I have the phone');n=0;while(!T().includes(\"Time capsule\")){document.querySelectorAll('.opt')[n++%3%2].click();await W(n%2?760:260)}await W(1100)"); await clean("result"); assert.match(await p.js("return T()"), /\d+%/); await snap(p, "en-result");
+    await p.open(base + "/whatsapp"); await clean("chat"); for (const d of ["Phone", "Tablet", "Computer"]) { await p.js(`K('${d}')`); for (let i = await p.js("return document.querySelectorAll('.guide .tabs button').length"); i--;) { await p.js(`document.querySelectorAll('.guide .tabs button')[${i}].click()`); await clean(d); assert.equal(await p.js("return document.querySelectorAll('.how li').length"), 4); } await snap(p, `en-get-${d}`); if (d !== "Computer") await p.js("K('Change device')"); } await p.js("K('go to the agreement')"); await clean("agreement"); assert.match(await p.js("return T()"), /We do not process your data/); await snap(p, "en-agreement");
     await p.open(base + "/whatsapp"); await p.js("K('Try a sample chat');await U(()=>T().includes('messages found'))"); await clean("names"); await p.js("K('Count 2026');await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('fieldset'))b?.click();return document.querySelector('fieldset')})"); await clean("chat result"); await snap(p, "en-chat-result");
     await p.open(base); assert.equal(await p.js("return document.querySelector('footer a').getAttribute('href')"), "/privacy"); await p.open(base + "/privacy"); await snap(p, "privacy");
     const [en, tr] = [await p.js("return [...document.querySelectorAll('main h2,main li')].length+' '+document.documentElement.lang+' '+document.body.innerText"), await (await p.open(base + "/gizlilik"), p.js("return [...document.querySelectorAll('main h2,main li')].length"))];
@@ -166,7 +166,7 @@ const tests = {
       const clean = async (at) => {
         const [left, over, texts] = await p.js("const w=document.createTreeWalker(document.querySelector('#app'),4),t=[];while(w.nextNode())t.push(w.currentNode.data);return [document.documentElement.dir,document.documentElement.scrollWidth>innerWidth||[...document.querySelectorAll('main *')].some(e=>{const r=e.getBoundingClientRect();return !e.closest('svg,.venn,.sr')&&r.width&&(r.left<-1||r.right>innerWidth+1)}),t]");
         assert.equal(left, ["ar", "ur"].includes(id) ? "rtl" : "ltr"); assert.ok(!over, `${id} ${at} overflows`);
-        for (const t of texts) { assert.ok(!(Object.hasOwn(d, t) && d[t] !== t), `${id} ${at}: not translated: ${t}`); assert.doesNotMatch(t, /undefined|\{\w\}|[ğış]/, `${id} ${at}: ${t}`); if (!["fr", "pt"].includes(id)) assert.doesNotMatch(t, /[a-z]{3,} [a-z]{2,} [a-z]{2,}/i, `${id} ${at}: ${t}`); }
+        for (const t of texts.filter((x) => x !== "Know My BOO!")) { assert.ok(!(Object.hasOwn(d, t) && d[t] !== t), `${id} ${at}: not translated: ${t}`); assert.doesNotMatch(t, /undefined|\{\w\}|[ğış]/, `${id} ${at}: ${t}`); if (!["fr", "pt"].includes(id)) assert.doesNotMatch(t, /[a-z]{3,} [a-z]{2,} [a-z]{2,}/i, `${id} ${at}: ${t}`); }
       };
       await p.open(base); await clean("home"); await snap(p, `${id}-home`); await p.js("document.getElementById('lang').click()"); assert.equal(await p.js("return document.querySelectorAll('.langs button').length"), 11); await snap(p, `${id}-menu`); await p.js("document.getElementById('sheet').close()");
       for (const m of ["Report Card 2026", "2026 Report Card", "Daily Life", "Future and Money"].filter((x) => d[x])) {
@@ -176,7 +176,7 @@ const tests = {
       const turn = `let n=0;while(document.querySelector('.opt')){document.querySelectorAll('.opt')[n++%2].click();await W(n%2?760:260)}`;
       await p.js(turn); await clean("pass"); await p.js(k("I have the phone, start") + turn.replace("n++%2", "n++%3%2") + "await W(1100)"); await clean("result"); assert.match(await p.js("return T()"), /\u2066\d+ \/ \d+\u2069/); await snap(p, `${id}-result`);
       if (process.env.SHOTS) { await p.js(k("Share the card") + "await U(()=>window.shared)"); writeFileSync(join(process.env.SHOTS, `${id}-card.png`), Buffer.from(await p.js("return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(shared.files[0])})"), "base64")); }
-      await p.open(base + "/whatsapp"); await clean("chat"); await snap(p, `${id}-wa`); await p.js(k("I have my file, go to the agreement")); await clean("agreement"); await p.js("document.querySelector('main input[type=checkbox]').click();" + k("Continue")); await clean("internet"); await snap(p, `${id}-net`);
+      await p.open(base + "/whatsapp"); await clean("chat"); await snap(p, `${id}-wa`); for (const x of ["Tablet", "Computer", "Phone"]) { await p.js(k(x)); for (let i = await p.js("return document.querySelectorAll('.guide .tabs button').length"); i--;) { await p.js(`document.querySelectorAll('.guide .tabs button')[${i}].click()`); await clean("get " + x); } if (x !== "Phone") await p.js(k("Change device")); } await snap(p, `${id}-get`); await p.js(k("I have my file, go to the agreement")); await clean("agreement"); await p.js("document.querySelector('main input[type=checkbox]').click();" + k("Continue")); await clean("internet"); await snap(p, `${id}-net`);
       await p.open(base + "/whatsapp"); await p.js(k("Try a sample chat") + "await U(()=>document.querySelectorAll('main input[type=text]').length===2)"); await clean("names"); await p.js("document.querySelector('main .main').click();await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('fieldset'))b?.click();return document.querySelector('fieldset')})"); await clean("chat result"); await snap(p, `${id}-wa-result`);
       return p;
     }));

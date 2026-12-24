@@ -63,7 +63,7 @@ if (what === "screens") {
       await p.js("K('Sevgi ve');"); await save(p, "2-mod");
       await p.open(base); await p.js("K('Kim Daha?');document.querySelector('.check input').click();K('Tek telefonda');" + names); await save(p, "3-soru");
       await p.js("document.querySelector('.opt').click()"); await save(p, "4-tahmin");
-      await p.js(`let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[n++%2].click();${step}}K('Telefon bende');n=0;while(!T().includes('Kaybeden yapar')){document.querySelectorAll('.opt')[n++%7===3?1:(n>>1)%2].click();${step}}`); await save(p, "5-sonuc", true);
+      await p.js(`let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[n++%2].click();${step}}K('Telefon bende');n=0;while(!T().includes('Zaman kapsülü')){document.querySelectorAll('.opt')[n++%7===3?1:(n>>1)%2].click();${step}}`); await save(p, "5-sonuc", true);
     })(),
     (async () => {
       const p = await browser.page(size), q = await browser.page(size); await p.open(base);
@@ -73,16 +73,16 @@ if (what === "screens") {
       await q.js("document.querySelectorAll('.opt')[2].click();await W(900);document.querySelectorAll('.opt')[2].click()"); await p.js("await U(()=>document.querySelector('.reveal'))"); await save(p, "6-canli-a");
     })(),
     (async () => {
-      const p = await browser.page(size); await p.open(base + "/whatsapp"); await save(p, "7-whatsapp", true);
+      const p = await browser.page(size); await p.open(base + "/whatsapp"); await save(p, "7-whatsapp", true); await p.js("K('Telefon')"); await save(p, "17-dosyayi-al", true);
       for (let i = 0; i < 4; i++) { const c = await p.js(`const b=document.querySelectorAll('.how svg')[${i}].getBoundingClientRect();return {x:b.x,y:b.y+scrollY,width:b.width,height:b.height,scale:2}`); writeFileSync(join(out, "ekranlar", `rehber-${i + 1}.png`), await p.shot({ captureBeyondViewport: true, clip: c })); }
-      await p.js("K('Göndermeyi dene');await U(()=>document.querySelector('.proof'))"); await save(p, "8-whatsapp-kanit", true);
+      await p.open(base + "/whatsapp"); await p.js("K('Göndermeyi dene');await U(()=>document.querySelector('.proof'))"); await save(p, "8-whatsapp-kanit", true);
       await p.js("K('Örnek');await U(()=>T().includes('yılını say'));K('yılını say');await U(()=>document.querySelector('.duo button'))"); await save(p, "9-whatsapp-tahmin");
       await p.js("let n=0;await U(()=>{if(document.querySelector('fieldset'))return true;const b=document.querySelectorAll('.duo button');(b.length?b[n++%2]:document.querySelector('main .main')).click();return false},20000)"); await save(p, "10-whatsapp-karne", true);
       // A made-up chat, given the way a real one is: agreement, internet off, file, result with the evidence panel.
       const chat = join(mkdtempSync(join(tmpdir(), "ykb-chat-")), "chat.txt"); writeFileSync(chat, demoChat("tr"));
       const net = (on) => p.cdp("Network.emulateNetworkConditions", { offline: !on, latency: 0, downloadThroughput: on ? -1 : 0, uploadThroughput: on ? -1 : 0 });
       await p.cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
-      await p.open(base + "/whatsapp"); await p.js("K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click()"); await save(p, "12-sozlesme", true);
+      await p.open(base + "/whatsapp"); await p.js("document.querySelector('.devices button')?.click();K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click()"); await save(p, "12-sozlesme", true);
       await p.js("K('Devam et')"); await save(p, "13-interneti-kapat"); await net(false); await p.js("await U(()=>document.querySelector('input[type=file]'))"); await p.js("await W(3000)"); await save(p, "14-dosyayi-sec");
       const { root } = await p.cdp("DOM.getDocument"), { nodeId } = await p.cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" }); await p.cdp("DOM.setFileInputFiles", { nodeId, files: [chat] });
       await p.js("await U(()=>T().includes('yılını say'));K('yılını say');let n=0;await U(()=>{if(document.querySelector('fieldset'))return true;const b=document.querySelectorAll('.duo button');(b.length?b[n++%2]:document.querySelector('main .main')).click();return false},20000);document.querySelector('.proof').scrollIntoView({block:'center'})"); await p.js("await W(1300)");

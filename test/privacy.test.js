@@ -38,3 +38,6 @@ test("no page loads anything from another site or writes raw HTML", () => {
     assert.doesNotMatch(read(`public/${f}`).replace(/<link rel="(?:canonical|alternate)"[^>]* href="https:\/\/__DOMAIN__\/[^"]*">|<meta property[^>]*>/g, ""), /(?:src|href)="(?:https?:)?\/\/|url\(|@import/, f);
   }
 });
+test("no part of the site sets a cookie", () => {
+  for (const f of ["Caddyfile", "server/rooms.js", ...readdirSync(join(root, "public")).filter((x) => /\.(js|html)$/.test(x)).map((x) => "public/" + x)]) assert.doesNotMatch(read(f), /set-cookie|document\.cookie\s*=(?!=)/i, f);
+});
