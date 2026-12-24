@@ -142,7 +142,7 @@ const tests = {
     await p.cdp("Fetch.disable"); await p.js("await U(()=>T().includes('İnternet açık')&&!document.querySelector('input[type=file]'),6000)"); return p;
   },
   async "English: menu, game, result, agreement, sample chat, privacy page"() {
-    const p = await b.page({ width: 320, height: 700 }); await p.open(base); await p.js("document.getElementById('lang').click()"); await snap(p, "lang-menu"); await p.js("K('English')"); assert.match(await p.js("return T()"), /How alike are we/); await snap(p, "en-home");
+    const p = await b.page({ width: 320, height: 700 }); await p.open(base); await p.js("document.getElementById('lang').click()"); await snap(p, "lang-menu"); await p.js("K('English')"); assert.match(await p.js("return T()"), /How alike are we/); assert.equal(await p.js("return document.querySelector('#home span').innerText+document.title"), "Know My BooKnow My Boo"); await snap(p, "en-home");
     // Nothing in English may still show Turkish-only letters or miss a translation.
     const clean = async (at) => { const t = await p.js("return T()"); assert.doesNotMatch(t, /[ğışĞİŞ¿¡]|undefined/, at); assert.ok(await p.js("return document.documentElement.scrollWidth<=innerWidth"), `${at} overflows`); };
     await clean("home"); await p.open(base); assert.equal(await p.js("return document.documentElement.lang"), "en");

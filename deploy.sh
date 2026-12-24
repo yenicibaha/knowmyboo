@@ -35,7 +35,7 @@ S=~/apps/proxy/sites/yuzdekacbiz.caddy
 OLD=\$(grep -oE \"^[a-z0-9.-]+\" \$S | head -1 || true)
 if [ \"\$OLD\" != \"\$DOMAIN\" ]; then
   cp \$S /tmp/yuzdekacbiz.caddy.old
-  printf \"%s {\n\treverse_proxy yuzdekacbiz:8080\n}\n%s {\n\tredir https://%s{uri} permanent\n}\n\" \"\$DOMAIN\" \"\$OLD\" \"\$DOMAIN\" > \$S
+  printf \"%s {\n\treverse_proxy yuzdekacbiz:8080\n}\nwww.%s, %s {\n\tredir https://%s{uri} permanent\n}\n\" \"\$DOMAIN\" \"\$DOMAIN\" \"\$OLD\" \"\$DOMAIN\" > \$S
   if docker exec games-caddy caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then docker exec games-caddy caddy reload --config /etc/caddy/Caddyfile; else cp /tmp/yuzdekacbiz.caddy.old \$S; echo \"proxy config refused, address not changed\"; exit 1; fi
 fi
 echo deployed
