@@ -41,7 +41,7 @@ Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz
 
 ### 4. `videolar/4-beni-taniyor-musun.mp4`
 > Önce kendi cevabını ver, sonra onun ne diyeceğini tahmin et. Kim kimi daha iyi tanıyor?
-> knowmyboo.com
+> Oyunu kurarken “Tahmin turu”nu işaretleyin: knowmyboo.com
 >
 > #sevgili #çift #çiftoyunu
 
@@ -106,7 +106,7 @@ Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu 
 
 ### 12. `videolar/12-hediye.mp4`
 > “Hediye alma, gerek yok” cümlesinin gerçek anlamını bilen var mı?
-> Partnerin ne derdi, tahmin et: knowmyboo.com
+> “Tahmin turu”nu işaretle, partnerin ne derdi bul: knowmyboo.com
 > Sesler yapay zekâ ile üretildi.
 >
 > #yılbaşıhediyesi #sevgili #çift
@@ -197,7 +197,7 @@ Bunlar gerçek bir çiftle çekilmeli; en çok işe yarayacak içerik muhtemelen
 
 *[ŞEHİR], [TARİH]*: Yüzde Kaç Biz?, çiftlerin aynı soruları ayrı ayrı cevaplayıp ne kadar aynı düşündüklerini gördüğü ücretsiz bir web oyunu. "Bu yıl en çok kim trip attı?" ve "Yılın kavga konusu neydi?" gibi sorulardan sonra ortaya tek bir yüzde ve paylaşılabilir bir karne çıkıyor.
 
-Oyunda 2026 Karnesi dahil sekiz mod var; birinde soruları çift kendisi yazıyor. İsteyenler partnerinin cevabını da tahmin edip kimin kimi daha iyi tanıdığını görebiliyor. Çiftler iki telefonda canlı, tek telefonda sırayla ya da link göndererek oynayabiliyor. Uygulama indirmek veya üye olmak gerekmiyor.
+Oyunda 2026 Karnesi dahil sekiz mod var; birinde soruları çift kendisi yazıyor. İsteyenler partnerinin cevabını da tahmin edip kimin kimi daha iyi tanıdığını görebiliyor. Çiftler iki telefonda canlı ya da tek telefonda sırayla oynayabiliyor. Uygulama indirmek veya üye olmak gerekmiyor.
 
 İsteyen çiftler WhatsApp'tan dışa aktardıkları sohbet dosyasıyla "Kim daha geç cevap veriyor?" gibi soruların cevabını da görebiliyor. Dosya siteye yüklenmiyor, tarayıcının içinde sayılıyor. Sayfa açıldıktan sonra internet kapatıldığında da çalışıyor.
 
@@ -214,7 +214,7 @@ Oyunda 2026 Karnesi dahil sekiz mod var; birinde soruları çift kendisi yazıyo
 Hayır. Dosya tarayıcının içinde sayılıyor, bize gönderilmiyor. Sayfadaki "Göndermeyi dene" düğmesi, tarayıcının dışarı gönderimi engellediğini gösterir. Üstelik site, internet kapanmadan dosya seçtirmiyor. İnternet geldiği anda sayfa her şeyi silip ana sayfaya dönüyor. Yani sohbetin ve internet hiç aynı anda açık olmuyor.
 
 **Quiz cevaplarımı saklıyor musunuz?**
-Hayır. Canlı oyunda cevaplar şifreli olarak sunucudan geçiyor ve diske yazılmıyor. Eski karnelerinizin özeti yalnızca kendi telefonunda duruyor, oradan silebilirsin. Linkle oynarsan cevapların linkin içinde taşınıyor, bu yüzden linki yalnızca partnerine gönder.
+Hayır. Canlı oyunda cevaplar şifreli olarak sunucudan geçiyor ve diske yazılmıyor. Eski karnelerinizin özeti yalnızca kendi telefonunda duruyor, oradan silebilirsin.
 
 **Hiç mi veri tutmuyorsunuz?**
 Kaç kez oynandığını anonim olarak sayıyoruz. İsim, cevap ve IP adresi kaydetmiyoruz.

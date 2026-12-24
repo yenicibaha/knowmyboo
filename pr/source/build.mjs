@@ -61,13 +61,13 @@ if (what === "screens") {
     (async () => {
       const p = await browser.page(size); await p.open(base); await save(p, "1-ana-sayfa", true);
       await p.js("K('Sevgi ve');"); await save(p, "2-mod");
-      await p.open(base); await p.js("K('Kim Daha?');K('Tek telefonda');" + names); await save(p, "3-soru");
+      await p.open(base); await p.js("K('Kim Daha?');document.querySelector('.check input').click();K('Tek telefonda');" + names); await save(p, "3-soru");
       await p.js("document.querySelector('.opt').click()"); await save(p, "4-tahmin");
       await p.js(`let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[n++%2].click();${step}}K('Telefon bende');n=0;while(!T().includes('Kaybeden yapar')){document.querySelectorAll('.opt')[n++%7===3?1:(n>>1)%2].click();${step}}`); await save(p, "5-sonuc", true);
     })(),
     (async () => {
       const p = await browser.page(size), q = await browser.page(size); await p.open(base);
-      await p.js("K('Sevgi ve');K('İki telefonda');document.querySelector('input').value='Ece';K('Oda kur');await U(()=>document.querySelector('.code'));K('Daveti gönder');await W(50)");
+      await p.js("K('Sevgi ve');document.querySelector('.check input').click();K('İki telefonda');document.querySelector('input').value='Ece';K('Oda kur');await U(()=>document.querySelector('.code'));K('Daveti gönder');await W(50)");
       await q.open(await p.js("return shared.url")); await q.js("document.querySelector('input').value='Mert';K('Odaya gir');await U(()=>document.querySelector('.opt'))");
       await p.js("document.querySelectorAll('.opt')[2].click();await W(900);document.querySelectorAll('.opt')[2].click()"); await q.js("await U(()=>document.querySelector('.seat.done'))"); await save(q, "6-canli-b");
       await q.js("document.querySelectorAll('.opt')[2].click();await W(900);document.querySelectorAll('.opt')[2].click()"); await p.js("await U(()=>document.querySelector('.reveal'))"); await save(p, "6-canli-a");

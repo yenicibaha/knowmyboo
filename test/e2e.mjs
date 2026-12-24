@@ -15,7 +15,7 @@ const names = (x, y) => `const i=document.querySelectorAll('input[type=text]');i
 const tests = {
   async "same phone with guessing, card, capsule, history"() {
     const p = await b.page(); await p.open(base); await snap(p, "home");
-    await p.js("K('Kim Daha?');K('Tek telefonda');" + names("Ece", "Mert") + "await W(50)"); await snap(p, "q1");
+    await p.js("K('Kim Daha?');if(document.querySelector('.check input').checked)throw Error('guessing is on by default');if(/link/i.test(T()))throw Error('link play is offered');document.querySelector('.check input').click();K('Tek telefonda');" + names("Ece", "Mert") + "await W(50)"); await snap(p, "q1");
     await p.js("document.querySelector('.opt').click();await U(()=>T().includes('Sence Mert'))"); await snap(p, "guess");
     await p.js(`let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[n++%2].click();await W(n%2?760:260)}K('Telefon bende');n=0;while(!T().includes('Kaybeden yapar')){document.querySelectorAll('.opt')[n++%3%2].click();await W(n%2?760:260)}await W(1100)`);
     const t = await p.js("return T()"); assert.match(t, /%\d+/); assert.match(t, /Ece bildi/); assert.match(t, /Fal|fal/); await snap(p, "result");
@@ -26,10 +26,14 @@ const tests = {
     await p.open(base); assert.match(await p.js("return T()"), /Eski karneleriniz[\s\S]*Ece \+ Mert/i); await p.js("K('Hepsini sil')"); assert.doesNotMatch(await p.js("return T()"), /Ece \+ Mert/);
     return p;
   },
-  async "link: guess, partner, result link, old and broken links, hostile name"() {
+  async "one tap per question by default"() {
     const p = await b.page(); await p.open(base);
-    await p.js("K('2026 Karnesi');K('linkini gönder');" + names("Ece", "<img src=x onerror=alert(1)>") + `let n=0;while(!T().includes('Sıra şu kişide')){document.querySelectorAll('.opt')[n++%2].click();await W(n%2?760:260)}K('Linki gönder');await W(50)`);
-    const url = await p.js("return shared.url"), q = await b.page(); await q.open(url);
+    const taps = await p.js("K('2026 Karnesi');K('Tek telefonda');" + names("Ece", "Mert") + "if(/adım/.test(T()))throw Error('guess step shown');let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[0].click();n++;await W(260)}return n");
+    assert.equal(taps, 10); await p.js("K('Telefon bende');" + auto(1).replace("await W(60)", "await W(260)")); assert.doesNotMatch(await p.js("return T()"), /Ece bildi/); return p;
+  },
+  async "links sent earlier: partner, result link, old and broken links, hostile name"() {
+    const p = await b.page(), q = await b.page();
+    await q.open(`${base}/#oyna=${Buffer.from(JSON.stringify({ v: 2, m: "karne", n: 10, s: 7, a: "Ece", b: "<img src=x onerror=alert(1)>", x: Array(10).fill(0), p: Array(10).fill(1) })).toString("base64url")}`);
     assert.match(await q.js("return T()"), /tahmin etti/); assert.equal(await q.js("return document.querySelectorAll('main img').length"), 0);
     await q.js("K('Başla');" + auto(1).replace("await W(60)", "await W(260)") + "K('ile paylaş');await W(50)");
     const back = await q.js("return shared.url"), score = await q.js("return T().match(/%\\d+/)[0]"); await p.open(back); assert.ok((await p.js("return T()")).startsWith(score));
@@ -39,7 +43,7 @@ const tests = {
   },
   async "live by link: secret stays out of the address, reactions, reload, second game"() {
     const p = await b.page(), q = await b.page(); await p.open(base);
-    await p.js("K('Sevgi ve');K('İki telefonda');document.querySelector('input').value='Ece';K('Oda kur');await U(()=>document.querySelector('.code'));K('Daveti gönder');await W(50)"); await snap(p, "room");
+    await p.js("K('Sevgi ve');document.querySelector('.check input').click();K('İki telefonda');document.querySelector('input').value='Ece';K('Oda kur');await U(()=>document.querySelector('.code'));K('Daveti gönder');await W(50)"); await snap(p, "room");
     const url = await p.js("return shared.url"); assert.match(url, /#oda=[A-Z2-9]{5}\.[\w-]{24}$/);
     await q.open(url); assert.equal(await q.js("return location.hash"), "");
     await q.js("document.querySelector('input').value='Mert';K('Odaya gir');await U(()=>document.querySelector('.opt'))"); assert.doesNotMatch(await q.js("return T()"), /beş işaret/);
@@ -57,7 +61,7 @@ const tests = {
   },
   async "live taps: the first tap shows, a redraw never swallows a tap"() {
     const p = await b.page({ width: 320, height: 640 }), q = await b.page(); await p.open(base);
-    await p.js("K('Kim Daha?');K('İki telefonda');document.querySelector('main input').value='Ece';K('Oda kur');await U(()=>document.querySelector('.code'));K('Daveti gönder');await U(()=>window.shared)");
+    await p.js("K('Kim Daha?');document.querySelector('.check input').click();K('İki telefonda');document.querySelector('main input').value='Ece';K('Oda kur');await U(()=>document.querySelector('.code'));K('Daveti gönder');await U(()=>window.shared)");
     await q.open(await p.js("return shared.url")); await q.js("document.querySelector('main input').value='Mert';K('Odaya gir')"); for (const x of [p, q]) await x.js("await U(()=>document.querySelector('.opt'))");
     assert.match(await p.js("return T()"), /1\. adım/);
     // Read in the same step as the tap: this state lasts only 0.65 seconds.
@@ -166,7 +170,7 @@ const tests = {
       };
       await p.open(base); await clean("home"); await snap(p, `${id}-home`); await p.js("document.getElementById('lang').click()"); assert.equal(await p.js("return document.querySelectorAll('.langs button').length"), 11); await snap(p, `${id}-menu`); await p.js("document.getElementById('sheet').close()");
       for (const m of ["Report Card 2026", "2026 Report Card", "Daily Life", "Future and Money"].filter((x) => d[x])) {
-        await p.open(base); await p.js(k(m)); await clean(m); await p.js(k("Take turns on one phone") + "['Ann','Bob'].forEach((v,i)=>{const e=document.querySelectorAll('main input[type=text]')[i];e.value=v;e.dispatchEvent(new Event('input'))});" + k("Start")); await clean(m + " question");
+        await p.open(base); await p.js(k(m)); await clean(m); await p.js("const g=document.querySelector('.check input');if(!g.checked)g.click();" + k("Take turns on one phone") + "['Ann','Bob'].forEach((v,i)=>{const e=document.querySelectorAll('main input[type=text]')[i];e.value=v;e.dispatchEvent(new Event('input'))});" + k("Start")); await clean(m + " question");
       }
       await snap(p, `${id}-question`);
       const turn = `let n=0;while(document.querySelector('.opt')){document.querySelectorAll('.opt')[n++%2].click();await W(n%2?760:260)}`;

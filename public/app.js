@@ -54,8 +54,8 @@ function home() {
   }, { wide: true });
 }
 
-const prefs = { n: 10, guess: true };
-// The start message for a new game, shared by all three ways to play.
+const prefs = { n: 10, guess: false };
+// The start message for a new game, shared by both ways to play.
 const setupGame = (m, custom) => (m === "custom" ? { mode: m, custom, guess: prefs.guess } : { mode: m, n: prefs.n, s: seed(), guess: prefs.guess });
 const options = (mode) => {
   const seg = (label, on, set) => h("button", { type: "button", ariaPressed: String(on), onclick: () => { set(); const y = scrollY; refresh(); scrollTo(0, y); } }, label);
@@ -74,10 +74,8 @@ function setup(mode, custom) {
       h("h1", {}, P(m.name)), mute(P(m.desc)), options(mode),
       stack(
         btn(L("İki telefonda canlı oyna", "Jugar en vivo con dos móviles", "Play live on two phones"), () => nameScreen(mode, start()), "main"),
-        btn(L("Tek telefonda sırayla oyna", "Jugar por turnos en un móvil", "Take turns on one phone"), () => namesScreen(mode, start(), false)),
-        mode !== "custom" && btn(L("Cevapla, linkini gönder", "Responder y enviar enlace", "Answer and send a link"), () => namesScreen(mode, start(), true)),
+        btn(L("Tek telefonda sırayla oyna", "Jugar por turnos en un móvil", "Take turns on one phone"), () => namesScreen(mode, start())),
         btn(L("Modlara dön", "Volver a los modos", "Back to modes"), home, "ghost")),
-      mode === "custom" && mute(L("Cevaplar özel kalsın diye bu modda link ile oynama yok.", "Para proteger sus respuestas, este modo no se juega por enlace.", "To keep your answers private, this mode can't be played by link."), true),
     ];
   }, { mode });
 }
@@ -105,12 +103,12 @@ function editor() {
   }, { mode: "custom" });
 }
 
-// ---------------------------------------------------------------- Taking turns, by link or on one phone
+// ---------------------------------------------------------------- Taking turns on one phone
 
 const nameInput = (value = "", auto = "off") => h("input", { type: "text", maxLength: 24, autocomplete: auto, value });
 const errorLine = () => h("p", { className: "err", role: "alert" });
 
-function namesScreen(mode, game, byLink) {
+function namesScreen(mode, game) {
   go(() => {
     const a = nameInput(myName(), "given-name"), b = nameInput(), err = errorLine();
     return [h("h2", {}, L("Kimler oynuyor?", "¿Quiénes juegan?", "Who is playing?")), h("form", {
@@ -122,7 +120,7 @@ function namesScreen(mode, game, byLink) {
         if (A.toLocaleLowerCase("tr") === B.toLocaleLowerCase("tr")) { err.textContent = L("İsimler farklı olsun, yoksa kim kimdir karışır.", "Usen nombres distintos para no confundirse.", "Use two different names, or we can't tell you apart."); b.focus(); return; }
         store.set("me", A); count("start");
         const d = { v: 2, m: mode, n: game.n, s: game.s ?? seed(), a: A, b: B, ...(game.custom ? { custom: cleanCustom(game.custom) } : {}) };
-        quiz(d, 0, game.guess, (x, p) => handOff({ ...d, x, ...(game.guess ? { p } : {}) }, byLink));
+        quiz(d, 0, game.guess, (x, p) => handOff({ ...d, x, ...(game.guess ? { p } : {}) }));
       },
     }, h("label", {}, L("Senin adın", "Tu nombre", "Your name"), a), h("label", {}, L("Partnerinin adı", "Nombre de tu pareja", "Your partner's name"), b), err, h("button", { className: "main" }, L("Başla", "Empezar", "Start")))];
   }, { mode });
@@ -162,19 +160,14 @@ function quiz(d, seat, guess, done, mine = [], theirs = []) {
   ], { mode: d.m });
 }
 
-function handOff(d, byLink) {
-  go(() => byLink ? [
-    venn("½", 0.15), h("h2", {}, L(`Sıra şu kişide: ${d.b}`, `Turno de ${d.b}`, `Next up: ${d.b}`)),
-    mute(L("Senin yarın hazır. Sonuç, ikiniz de bitirince açılıyor.", "Tu mitad está lista. El resultado se abre cuando terminen los dos.", "Your half is ready. The result opens when you've both finished.")),
-    stack(btn(L("Linki gönder", "Enviar enlace", "Send the link"), () => { count("send"); sendLink(L("Yarısını ben doldurdum, sıra sende. Yüzde kaç biz?", "Ya respondí mi mitad, te toca. ¿Qué tan iguales somos?", "I did my half, now it's your turn. How alike are we?"), linkFor("oyna", d)); }, "main"),
-      btn(L("Yan yanayız, telefonu veriyorum", "Estamos juntos, le paso el móvil", "We're together, I'll pass the phone"), () => partner(d), "ghost")),
-    mute(L("Cevapların linkin içinde taşınır. Yalnızca partnerine gönder.", "Tus respuestas viajan dentro del enlace. Envíalo solo a tu pareja.", "Your answers travel inside the link. Send it only to your partner."), true),
-  ] : [venn("½", 0.15), h("h2", {}, L(`Telefonu ver: ${d.b}`, `Pásale el móvil a ${d.b}`, `Pass the phone to ${d.b}`)), mute(L("Önceki cevaplar gizli. Bakmak yok.", "Las respuestas anteriores están ocultas. Sin mirar.", "The earlier answers are hidden. No peeking.")),
+function handOff(d) {
+  go(() => [venn("½", 0.15), h("h2", {}, L(`Telefonu ver: ${d.b}`, `Pásale el móvil a ${d.b}`, `Pass the phone to ${d.b}`)), mute(L("Önceki cevaplar gizli. Bakmak yok.", "Las respuestas anteriores están ocultas. Sin mirar.", "The earlier answers are hidden. No peeking.")),
     stack(btn(L("Telefon bende, başla", "Lo tengo, empezar", "I have the phone, start"), () => second(d, false), "main"))], { mode: d.m });
 }
 function second(d, fresh) {
   quiz(d, 1, !!d.p, (y, r) => { count("finish"); const full = { ...d, y, ...(d.p ? { r } : {}) }; remember(full); result({ ...full, fresh }); });
 }
+// Answers can no longer be sent as a link, but links sent before that change still open here.
 function partner(d) {
   go(() => [
     venn("½", 0.15), h("h1", {}, L(`Merhaba ${d.b}`, `Hola ${d.b}`, `Hi ${d.b}`)),
