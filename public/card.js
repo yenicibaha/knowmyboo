@@ -15,26 +15,26 @@ function wrap(c, text, max) {
   }
   return lines;
 }
-function circles(r, overlap, dark) {
+function circles(r, overlap, dark, colors) {
   const el = document.createElement("canvas"); el.width = 1080; el.height = r * 2 + 4;
   const c = el.getContext("2d"), d = r * 1.62 * (1 - overlap);
-  [[RED, 540 - d / 2], [BLUE, 540 + d / 2]].forEach(([color, x], i) => {
+  [540 - d / 2, 540 + d / 2].forEach((x, i) => {
     if (i) c.globalCompositeOperation = dark ? "screen" : "multiply";
-    c.fillStyle = color; c.beginPath(); c.arc(x, r + 2, r, 0, 7); c.fill();
+    c.fillStyle = colors[i]; c.beginPath(); c.arc(x, r + 2, r, 0, 7); c.fill();
     // Multiply paints over transparent pixels too, so nothing else is needed outside the overlap.
   });
   return el;
 }
 
-export function drawCard({ title, names, big, overlap, grade, line, rows = [], host, ask, bg, dark }) {
+export function drawCard({ swap, title, names, big, overlap, grade, line, rows = [], host, ask, bg, dark }) {
   const el = document.createElement("canvas"); el.width = 1080; el.height = 1920;
-  const rtl = document.documentElement.dir === "rtl";
+  const rtl = document.documentElement.dir === "rtl", colors = swap ? [BLUE, RED] : [RED, BLUE];
   const c = el.getContext("2d"), ink = dark ? "#fff" : INK, r = rows.length ? 205 : 290, top = rows.length ? 320 : 440;
   c.direction = rtl ? "rtl" : "ltr";
   c.fillStyle = bg; c.fillRect(0, 0, 1080, 1920);
   c.textAlign = "center"; c.fillStyle = ink;
   fit(c, title, 900, 68); c.fillText(title, 540, 220);
-  c.drawImage(circles(r, overlap, dark), 0, top);
+  c.drawImage(circles(r, overlap, dark, colors), 0, top);
   c.fillStyle = dark ? INK : "#fff"; const s = fit(c, big, r * 1.75, rows.length ? 170 : 260, 900); c.fillText(big, 540, top + r + s * 0.35);
 
   let y = top + r * 2 + 90;
@@ -42,7 +42,7 @@ export function drawCard({ title, names, big, overlap, grade, line, rows = [], h
     c.textAlign = i ? "left" : "right"; c.fillStyle = ink; const f = fit(c, n, 330, 50);
     const w = c.measureText(n).width, x = i ? 640 : 440;
     c.fillText(n, x, y);
-    c.fillStyle = i ? BLUE : RED; c.beginPath(); c.arc(i ? x - 34 : x + 34, y - f * 0.34, 17, 0, 7); c.fill();
+    c.fillStyle = colors[i]; c.beginPath(); c.arc(i ? x - 34 : x + 34, y - f * 0.34, 17, 0, 7); c.fill();
   });
   c.textAlign = "center"; c.fillStyle = ink;
   y += rows.length ? 95 : 180; fit(c, grade, 900, rows.length ? 54 : 84, 900); c.fillText(grade, 540, y);

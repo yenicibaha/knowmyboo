@@ -115,7 +115,7 @@ Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu 
 **Sabit yorum:** “Yok bir şey” en son ne zaman gerçekten yok bir şeydi?
 
 ### 13. `videolar/13-nasil-yapilir.mp4` (WhatsApp sorularına cevap)
-> WhatsApp karnesi 3 adımda: sohbeti dışa aktar, medyasız kaydet, sözleşmeyi birlikte onaylayıp interneti kapatın ve dosyayı seçin.
+> WhatsApp karnesi 3 adımda: sohbeti dışa aktar, medyasız kaydet, interneti kapat ve dosyayı seç.
 > www.knowmyboo.com/whatsapp
 > Sesler yapay zekâ ile üretildi.
 >
@@ -248,7 +248,7 @@ Hayır. Canlı oyunda cevaplar şifreli olarak sunucudan geçiyor ve diske yazı
 Kaç kez oynandığını anonim olarak sayıyoruz. İsim, cevap ve IP adresi kaydetmiyoruz.
 
 **Partnerimin haberi olmadan sohbeti yükleyebilir miyim?**
-Yapma. Mesajların yarısı onun. Site, dosyayı seçmeden önce kısa gizlilik sözleşmesini birlikte onaylamanızı istiyor.
+Yapma. Mesajların yarısı onun. Site, dosyayı seçmeden önce ona haber vermeni ve kısa gizlilik sözleşmesini onaylamanı istiyor.
 
 **Yüzde bilimsel mi?**
 Hayır, eğlence için. Kaç soruya aynı cevabı verdiğinizi gösteriyor.

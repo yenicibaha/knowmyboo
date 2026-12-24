@@ -1,7 +1,7 @@
 import { COUNTS, cleanCustom, cleanName, coupleType, decodeLink, encodeLink, fill, hits, questions, score, verdict } from "./core.js";
 import { DARES, MODES } from "./content.js";
 import { Room } from "./live.js";
-import { $, BG, afterTap, L, P, btn, glyph, go, h, lang, mute, pctText, progress, refresh, save, sendLink, shareCard, stack, toast, venn, who } from "./ui.js";
+import { $, BG, afterTap, L, P, btn, glyph, go, h, lang, mute, pctText, progress, refresh, save, sendLink, shareCard, stack, tint, toast, venn, who } from "./ui.js";
 
 // Anonymous event counter: sends only a fixed word, never names, answers or modes.
 const count = (event) => navigator.sendBeacon?.(`/c/${event}`);
@@ -27,6 +27,7 @@ const modeTiles = (pick) => ORDER.map((id) => tile(id, MODES[id], () => pick(id)
 // Set when the WhatsApp page sends people here after erasing itself.
 let wiped = false;
 function home() {
+  tint();
   let note = wiped; wiped = false;
   history.replaceState(null, "", "/");
   go(() => {
@@ -144,6 +145,7 @@ const yourAnswer = (text, seat) => h("p", { className: "yours" }, h("span", { cl
 
 // One player's turn. With guessing on, every question has a second step: what will the other one say?
 function quiz(d, seat, guess, done, mine = [], theirs = []) {
+  tint(d.a, d.b);
   const qs = questions(d), second = guess && mine.length > theirs.length, i = second ? theirs.length : mine.length;
   if (i === qs.length) return done(mine, theirs);
   const me = seat ? d.b : d.a, other = seat ? d.a : d.b;
@@ -235,6 +237,7 @@ function drawRoom(r) {
   if (r !== room) return;
   const s = r.state, me = r.me, you = 1 - me, game = s.game;
   const names = s.names.map((n, i) => n || (i === me ? r.name : L("Partnerin", "Tu pareja", "Your partner")));
+  tint(...names);
   if (r.gone) { room = null; shown = ""; return go(() => [h("h2", {}, L("Oda kapandı", "La sala se cerró", "The room closed")), mute(L("Uzun süre boş kaldı ya da bağlantı koptu. Yeni bir oda kurabilirsiniz.", "Estuvo inactiva o se perdió la conexión. Pueden crear otra.", "It was idle for too long or the connection dropped. You can create a new one.")), stack(btn(L("Modlara dön", "Volver a los modos", "Back to modes"), home, "main"))]); }
 
 
@@ -340,6 +343,7 @@ function capsule(d) {
 }
 
 function result(d) {
+  tint(d.a, d.b);
   const pct = score(d.x, d.y), v = verdict(pct), qs = questions(d), T = (i, n) => fill(P(qs[i].o[n]), d.a, d.b), name = P(modeOf(d.m).name);
   const kA = d.p ? hits(d.p, d.y) : 0, kB = d.r ? hits(d.r, d.x) : 0, know = Math.round(((kA + kB) / (2 * qs.length)) * 100), type = d.p && coupleType(pct, know);
   // Only the guessing round has a loser: whoever guessed fewer of the other's answers.

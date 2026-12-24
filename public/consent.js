@@ -48,12 +48,12 @@ const steps = {
     [noMedia(), pane(...lines(14, 3), ...menu(76, [attach(), without()], 1), tap(100, 109))],
     [L("“Dosyalar'a Kaydet”i seç, İndirilenler klasörüne kaydet.", "Elige “Guardar en Archivos” y guárdalo en Descargas.", "Choose “Save to Files” and save it to your Downloads folder."), pane(...lines(14, 3), ...menu(76, [L("Dosyalar'a Kaydet", "Guardar en Archivos", "Save to Files"), L("İndirilenler", "Descargas", "Downloads")], 0), tap(100, 86))],
   ],
-  windows: web, web,
+  windows: web,
 };
 const DEVICES = {
   phone: { name: () => L("Telefon", "Móvil", "Phone"), kinds: () => L("iPhone ya da Android", "iPhone o Android", "iPhone or Android"), systems: { iphone: "iPhone", android: "Android" }, icon: () => [box(19, 6, 26, 52, "currentColor", 7), box(23, 13, 18, 34, "#fff", 2)] },
   tablet: { name: () => L("Tablet", "Tableta", "Tablet"), kinds: () => L("iPad ya da Android", "iPad o Android", "iPad or Android"), systems: { ipad: "iPad", androidtab: "Android" }, icon: () => [box(11, 6, 42, 52, "currentColor", 7), box(16, 12, 32, 38, "#fff", 2)] },
-  computer: { name: () => L("Bilgisayar", "Ordenador", "Computer"), kinds: () => L("Mac, Windows ya da WhatsApp Web", "Mac, Windows o WhatsApp Web", "Mac, Windows or WhatsApp Web"), systems: { mac: "Mac", windows: "Windows", web: "Web" }, icon: () => [box(9, 11, 46, 33, "currentColor", 5), box(14, 16, 36, 23, "#fff", 2), box(3, 47, 58, 7, "currentColor", 3)] },
+  computer: { name: () => L("Bilgisayar", "Ordenador", "Computer"), kinds: () => L("Mac, Windows ya da WhatsApp Web", "Mac, Windows o WhatsApp Web", "Mac, Windows or WhatsApp Web"), systems: { mac: "Mac", windows: "Windows / Web" }, icon: () => [box(9, 11, 46, 33, "currentColor", 5), box(14, 16, 36, 23, "#fff", 2), box(3, 47, 58, 7, "currentColor", 3)] },
 };
 // A first guess from the browser. The person decides; it only picks which tab opens first.
 const agent = navigator.userAgent, droid = /Android/i.test(agent);
@@ -64,7 +64,7 @@ export let device = likely;
 export const devicePicker = (done) => h("div", { className: "devices", role: "group", ariaLabel: L("Hangi cihazdasın?", "¿Qué dispositivo usas?", "Which device are you using?") }, Object.entries(DEVICES).map(([id, d]) =>
   h("button", { type: "button", className: id === likely ? "likely" : "", onclick: () => { device = id; done(); } }, svg("svg", { viewBox: "0 0 64 64", "aria-hidden": "true" }, ...d.icon()), h("span", {}, d.name(), h("small", {}, d.kinds())))));
 
-export const stepTitles = () => [L("Dosyayı WhatsApp'tan al", "Saca el archivo de WhatsApp", "Get the file from WhatsApp"), L("Birlikte onaylayın, interneti kapatın", "Acepten juntos y apaguen internet", "Agree together and turn off the internet"), L("Dosyayı seçin, sonucu görün", "Elijan el archivo y vean el resultado", "Choose the file and see the result")];
+export const stepTitles = () => [L("Dosyayı WhatsApp'tan al", "Saca el archivo de WhatsApp", "Get the file from WhatsApp"), L("İnterneti kapat!", "¡Apaga internet!", "Turn off the internet!"), L("Dosyayı seç, sonucu gör", "Elige el archivo y mira el resultado", "Choose the file and see the result")];
 export const stepBar = (n) => h("div", { className: "stepbar" }, h("p", {}, L(`Adım ${n} / 3`, `Paso ${n} de 3`, `Step ${n} of 3`)), h("div", { ariaHidden: "true" }, [1, 2, 3].map((i) => h("i", { className: i <= n ? "on" : "" }))));
 
 export function guide() {
@@ -88,30 +88,30 @@ export function agreement(done, back) {
     const err = h("p", { className: "err", role: "alert" });
     const tick = h("input", { type: "checkbox", onchange: () => (err.textContent = "") });
     return [
-      stepBar(2), h("h1", {}, L("Önce birlikte okuyun", "Primero lean esto juntos", "Read this together first")),
+      stepBar(2), h("h1", {}, L("Önce bunu oku", "Primero lee esto", "Read this first")),
       h("div", { className: "panel" }, h("h3", {}, L("Gizlilik sözleşmesi", "Acuerdo de privacidad", "Privacy agreement")),
         h("ol", { className: "terms" }, L([
-          ["Verileriniz tarafımızca işlenmez.", "Mesajlarınız ve isimleriniz bize ulaşmaz. Göremeyiz, kaydetmeyiz, kimseyle paylaşmayız."],
-          ["Sayım bu cihazda, internet kapalıyken yapılır.", "Dosyayı kendi tarayıcınız okur. Siteye yüklenmez, yapay zekâya gönderilmez."],
-          ["Sitede kopya kalmaz.", "Mesajlar sonuç çıkınca silinir. İnternet açılınca sonuç da silinir ve ana sayfa açılır. Dışa aktardığınız dosya cihazınızda kalır, onu siz silersiniz."],
-          ["Karneyi yalnızca siz paylaşabilirsiniz.", "Siz paylaşmadıkça sonucu başka kimse göremez."],
-          ["İkinizin de onayı gerekir.", "Kutuyu işaretleyerek bu sohbetin bu cihazda sayılmasını kabul edersiniz."],
+          ["Verilerin tarafımızca işlenmez.", "Mesajların ve isimlerin bize ulaşmaz. Göremeyiz, kaydetmeyiz, kimseyle paylaşmayız."],
+          ["Sayım bu cihazda, internet kapalıyken yapılır.", "Dosyayı kendi tarayıcın okur. Siteye yüklenmez, yapay zekâya gönderilmez."],
+          ["Sitede kopya kalmaz.", "Mesajlar sonuç çıkınca silinir. İnternet açılınca sonuç da silinir ve ana sayfa açılır. Dışa aktardığın dosya cihazında kalır, onu sen silersin."],
+          ["Karneyi yalnızca sen paylaşabilirsin.", "Sen paylaşmadıkça sonucu başka kimse göremez."],
+          ["Partnerine haber ver.", "Mesajların yarısı onun. Kutuyu işaretleyerek bu sohbetin bu cihazda sayılmasını kabul edersin."],
         ], [
-          ["No tratamos sus datos.", "Sus mensajes y nombres no nos llegan. No los vemos, guardamos ni compartimos."],
-          ["Se cuenta en este dispositivo y sin internet.", "Su propio navegador lee el archivo. No se sube ni se envía a una IA."],
-          ["No queda copia en el sitio.", "Los mensajes se borran al salir el resultado. Al volver internet se borra también el resultado y se abre la página principal. El archivo exportado sigue en su dispositivo hasta que lo borren."],
-          ["Solo ustedes pueden compartir el boletín.", "Si no lo comparten, nadie más ve el resultado."],
-          ["Hace falta el permiso de los dos.", "Al marcar la casilla aceptan que este chat se cuente en este dispositivo."],
+          ["No tratamos tus datos.", "Tus mensajes y nombres no nos llegan. No los vemos, guardamos ni compartimos."],
+          ["Se cuenta en este dispositivo y sin internet.", "Tu propio navegador lee el archivo. No se sube ni se envía a una IA."],
+          ["No queda copia en el sitio.", "Los mensajes se borran al salir el resultado. Al volver internet se borra también el resultado y se abre la página principal. El archivo exportado sigue en tu dispositivo hasta que lo borres."],
+          ["Solo tú puedes compartir el boletín.", "Si no lo compartes, nadie más ve el resultado."],
+          ["Avisa a tu pareja.", "La mitad de los mensajes es suya. Al marcar la casilla aceptas que este chat se cuente en este dispositivo."],
         ], [
           ["We do not process your data.", "Your messages and names never reach us. We can't see them, we don't store them and we don't share them."],
           ["Counting happens on this device, with the internet off.", "Your own browser reads the file. It isn't uploaded to the site or sent to an AI."],
           ["No copy stays on the site.", "Messages are erased when the result appears. When the internet comes back, the result is erased too and the home page opens. The file you exported stays on your device until you delete it."],
           ["Only you can share the report card.", "Unless you share it, nobody else can see the result."],
-          ["Both of you must agree.", "By ticking the box, you agree to this chat being counted on this device."],
+          ["Let your partner know.", "Half of the messages are theirs. By ticking the box, you agree to this chat being counted on this device."],
         ]).map(([t, d]) => h("li", {}, h("strong", {}, t), h("span", {}, d))))),
-      h("label", { className: "check panel" }, tick, h("span", {}, L("İkimizin de haberi var ve kabul ediyoruz.", "Los dos lo sabemos y estamos de acuerdo.", "We both know about this and we agree."))), err,
+      h("label", { className: "check panel" }, tick, h("span", {}, L("Okudum, kabul ediyorum.", "Lo he leído y acepto.", "I have read this and I agree."))), err,
       stack(btn(L("Devam et", "Continuar", "Continue"), () => {
-        if (!tick.checked) { err.textContent = L("Devam etmek için kutuyu birlikte işaretleyin.", "Marquen la casilla juntos para continuar.", "Tick the box together to continue."); tick.focus(); return; }
+        if (!tick.checked) { err.textContent = L("Devam etmek için kutuyu işaretle.", "Marca la casilla para continuar.", "Tick the box to continue."); tick.focus(); return; }
         done();
       }, "main"), btn(L("Geri", "Volver", "Back"), back, "ghost")),
     ];

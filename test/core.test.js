@@ -1,4 +1,5 @@
 import test from "node:test";
+import { swapped } from "../public/colors.js";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
@@ -218,4 +219,9 @@ test("iPhone rows written by WhatsApp itself are not counted as messages", () =>
     `${L}${at(6)}Ece: rapor.pdf • ${L}3 pages ${L}document omitted`.replace("Ece: r", `Ece: ${L}r`), `${L}${at(7)}Ece: ${L}You deleted this message.`,
   ].join("\r\n"));
   assert.deepEqual(m.map((x) => [x.name, x.kind, x.kind === "text" ? x.body : ""]), [["Mert", "text", "selam: nasılsın"], ["Ece", "text", "tamam"], ["Ece", "media", ""], ["Ece", "media", ""], ["Ece", "deleted", ""]]);
+});
+
+test("orange goes to the woman when the names make it likely, and only then", () => {
+  for (const [a, b] of [["Mert", "Ece"], ["Baha", "AYŞE"], ["Yiğit", "Aşkım"], ["ali", "Işıl Zeynep"], ["Aşkım", "Çiğdem ❤️"], ["IRMAKSIZ", "Irmak"]]) assert.equal(swapped(a, b), true, `${a} + ${b}`);
+  for (const [a, b] of [["Ece", "Mert"], ["Ece", "Zeynep"], ["Baha", "Yusuf"], ["Deniz", "Ege"], ["李", "王"], ["", undefined], [undefined, undefined]]) assert.equal(swapped(a, b), false, `${a} + ${b}`);
 });

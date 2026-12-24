@@ -28,8 +28,14 @@ const tests = {
   },
   async "one tap per question by default"() {
     const p = await b.page(); await p.open(base);
-    const taps = await p.js("K('2026 Karnesi');K('Tek telefonda');" + names("Ece", "Mert") + "if(!/Şimdi Ece cevaplıyor[\\s\\S]*sıra: Mert/.test(T()))throw Error('order is not explained');if(/\\d\\. adım/.test(T()))throw Error('guess step shown');let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[0].click();n++;await W(260)}return n");
-    assert.equal(taps, 10); await p.js("K('Telefon bende');" + auto(1).replace("await W(60)", "await W(260)")); assert.doesNotMatch(await p.js("return T()"), /Ece bildi|Kaybeden/); return p;
+    const taps = await p.js("K('2026 Karnesi');K('Tek telefonda');" + names("Mert", "Ece") + "if(!/Şimdi Mert cevaplıyor[\\s\\S]*sıra: Ece/.test(T()))throw Error('order is not explained');if(/\\d\\. adım/.test(T()))throw Error('guess step shown');let n=0;while(!T().includes('Telefonu ver')){document.querySelectorAll('.opt')[0].click();n++;await W(260)}return n");
+    assert.equal(taps, 10); await p.js("K('Telefon bende');" + auto(1).replace("await W(60)", "await W(260)")); assert.doesNotMatch(await p.js("return T()"), /Ece bildi|Kaybeden/); 
+    // Mert plays first but Ece gets the orange circle, on the page and on the card. The home page goes back to the default.
+    const colors = () => p.js("return [...document.querySelectorAll('.venn i')].map(x=>getComputedStyle(x).backgroundColor).join('|')");
+    assert.equal(await colors(), "rgb(61, 90, 254)|rgb(255, 75, 58)");
+    assert.deepEqual(await p.js("K('Kartı paylaş');await U(()=>window.shared);const i=new Image();i.src=URL.createObjectURL(shared.files[0]);await i.decode();const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(0,730,1080,1).data;const at=[...Array(1080).keys()].filter(q=>d[q*4]===61&&d[q*4+1]===90||d[q*4]===255&&d[q*4+1]===75);return [d[at[0]*4],d[at.at(-1)*4]]"), [61, 255]); await snap(p, "swapped");
+    await p.js("document.getElementById('home').click();await W(300)"); assert.equal(await colors(), "rgb(255, 75, 58)|rgb(61, 90, 254)");
+    return p;
   },
   async "links sent earlier: partner, result link, old and broken links, hostile name"() {
     const p = await b.page(), q = await b.page();
@@ -96,19 +102,19 @@ const tests = {
       const out=[];for(const run of [()=>fetch('/health?test'),()=>navigator.sendBeacon('/health?test'),()=>{new Image().src='/og.png?test'},()=>new WebSocket('wss://'+location.host+'/')])out.push(await seen(run));return out.join()`), "blocked,blocked,blocked,blocked");
     assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0);
     const agree = () => p.js("document.querySelector('.devices button')?.click();K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click();K('Devam et')");
-    await p.js("document.querySelector('.devices button')?.click();K('sözleşmeye geç');K('Devam et')"); assert.match(await p.js("return T()"), /kutuyu birlikte işaretleyin/); assert.match(await p.js("return T()"), /Verileriniz tarafımızca işlenmez/); await snap(p, "wa-agreement");
+    await p.js("document.querySelector('.devices button')?.click();K('sözleşmeye geç');K('Devam et')"); assert.match(await p.js("return T()"), /kutuyu işaretle/); assert.match(await p.js("return T()"), /Verilerin tarafımızca işlenmez/); await snap(p, "wa-agreement");
     await p.js("K('Geri')"); await agree();
     const f = join(mkdtempSync(join(tmpdir(), "chat-")), "chat.txt"); const lines = []; for (let i = 0; i < 400; i++) lines.push(`${String((i % 27) + 1).padStart(2, "0")}.${String((i % 11) + 1).padStart(2, "0")}.2026 ${String((i % 14) + 9).padStart(2, "0")}:10 - ${i % 3 ? "Ece" : "+90 532 000 00 00"}: ${i % 5 ? "GIZLIKELIME tamam" : "tamam"}`); writeFileSync(f, lines.join("\n"));
     const wrong = f + ".wrong.txt"; writeFileSync(wrong, "hello");
     const net = (on) => p.cdp("Network.emulateNetworkConditions", { offline: !on, latency: 0, downloadThroughput: on ? -1 : 0, uploadThroughput: on ? -1 : 0 }), inputs = () => p.js("return document.querySelectorAll('input[type=file]').length");
     const give = async (path) => { const { root } = await p.cdp("DOM.getDocument"), { nodeId } = await p.cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" }); await p.cdp("DOM.setFileInputFiles", { nodeId, files: [path] }); };
     // While the internet is on there is nothing to give a file to.
-    assert.match(await p.js("return T()"), /Şimdi interneti kapatın[\s\S]*İnternet açık/); assert.equal(await inputs(), 0);
+    assert.match(await p.js("return T()"), /İnterneti kapat![\s\S]*İnternet açık/); assert.equal(await inputs(), 0);
     const before = p.requests.length; await net(false); await p.js("await U(()=>T().includes('İnternet kapalı')&&document.querySelector('input[type=file]'))"); await snap(p, "wa-offline");
     await net(true); await p.js("await U(()=>T().includes('İnternet açık'))"); assert.equal(await inputs(), 0); await net(false); await p.js("await U(()=>document.querySelector('input[type=file]'))");
     await give(wrong); await p.js("await U(()=>T().includes('mesajı bulunamadı'))");
     // The connection returns before the result: the reader and the messages are dropped.
-    await give(f); await p.js("await U(()=>T().includes('400 mesaj'))"); await net(true); await p.js("await U(()=>T().includes('Şimdi interneti kapatın'))"); assert.match(await p.js("return document.getElementById('toast').innerText"), /Mesajları sildik/);
+    await give(f); await p.js("await U(()=>T().includes('400 mesaj'))"); await net(true); await p.js("await U(()=>T().includes('İnterneti kapat!'))"); assert.match(await p.js("return document.getElementById('toast').innerText"), /Mesajları sildik/);
     await net(false); await p.js("await U(()=>document.querySelector('input[type=file]'))"); await give(f);
     await p.js("await U(()=>T().includes('400 mesaj'))"); assert.doesNotMatch(await p.js("return [...document.querySelectorAll('input')].map(i=>i.value).join()"), /532/);
     await p.js("K('yılını say');let n=0;await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('fieldset'))b?.click();return document.querySelector('fieldset')})");
@@ -130,7 +136,7 @@ const tests = {
     const p = await b.page({ width: 1280, height: 850, dpr: 1 });
     await p.cdp("Page.addScriptToEvaluateOnNewDocument", { source: "Object.defineProperty(navigator,'onLine',{get:()=>true});for(const t of ['online','offline'])addEventListener(t,e=>e.stopImmediatePropagation(),true)" });
     await p.open(base + "/whatsapp"); const net = (on) => p.cdp("Network.emulateNetworkConditions", { offline: !on, latency: 0, downloadThroughput: on ? -1 : 0, uploadThroughput: on ? -1 : 0 });
-    await p.js("K('Bilgisayar');K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click();K('Devam et');await W(2500)"); assert.match(await p.js("return T()"), /İnternet açık[\s\S]*Wi-Fi simgesine/); assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0); await snap(p, "mac-online");
+    await p.js("K('Bilgisayar');if([...document.querySelectorAll('.guide .tabs button')].map(x=>x.innerText).join()!=='Mac,Windows / Web')throw Error('computer tabs');K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click();K('Devam et');await W(2500)"); assert.match(await p.js("return T()"), /İnternet açık[\s\S]*Wi-Fi simgesine/); assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0); await snap(p, "mac-online");
     await net(false); await p.js("await U(()=>document.querySelector('input[type=file]'),7000)"); await snap(p, "mac-offline");
     const f = join(mkdtempSync(join(tmpdir(), "chat-")), "chat.txt"); writeFileSync(f, Array.from({ length: 300 }, (_, i) => `${String((i % 27) + 1).padStart(2, "0")}.03.2026 ${String((i % 14) + 9).padStart(2, "0")}:10 - ${i % 3 ? "Ece" : "Mert"}: tamam`).join("\n"));
     const { root } = await p.cdp("DOM.getDocument"), { nodeId } = await p.cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" }); await p.cdp("DOM.setFileInputFiles", { nodeId, files: [f] });

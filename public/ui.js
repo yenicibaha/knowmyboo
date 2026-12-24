@@ -1,5 +1,6 @@
 // Shared interface helpers for both pages. No network calls in this file.
 import { drawCard } from "./card.js";
+import { swapped } from "./colors.js";
 import * as music from "./music.js";
 
 export const $ = (id) => document.getElementById(id);
@@ -100,6 +101,8 @@ export function venn(text, overlap, from) {
   if (from !== undefined) setTimeout(() => el.style.setProperty("--d", 1 - overlap), 60);
   return el;
 }
+// Gives the two people their colours for everything drawn after this. No names: back to the default.
+export const tint = (a, b) => document.documentElement.classList.toggle("swap", swapped(a, b));
 export const who = (a, b) => h("p", { className: "who" }, h("span", {}, a), h("span", {}, b));
 export function progress(f) { const i = h("i"); i.style.width = `${Math.max(3, f * 100)}%`; return h("div", { className: "bar", ariaHidden: "true" }, i); }
 
@@ -127,7 +130,7 @@ export async function sendLink(text, url) {
   catch { prompt(L("Linki kopyala:", "Copia el enlace:", "Copy the link:"), url); }
 }
 export async function shareCard(card) {
-  const blob = await drawCard({ ...card, host: location.host.replace(/^(?=[^.]+\.com$)/, "www.") });
+  const blob = await drawCard({ ...card, swap: swapped(...card.names), host: location.host.replace(/^(?=[^.]+\.com$)/, "www.") });
   const file = new File([blob], "yuzde-kac-biz.png", { type: "image/png" });
   if (navigator.canShare?.({ files: [file] })) {
     try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === "AbortError") return; }

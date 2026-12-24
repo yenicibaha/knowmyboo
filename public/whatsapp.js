@@ -4,7 +4,7 @@ import { METRICS, YEAR } from "./chat.js";
 import { agreement, device, devicePicker, guide, stepBar, stepTitles } from "./consent.js";
 import { cleanName } from "./core.js";
 import { check, net, start, stop, watch } from "./net.js";
-import { $, BG, L, afterTap, P, btn, go, h, mute, num, progress, refresh, shareCard, stack, toast, venn, who, lang } from "./ui.js";
+import { $, BG, L, afterTap, P, btn, go, h, mute, num, progress, refresh, shareCard, stack, tint, toast, venn, who, lang } from "./ui.js";
 
 // Readers are loaded while online and wait, because the file is only read with the internet off.
 // Each one is terminated after a result, so the spares cover a second chat without reconnecting.
@@ -124,16 +124,16 @@ async function load(message, err, button) {
 const cookies = () => document.cookie.split(";").filter((c) => c.trim()).length;
 
 function intro() {
-  stopWorker(); setStage(""); meter = null; prepare();
+  stopWorker(); setStage(""); meter = null; prepare(); tint();
   go(() => {
     const err = h("p", { className: "err", role: "alert" });
     const demo = btn(L("Örnek sohbetle dene", "Probar con un ejemplo", "Try a sample chat"), () => load({ open: true, demo: lang }, err, demo), "ghost");
     return [
-      h("h1", {}, L("Siz tahmin edin, mesajlar söylesin", "Adivinen, y que hablen los mensajes", "You guess, the messages tell")),
-      h("p", {}, L("Kim daha çok trip atıyor, kim geç cevap veriyor? Önce tahmin edersin, sonra sohbetiniz gerçeği gösterir.", "¿Quién hace más drama, quién tarda en responder? Primero adivinas, luego el chat dice la verdad.", "Who sulks more, who replies late? You guess first, then your chat shows the truth.")),
+      h("h1", {}, L("Sen tahmin et, mesajlar söylesin", "Adivina, y que hablen los mensajes", "You guess, the messages tell")),
+      h("p", {}, L("Kim daha çok trip atıyor, kim geç cevap veriyor? Önce tahmin edersin, sonra sohbetin gerçeği gösterir.", "¿Quién hace más drama, quién tarda en responder? Primero adivinas, luego el chat dice la verdad.", "Who sulks more, who replies late? You guess first, then your chat shows the truth.")),
       h("h2", {}, L("Hangi cihazdasın?", "¿Qué dispositivo usas?", "Which device are you using?")),
       devicePicker(getFile),
-      h("div", { className: "panel" }, h("h3", {}, L("3 adımda karneniz", "Su boletín en 3 pasos", "Your report card in 3 steps")), h("ol", { className: "small steps" }, stepTitles().map((t) => h("li", {}, t)))),
+      h("div", { className: "panel" }, h("h3", {}, L("3 adımda karnen", "Tu boletín en 3 pasos", "Your report card in 3 steps")), h("ol", { className: "small steps" }, stepTitles().map((t) => h("li", {}, t)))),
       stack(demo, err),
       h("div", { className: "panel" }, h("h3", {}, L("Sohbetin sende kalır", "Tu chat se queda contigo", "Your chat stays with you")),
         h("ul", { className: "safe" },
@@ -162,7 +162,7 @@ function choose() {
     const status = h("p", { className: online ? "net" : "net off" }, online ? L("İnternet açık", "Internet encendido", "The internet is on") : L("İnternet kapalı", "Internet apagado", "The internet is off"));
     const cancel = btn(L("Vazgeç", "Cancelar", "Cancel"), intro, "ghost");
     if (online) return [
-      stepBar(2), h("h1", {}, L("Şimdi interneti kapatın", "Ahora apaguen internet", "Now turn off the internet")), status,
+      stepBar(2), h("h1", {}, L("İnterneti kapat!", "¡Apaga internet!", "Turn off the internet!")), status,
       h("div", { className: "panel" }, h("ol", { className: "steps" }, (device === "computer" ? [
         L("Bu sayfadan çıkma. Wi-Fi simgesine tıkla ve Wi-Fi'ı kapat (Mac'te sağ üstte, Windows'ta sağ altta).", "No salgas de esta página. Haz clic en el icono de Wi-Fi y apágalo (arriba a la derecha en Mac, abajo a la derecha en Windows).", "Stay on this page. Click the Wi-Fi icon and turn Wi-Fi off (top right on a Mac, bottom right on Windows)."),
         L("İnternet kabloyla ya da telefondan geliyorsa onu da kes.", "Si internet llega por cable o desde el móvil, desconéctalo también.", "If the internet comes from a cable or your phone, disconnect that too."),
@@ -186,7 +186,7 @@ function choose() {
     } });
     const pick = btn(L("Sohbet dosyasını seç", "Elegir archivo del chat", "Choose the chat file"), () => file.click(), "main");
     return [
-      stepBar(3), h("h1", {}, L("Şimdi dosyayı seçin", "Ahora elijan el archivo", "Now choose the file")), status,
+      stepBar(3), h("h1", {}, L("Şimdi dosyayı seç", "Ahora elige el archivo", "Now choose the file")), status,
       stack(err, pick, file, cancel),
       mute(L("Sonuç çıkana kadar interneti açma. Açarsan mesajları sileriz ve dosyayı yeniden seçmen gerekir.", "No enciendas internet hasta ver el resultado. Si lo haces, borramos los mensajes y tendrás que elegir el archivo otra vez.", "Keep the internet off until you see the result. If you turn it on, we erase the messages and you'll need to choose the file again."), true),
     ];
@@ -195,7 +195,8 @@ function choose() {
 
 function names(info) {
   go(() => {
-    const inputs = info.names.map((n) => h("input", { type: "text", maxLength: 24, autocomplete: "off", value: cleanName(n) }));
+    const inputs = info.names.map((n) => h("input", { type: "text", maxLength: 24, autocomplete: "off", value: cleanName(n), oninput: () => tint(...inputs.map((x) => x.value)) }));
+    tint(...inputs.map((x) => x.value));
     let busy = false;
     const start = async (year) => {
       const who = inputs.map((x, i) => cleanName(x.value) || L(`${i + 1}. kişi`, `Persona ${i + 1}`, `Person ${i + 1}`));
