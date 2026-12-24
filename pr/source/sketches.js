@@ -24,7 +24,7 @@ function face(x,y,r,c,mood,mouth,t,look,seed,hat){
   const cap=hat?`<g transform="translate(${r*.02} ${-r*.83}) rotate(${hat*13}) scale(${hat} 1)"><path d="M${-r*.56} 0Q${-r*.2} ${-r*.78} ${r*.62} ${-r*.5}Q${r*.4} ${-r*.36} ${r*.56} 0Z" fill="#d92338"/><rect x="${-r*.65}" y="${-r*.1}" width="${r*1.3}" height="${r*.24}" rx="${r*.12}" fill="#fff"/><circle cx="${r*.64}" cy="${-r*.48}" r="${r*.14}" fill="#fff"/></g>`:"";
   return SVG(`<ellipse cx="${x}" cy="${y+r+26}" rx="${r*.8}" ry="17" fill="#000" opacity=".16"/><g transform="translate(${x} ${y+bob}) scale(${2-sq} ${sq})"><circle r="${r}" fill="${c}"/>${cheek}${eye(-1)}${eye(1)}${brow(-1)}${brow(1)}${lips}${cap}</g>`);
 }
-const say=(who,text,o,y=520)=>{const e=who==="E",n=text.length,fs=n>48?62:n>26?74:n>12?92:124,x=e?250:830;return`<div style="position:absolute;left:60px;width:960px;bottom:${1920-y-330}px;display:flex;justify-content:${e?"flex-start":"flex-end"};transform-origin:${e?25:75}% 100%;transform:scale(${.7+.3*o});opacity:${Math.min(1,o*2)}"><div style="position:relative;max-width:890px;background:#fff;color:#1a1030;border-radius:54px;padding:34px 48px 40px;font-size:${fs}px;font-weight:850;line-height:1.1;letter-spacing:-.03em;text-wrap:balance">${text}<svg style="position:absolute;bottom:-38px;${e?"left:120px":"right:120px"}" width="60" height="42"><path d="M4 0h52L${e?10:50} 40z" fill="#fff"/></svg></div></div>`};
+const say=(who,text,o,y=520)=>{const e=who==="E",j=who==="J",n=text.length,fs=n>48?62:n>26?74:n>12?92:124,x=e?250:830;return`<div style="position:absolute;left:60px;width:960px;bottom:${1920-y-330}px;display:flex;justify-content:${j?"center":e?"flex-start":"flex-end"};transform-origin:${e?25:75}% 100%;transform:scale(${.7+.3*o});opacity:${Math.min(1,o*2)}"><div style="position:relative;max-width:890px;background:#fff;color:#1a1030;border-radius:54px;padding:34px 48px 40px;font-size:${fs}px;font-weight:850;line-height:1.1;letter-spacing:-.03em;text-wrap:balance">${text}<svg style="position:absolute;${j?"top:-38px;left:calc(50% - 30px);transform:scaleY(-1)":e?"bottom:-38px;left:120px":"bottom:-38px;right:120px"}" width="60" height="42"><path d="M4 0h52L${e?10:50} 40z" fill="#fff"/></svg></div></div>`};
 const chip=(y,text,bg="#fff",fg="#1a1030",o=1,fs=44)=>`<div style="position:absolute;left:0;width:1080px;top:${y}px;text-align:center;opacity:${o};transform:scale(${.8+.2*o})"><span style="display:inline-block;background:${bg};color:${fg};border-radius:99px;padding:18px 38px;font-size:${fs}px;font-weight:850;letter-spacing:-.02em">${text}</span></div>`;
 const HOOK=(text,o)=>`<div class="t c" style="top:215px;font-size:88px;color:#fff;opacity:${o}">${text}</div>`;
 const NIGHT="linear-gradient(#1a1030,#33225c 62%,#4b3180 62.2%,#3b2668)";
@@ -159,19 +159,75 @@ const SK={
     const beam=SVG([-1,1].map(d=>`<path d="M${540+d*560} 0L${540+d*(120+60*Math.sin(t*1.3))} 1190h${-d*330}z" fill="#fff" opacity=".07"/>`).join(""));
     const show=(name,who,at,c)=>`<div class="t c" style="top:205px;color:#fff;font-size:72px">${name}</div>`+(t>at?`<div class="t c" style="top:375px;color:${c};font-size:150px;transform:scale(${pop(t,at)})">${who}</div>`+burst(t,at,540,450,"#ffd84d",460).replace(/^/,'<svg style="position:absolute;left:0;top:0" width="1080" height="1920">')+"</svg>":cup(470,.9+.05*Math.sin(t*9)));
     return beam+(t<s[1]-.1?`<div class="t c" style="top:215px;color:#fff;font-size:100px">2026 Çift Ödülleri</div>`+cup(490,pop(t,.1)):t<s[3]-.1?show("Yılın en uzun “5 dakika”sı","Ece",s[1]+2.85,"#ff9d90"):t<s[6]-.1?show("Yılın “yoldayım” yalanı","Mert",s[3]+2.3,"#a9b8ff"):show("Yılın tribi",t>s[9]?"Berabere":"?",s[7],"#ffd84d"));
+  }},
+"17-hep-ben":{track:"lofi",bg:"linear-gradient(#3a0d22,#6b1a35 62%,#a3324a 62.2%,#83243c)",pre:.1,script:[
+  ["E",["kavga-ece",.05,1.45],"Hep ben özür diliyorum!",0,{E:"angry",M:"angry"}],
+  ["M",["kavga-mert",.05,2],"Hayır, hep ben özür diliyorum!",.02,{}],
+  ["E",["kavga-ece",2.6,3.75],"Saydıralım o zaman.",.15,{E:"smug",M:"smug"}],
+  ["M",["kavga-mert",3.41,5.45],"Dört yüz doksana sıfır!",1.6,{M:"happy",E:"shock"}],
+  ["E",["kavga-ece",4.75,5.6],"Özür dilerim.",.7,{E:"shy",M:"neutral"}],
+  ["M",["kavga-mert",6.35,8.1],"Dört yüz doksana bir.",.6,{M:"happy",E:"cold"}],
+  ["E",["kavga-ece",6.5,8.2],"",.45,{}]],
+  cta:["Sizde en çok kim özür diliyor?","WhatsApp sohbetiniz söylesin."],
+  cues:s=>[[s[0],"hit"],[s[1],"hit"],...Array.from({length:12},(_,i)=>[s[3]-1.4+i*.11,"tick"]),[s[3],"boom"],[s[4]+.75,"ding"]],
+  draw(t,s){
+    if(t<s[2]+1)return HOOK("Her kavganın sonu:",1);
+    const n=Math.round(490*k(t,s[3]-1.4,1.35)),one=t>s[4]+.75,row=(y,name,v,c,w,z=1)=>`<div style="position:absolute;left:90px;width:900px;top:${y}px;color:#fff"><div style="display:flex;justify-content:space-between;font-size:60px;font-weight:850"><span>${name}</span><span style="color:#ffd84d;display:inline-block;transform:scale(${z})">${v}</span></div><div style="margin-top:10px;height:56px;border-radius:40px;background:${c};width:${w}px"></div></div>`;
+    return`<div class="t c" style="top:200px;color:#fff;font-size:50px;white-space:nowrap">WhatsApp'ta kaç kere “özür dilerim”?</div>`+row(290,"Mert",n,B,56+844*n/490)+row(445,"Ece",one?1:0,R,one?64:56,one?1+.8*Math.exp(-(t-s[4]-.75)*3):1)+chip(1545,"Örnek sohbet","#ffffff26","#fff",1,34);
+  }},
+"18-trip-mahkemesi":{track:"acoustic",bg:"linear-gradient(#2b1d14,#4a3222 62%,#7a5233 62.2%,#5f3f27)",pre:.1,script:[
+  ["J",["kavga-hakim",.05,1.6],"Trip davası başlıyor!",0,{E:"angry",M:"shy",J:"cold"}],
+  ["J",["kavga-hakim",1.94,2.9],"Sanık ne yapmış?",.05,{}],
+  ["M",["kavga-mert",9.03,10.85],"Geç cevap vermişim, sayın hâkim.",.15,{}],
+  ["E",["kavga-ece",9.1,11],"Elli iki dakika, sayın hâkim!",.1,{E:"angry"}],
+  ["M",["kavga-mert",11.56,13.65],"O da bin altmış dört kere “tamam” yazdı!",.1,{M:"angry",J:"shock"}],
+  ["E",["kavga-ece",11.64,13.5],"İtiraz ediyorum! İyiydim!",.1,{E:"angry",J:"cold"}],
+  ["J",["kavga-hakim",3.84,5.45],"Tanık gelsin! WhatsApp!",.2,{E:"shock",M:"shock"}],
+  ["J",["kavga-hakim",6.56,8.8],"Karar: İkiniz de suçlusunuz.",2.7,{J:"cold"}],
+  ["J",["kavga-hakim",9.66,11.8],"Cezanız, bir saat sarılmak.",.35,{J:"happy",E:"shy",M:"shy"}],
+  ["E",["kavga-ece",14.28,14.9],"Kabul.",.3,{E:"happy"}],
+  ["M",["kavga-mert",14.62,15.8],"Temyize gitmiyoruz.",.15,{M:"happy"}],
+  ["E",["kavga-ece",15.58,17.6],"",.45,{}]],
+  cta:["Sizin davanıza da WhatsApp baksın.","Karneniz hazır, karar sizin."],
+  cues:s=>[[.05,"boom"],[s[6]+1.95,"ding"],[s[7]-.3,"boom"],[s[7]+.7,"hit"],[s[8]+1.6,"pop"]],
+  draw(t,s,end,open,mood){
+    if(t>s[6]+1.85&&t<s[7]-.3){const a=s[6]+1.85;return`<div class="t c" style="top:190px;color:#fff;font-size:64px">Tanık: WhatsApp karneniz</div>`+PH("10-whatsapp-karne",240,300,600,640,300+390*k(t,a+.15,1),`transform:scale(${pop(t,a)})`)+chip(1545,"Örnek sohbet","#ffffff26","#fff",1,34)}
+    const g=t<.5?t:t>s[7]-.45&&t<s[7]+.4?t-s[7]+.45:9,sw=g<.15?-50*g/.15:g<.4?-50+75*(g-.15)/.25:0;
+    const wig=Array.from({length:11},(_,i)=>{const q=Math.PI*(1.02+i*.096);return`<circle cx="${540+Math.cos(q)*138}" cy="${372+Math.sin(q)*138+(i<2||i>8?26:0)}" r="42" fill="#f3efe6" stroke="#d8d0bf" stroke-width="5"/>`}).join("");
+    return face(540,390,128,"#7a3f78",mood.J,open.J,t,0,2,0)+SVG(wig+[-1,1].map(q=>[70,130].map(d=>`<circle cx="${540+q*150}" cy="${372+d}" r="34" fill="#f3efe6" stroke="#d8d0bf" stroke-width="5"/>`).join("")).join("")+`<rect x="190" y="520" width="700" height="96" rx="20" fill="#8a5a34"/><rect x="170" y="500" width="740" height="34" rx="14" fill="#a87042"/><g transform="translate(815 492) rotate(${sw})"><rect x="-8" y="-96" width="16" height="100" rx="8" fill="#5f371e"/><rect x="-52" y="-136" width="104" height="52" rx="14" fill="#5f371e"/></g>`)+`<div class="t c" style="top:537px;color:#fff;font-size:52px">Trip Mahkemesi</div>`;
+  }},
+"19-yil-ozeti":{track:"dream",bg:(t,s)=>t<s[1]-.1?"#ffd84d":t<s[2]-.1?"#d9f26e":t<s[4]-.1?"#ffe0b8":t<s[7]-.1?"#dccfff":"#ffc3d3",dark:true,pre:.1,script:[
+  ["E",["kavga-ece",18.26,20.65],"İlişkimizin 2026 özeti!",0,{E:"happy",M:"neutral"}],
+  ["M",["kavga-mert",16.55,18.2],"Dört bin altı mesaj!",.5,{M:"happy"}],
+  ["M",["kavga-mert",18.99,21.75],"327 gün, günü ben başlatmışım.",.55,{M:"smug",E:"neutral"}],
+  ["E",["kavga-ece",21.44,22.35],"Alıştırdın.",.2,{E:"shy",M:"happy"}],
+  ["M",["kavga-mert",22.63,24.8],"En uzun sessizlik: üç gün.",.6,{M:"cold",E:"cold"}],
+  ["E",["kavga-ece",23.16,23.9],"Haklıydım.",.3,{}],
+  ["M",["kavga-mert",25.7,26.75],"Ama ben bozdum.",.4,{M:"shy",E:"shy"}],
+  ["M",["kavga-mert",27.58,30.12],"573 kere de romantik olmuşsun.",.6,{M:"smug",E:"shock"}],
+  ["E",["kavga-ece",24.72,25.85],"Kimseye söyleme.",.25,{E:"shy",M:"happy"}],
+  ["E",["kavga-ece",26.6,28.3],"",.5,{}]],
+  cta:["Sizin yılınız kaç mesaj?","WhatsApp karnenizi çıkarın."],
+  cues:s=>[[s[1]-.1,"pop"],[s[2]-.1,"pop"],[s[4]-.1,"hit"],[s[6]+.7,"ding"],[s[7]-.1,"pop"]],
+  draw(t,s,end){
+    const at=[0,s[1]-.1,s[2]-.1,s[4]-.1,s[7]-.1,end],i=at.filter(a=>t>=a).length-1,u=at[Math.min(4,i)];
+    const bars=`<div style="position:absolute;left:60px;top:192px;width:960px;display:flex;gap:12px">${[0,1,2,3,4].map(j=>`<span style="flex:1;height:12px;border-radius:9px;background:#1a103030;overflow:hidden"><i style="display:block;height:100%;border-radius:9px;background:#1a1030;width:${100*Math.min(1,Math.max(0,(t-at[j])/(at[j+1]-at[j])))}%"></i></span>`).join("")}</div>`;
+    const big=(top,n,sub)=>`<div class="t c" style="top:240px;font-size:56px">${top}</div><div class="t c" style="top:305px;font-size:250px;font-variant-numeric:tabular-nums;transform:scale(${pop(t,u)})">${Math.round(n*k(t,u,.9)).toLocaleString("tr")}</div><div class="t c" style="top:575px;font-size:56px">${sub}</div>`;
+    return bars+(i===0?`<div class="t c" style="top:270px;font-size:150px;transform:scale(${pop(t,0)})">Biz, 2026</div><div class="t c" style="top:450px;font-size:58px">WhatsApp'ın anlattığına göre</div>`:i===1?big("Birbirinize yazdığınız",4006,"mesaj"):i===2?big("Mert'in ilk yazdığı",327,"gün"):i===3?big("En uzun sessizlik",3,"gün"):big("Ece'nin romantik anları",573,"kez"))+chip(1545,"Örnek sohbet","#1a103018","#1a1030",i?1:0,34);
   }}
 };
 let PACT=600;
-// Every sketch ends with its closing line and then "Adres ekranda": the address is on screen, because small TikTok accounts have no clickable link.
-for(const v of Object.values(SK)){v.script.push(["E",["parmak-ece",29.1,30.14],"",.15,{}]);let at=v.pre;v.at=[];v.script.forEach(([,c,,gap],i)=>{const d=c[2]-c[1]+.12;if(gap==="same")v.at.push(v.at[i-1]);else{at+=gap;v.at.push(at);at+=d}});v.len=at+.9;v.end=v.at.at(-2)}
+// Every video ends with the spoken address, so people remember it: small TikTok accounts have no clickable link.
+const ADDRESS=["kavga-ece",29.02,30.68];
+for(const v of Object.values(SK)){v.script.push(["E",ADDRESS,"",.15,{}]);let at=v.pre;v.at=[];v.script.forEach(([,c,,gap],i)=>{const d=c[2]-c[1]+.12;if(gap==="same")v.at.push(v.at[i-1]);else{at+=gap;v.at.push(at);at+=d}});v.len=at+.9;v.end=v.at.at(-2)}
 const sketchInfo=()=>Object.entries(SK).map(([id,v])=>({id,track:v.track,len:v.len,voices:v.script.map((l,i)=>({at:v.at[i],clip:l[1]})),cues:[...v.cues(v.at),[v.end,"hit"],[v.end+.7,"ding"]]}));
 function sketchFrame(id,t){
-  const v=SK[id],s=v.at,mood={E:"neutral",M:"neutral"},open={E:0,M:0};let cur=[];
+  const v=SK[id],s=v.at,mood={E:"neutral",M:"neutral",J:"cold"},open={E:0,M:0,J:0};let cur=[];
   v.script.forEach(([who,c,text,,m],i)=>{if(t>=s[i]-.12)Object.assign(mood,m);const d=c[2]-c[1]+.12;if(t>=s[i]&&t<s[i]+d){const e=ENV[id]?.[i]??[],q=(t-s[i])*30,a=e[Math.floor(q)]??0,b=e[Math.floor(q)+1]??a;open[who]=Math.max(open[who],a+(b-a)*(q%1))}
     const next=v.script.findIndex((l,j)=>j>i&&s[j]>s[i]),until=Math.min(s[i]+d+.35,next<0?1e9:s[next]);if(text&&t>=s[i]&&t<until)cur.push([who,text,k(t,s[i],.18)])});
   if(t>=v.end){const u=t-v.end;const x=330-125*k(u,.1,.7);f.style.background=C.karne;f.innerHTML=LOGO(230)+face(540-x,780,200,R,"happy",open.E,t,1,0,-1)+face(540+x,780,200,B,"happy",open.M,t,-1,1.3,1)+SVG(`<path transform="translate(540 530) scale(${pop(u,.7)*(1+.07*Math.sin(t*6))})" d="M0 62C-92 -4 -58 -66 -18 -52Q-4 -47 0 -30Q4 -47 18 -52C58 -66 92 -4 0 62Z" fill="#d92338"/>`)+T(1075,96,v.cta[0],k(u,.15),"c")+S(1290,46,v.cta[1],k(u,.4),"c")+`<div class="pill" style="top:1430px;font-size:76px;padding:30px;transform:scale(${pop(u,.8)})">www.knowmyboo.com</div>`;return}
-  f.style.background=v.bg;
+  f.style.background=typeof v.bg==="function"?v.bg(t,s):v.bg;
   if(v.solo){const l=cur.at(-1);f.innerHTML=v.draw(t,s)+face(165,1500,120,R,mood.E,open.E,t,1,0,-1)+(l?`<div style="position:absolute;left:315px;top:1385px;width:640px;background:#fff;border-radius:44px;padding:28px 36px;font-size:46px;font-weight:800;line-height:1.15;letter-spacing:-.02em">${l[1]}</div>`:"");return}
   const en=v.enter?.(s),ex=en?-300+580*k(t,en,.5):285;
-  f.innerHTML=lights(t)+(v.tree?tree(540,1390,1.12,t):"")+v.draw(t,s,v.end)+(en&&t<en?"":face(ex,1240,205,R,mood.E,open.E,t,1,0,-1))+face(795,1240,205,B,mood.M,open.M,t,-1,1.3,1)+(v.over?.(t,s)??"")+(cur.length>1?cur.map(([w,x,o])=>`<div style="position:absolute;top:0;left:${w==="E"?0:0}px">${say(w,x,o,600)}</div>`).join(""):cur.map(([w,x,o])=>say(w,x,o,600)).join(""));
+  f.innerHTML=lights(t)+(v.tree?tree(540,1390,1.12,t):"")+v.draw(t,s,v.end,open,mood)+(en&&t<en?"":face(ex,1240,205,R,mood.E,open.E,t,1,0,-1))+face(795,1240,205,B,mood.M,open.M,t,-1,1.3,1)+(v.over?.(t,s)??"")+(cur.length>1?cur.map(([w,x,o])=>`<div style="position:absolute;top:0;left:${w==="E"?0:0}px">${say(w,x,o,600)}</div>`).join(""):cur.map(([w,x,o])=>say(w,x,o,600)).join(""));
 }

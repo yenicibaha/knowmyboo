@@ -97,6 +97,7 @@ const STILLS={
 "gonderi-3b-tahmin":[1350,C.duel,()=>T(90,116,"Partnerinin cevabını da tahmin et.")+METER(500,"Ece bildi",7,R,1)+METER(740,"Mert bildi",3,B,1)+S(1020,58,"Kaybeden bulaşıkları yıkar.")],
 "gonderi-4-whatsapp":[1350,C.chat,()=>T(90,120,"İsterseniz WhatsApp da konuşsun.")+S(520,56,"Kim geç cevap veriyor, kim özür diliyor, kim gece yazıyor?")+`<div class="card" style="top:780px;display:block;font-size:50px;line-height:1.3">Mesajların telefonundan çıkmaz.<br><span style="font-weight:600">Dosya yalnızca internet kapalıyken seçilir.</span></div>`],
 "gonderi-5-cagri":[1350,"#fff",()=>T(90,150,"Siz yüzde kaçsınız?")+V(760,270,.62,"%?",.75)+`<div class="pill" style="top:1110px;font-size:76px;padding:30px">www.knowmyboo.com</div>`],
+"tiktok-profil":[1080,"#ffd84d",()=>SVG(`<path d="M812 268 268 812" stroke="#1a1030" stroke-width="84" stroke-linecap="round"/>`)+[[345,R,"smug",1],[735,B,"shock",-1]].map(([p,c,m,l])=>face(p,p,222,c,m,0,1.496,l,0,0).replace(/<ellipse[^>]*opacity="\.16"\/>/,"")).join("")],
 "profil-fotografi":[1080,"#fff",()=>`<svg style="position:absolute;left:190px;top:190px" width="700" viewBox="0 0 64 64"><circle cx="19" cy="20" r="13" fill="${R}"/><circle cx="45" cy="44" r="13" fill="${B}"/><path d="M47 10 17 54" stroke="#1a1030" stroke-width="7" stroke-linecap="round"/></svg>`]};
 const f=document.getElementById("f"),ENV={};
 </script><script src="sketches.js"></script><script>
@@ -104,5 +105,8 @@ function frame(id,t){f.style.height="1920px";if(SK[id])return sketchFrame(id,t);
 function still(id){const [h,bg,fn]=STILLS[id];f.style.height=h+"px";f.style.background=bg;f.innerHTML=fn();return h}
 const cues=(id)=>{const out=[];let at=0;VIDEOS[id].scenes.forEach(([d],i)=>{if(i)out.push([at,"hit"]);if(id[0]==="3"&&d===5)out.push([at+1,"tick"],[at+2,"tick"],[at+3,"tick"],[at+4,"ding"]);if(id[0]==="6"&&d===3.8)out.push([at+.97,"tick"],[at+1.94,"tick"],[at+2.9,"ding"]);at+=d});out.push([at-2.5,"ding"]);return out};
 const ready=()=>Promise.all([...new Set([...document.documentElement.innerHTML.matchAll(/PH\("([^"]+)"/g)].map(m=>m[1]).concat(SHOTS))].map(x=>{const i=new Image();i.src=`../ekranlar/${x}.png`;return i.decode().then(()=>(window.keep??=[]).push(i))}));
-const info=()=>({videos:sketchInfo().concat(Object.entries(VIDEOS).map(([id,v])=>({id,track:v.track,cues:cues(id),len:v.scenes.reduce((a,s)=>a+s[0],0)}))),stills:Object.keys(STILLS)});
+const total=v=>v.scenes.reduce((a,s)=>a+s[0],0);
+// The link preview of the site, 1200 x 630.
+function og(){f.style.height="630px";f.style.width="1200px";f.style.background=C.karne;f.innerHTML=`<div class="t" style="left:72px;top:118px;font-size:132px;line-height:1">Know<br>My BOO!</div><div class="t" style="left:76px;top:412px;font-size:50px">How alike are we?</div><div class="t" style="left:76px;top:482px;font-size:30px;font-weight:650;letter-spacing:0">The couples quiz</div><div style="position:absolute;left:355px;top:0;width:1080px">${V(315,180,.42,"?%",.52)}</div>`}
+const info=()=>({videos:sketchInfo().concat(Object.entries(VIDEOS).map(([id,v])=>({id,track:v.track,cues:cues(id),len:total(v),voices:[{at:total(v)-2.25,clip:ADDRESS}]}))),stills:Object.keys(STILLS)});
 </script>

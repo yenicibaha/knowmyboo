@@ -4,7 +4,7 @@
 
 [Live demo](https://knowmyboo.com) · [Security notes](SECURITY.md)
 
-![Yüzde Kaç Biz?](public/og.png)
+![Know My BOO!](public/og.png)
 
 ## Highlights
 

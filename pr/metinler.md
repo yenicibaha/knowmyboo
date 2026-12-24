@@ -1,12 +1,13 @@
 # Yüzde Kaç Biz? Tanıtım metinleri
 
-Site adresi: **www.knowmyboo.com**. Videoların sonunda da bu adres yazıyor, çünkü küçük TikTok hesaplarında profil bağlantısı tıklanmıyor.
+Site adresi: **www.knowmyboo.com**. Videoların sonunda bu adres hem yazıyor hem sesli söyleniyor, çünkü küçük TikTok hesaplarında profil bağlantısı tıklanmıyor.
 
 ## Tek cümle
 Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz tek bir yüzde olarak çıkıyor.
 
 ## Profil
-**Ad:** Yüzde Kaç Biz?
+**Ad:** Know My BOO!
+**Profil resmi:** `gorseller/tiktok-profil.png`
 
 **Biyografi:**
 > Aynı sorular, iki telefon, tek yüzde.
@@ -75,7 +76,7 @@ Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz
 **Reklam metni:** İkiniz de aynı cevabı mı vereceksiniz? Ücretsiz, üyelik yok.
 
 ## Seslendirmeli skeçler
-Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu yüzden yüklerken TikTok'ta "Yapay zekâ ile oluşturuldu" etiketini aç. Altyazılar videonun içinde, uygulamanın otomatik altyazısını kapat.
+Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu yüzden (diğer videoların sonundaki ses de öyle) yüklerken TikTok'ta "Yapay zekâ ile oluşturuldu" etiketini aç. Altyazılar videonun içinde, uygulamanın otomatik altyazısını kapat.
 
 ### 9. `videolar/9-tamam.mp4`
 > “Tamam, tamam demek.” Peki sonundaki nokta?
@@ -147,6 +148,33 @@ Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu 
 > #sevgili #çift #ilişki
 
 **Sabit yorum:** “Ben” diyen çıktı mı gerçekten?
+
+### 17. `videolar/17-hep-ben.mp4` (ilk video ve reklam)
+> Dört yüz doksana sıfır. Sizde en çok kim özür diliyor?
+> WhatsApp sohbetiniz söylesin: www.knowmyboo.com
+> Sesler yapay zekâ ile üretildi.
+>
+> #sevgili #çift #kavga #whatsapp
+
+**Sabit yorum:** Son kavgada ilk kim özür diledi? Sadece isim yazın.
+
+### 18. `videolar/18-trip-mahkemesi.mp4`
+> Trip Mahkemesi toplandı. 52 dakika geç cevap mı daha büyük suç, 1.064 kere “tamam” mı?
+> Sizin davanıza da WhatsApp baksın: www.knowmyboo.com
+> Sesler yapay zekâ ile üretildi.
+>
+> #tripmahkemesi #sevgili #çift #kavga
+
+**Sabit yorum:** Davanızı yazın, bir sonraki videoda hâkim karar versin.
+
+### 19. `videolar/19-yil-ozeti.mp4`
+> Müziğin yıl özeti var da ilişkinin niye yok? Kaç mesaj, kaç günaydın, kaç gün küs?
+> Sizin 2026 özetiniz: www.knowmyboo.com
+> Sesler yapay zekâ ile üretildi.
+>
+> #2026özeti #sevgili #çift #whatsapp
+
+**Sabit yorum:** Tahmin edin: bu yıl birbirinize kaç mesaj attınız?
 
 ## Gönderi (6 kare, `gorseller/gonderi-1` ile `gonderi-5`, `3b` dördüncü sırada)
 > 2026'yı birlikte geçirdiniz ama aynı yılı mı yaşadınız?
@@ -234,11 +262,10 @@ Listeden ayrıldığınız soruları açıp konuşun. Oyunun asıl eğlencesi or
 ## Takvim
 | Gün | Paylaşım |
 |---|---|
-| 24 Aralık Perşembe | 19.30 video 7, 20.30 video 14 |
-| 25 Aralık Cuma | 12.30 video 16, 20.00 video 1 |
-| 26 Aralık Cumartesi | 12.30 video 4, 19.00 video 12 |
-| 27 Aralık Pazar | 09.00 video 3, 19.00 video 9, 21.00 6 kareli gönderi |
-| 28 Aralık Pazartesi | 13.00 Gerçek çift çekimi A, 20.00 video 15 |
+| 25 Aralık Cuma | 12.30 video 17, 20.00 video 7 |
+| 26 Aralık Cumartesi | 12.30 video 14, 19.00 video 18 |
+| 27 Aralık Pazar | 09.00 video 3, 19.00 video 12, 21.00 6 kareli gönderi |
+| 28 Aralık Pazartesi | 13.00 Gerçek çift çekimi A, 20.00 video 19 |
 | 29 Aralık Salı | 12.30 En iyi videonun yeni hali, 20.00 video 2 |
 | 30 Aralık Çarşamba | 12.30 video 13, 20.00 video 5 |
 | 31 Aralık Perşembe | 12.00 video 6, 18.00 video 10 |
@@ -248,8 +275,8 @@ Her akşam `./stats.sh` ile bak: başlayanların kaçı bitirdi, kaçı kartı p
 
 ## Küçük reklam denemesi
 Yılın son haftasında reklam genelde ucuzluyor, ama bunu yine de öğrenmek için yap. Asıl bütçeyi 14 Şubat'a sakla.
-- **Ne zaman:** 29-31 Aralık, yalnızca kendi kendine iyi izlenen bir video varsa.
-- **Ne:** O videoyu TikTok'ta “Öne çıkar”. Hiçbiri öne çıkmadıysa reklam verme.
+- **Ne:** `17-hep-ben`. Önce normal paylaş, ertesi gün TikTok'ta “Öne çıkar” ve hedef olarak web sitesi ziyaretini seç.
+- **Ne kadar:** Günde yaklaşık 3-5 dolar, 3 gün. Üst sınır 15 dolar.
 - **Kime:** Türkiye, 18-34 yaş, geniş hedefleme.
 - **Karar:** Tıklamaya değil, `./stats.sh` içindeki "start" artışına bak.
 

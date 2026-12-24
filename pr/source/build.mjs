@@ -1,4 +1,4 @@
-// Renders the launch videos and images. Usage: node pr/source/build.mjs screens | stills | preview <dir> [video id] | <video id>
+// Renders the launch videos and images. Usage: node pr/source/build.mjs screens | stills | og | preview <dir> [video id] | <video id>
 // Needs ffmpeg and a Playwright headless shell. Run "screens" first.
 import { spawn, execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -102,6 +102,7 @@ if (what === "screens") {
   const info = await js("info()"), voices = {};
   for (const v of info.videos.filter((x) => x.voices && (!process.argv[3] || what !== "preview" || !process.argv[4] || process.argv[4] === x.id))) { voices[v.id] = v.voices.map((c) => ({ at: c.at, pcm: clip(c.clip) })); await js(`(ENV["${v.id}"]=${JSON.stringify(voices[v.id].map((c) => loud(c.pcm)))},0)`); }
   if (what === "stills") for (const s of info.stills) { await size(1080, await js(`still("${s}")`)); writeFileSync(join(out, "gorseller", `${s}.png`), await shot()); }
+  else if (what === "og") { await size(1200, 630); await js("og()"); writeFileSync(join(here, "../../public/og.png"), await shot()); }
   else if (what === "preview") {
     // One contact sheet per video, for checking the layout before a full render.
     for (const v of info.videos.filter((x) => !process.argv[4] || x.id === process.argv[4])) { const dir = mkdtempSync(join(tmpdir(), "pv-")), n = 12; for (let i = 0; i < n; i++) { await js(`frame("${v.id}",${((i + 0.8) * v.len) / n})`); writeFileSync(join(dir, `${String(i).padStart(2, "0")}.png`), await shot()); } execFileSync("ffmpeg", ["-y", "-v", "error", "-i", join(dir, "%02d.png"), "-vf", "scale=270:-1,tile=6x2", "-frames:v", "1", join(process.argv[3], `${v.id}.png`)]); }
