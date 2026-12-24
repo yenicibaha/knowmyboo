@@ -1,4 +1,4 @@
-# Yüzde Kaç Biz?
+# Know My BOO!
 
 **How alike do you think?** A quiz for two that runs in the browser: answer the same questions on two phones and get one percentage. Eleven languages, no sign-up, no database and no npm dependencies.
 

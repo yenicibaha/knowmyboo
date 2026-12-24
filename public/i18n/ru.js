@@ -1,5 +1,7 @@
 // English text -> ru. {0}, {1}… stand for values, {a} and {b} for the two names.
 export default {
+ "Don't forget to download your year-end poster!": "Не забудьте скачать свой итоговый постер года!",
+ "Come back soon :)": "Ждём вас снова :)",
  "How to play": "Как играть",
  "On each question pick one of you two, and the messages show the truth.": "В каждом вопросе выберите одного из вас двоих, а сообщения покажут правду.",
  "Alone: ": "В одиночку: ",

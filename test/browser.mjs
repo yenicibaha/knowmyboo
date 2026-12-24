@@ -7,6 +7,8 @@ export async function launch() {
   const cache = join(homedir(), "Library/Caches/ms-playwright"), shell = readdirSync(cache).filter((d) => d.startsWith("chromium_headless_shell")).at(-1);
   const bin = execFileSync("find", [join(cache, shell), "-type", "f", "-name", "*headless*shell*", "-perm", "+111"]).toString().split("\n")[0];
   const chrome = spawn(bin, ["--remote-debugging-port=0", "--hide-scrollbars", "--force-color-profile=srgb", `--user-data-dir=${mkdtempSync(join(tmpdir(), "ykb-"))}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  process.once("exit", () => chrome.kill()); // also after a crash, so no browser is left behind
+  for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(s, () => process.exit(1));
   const url = await new Promise((ok) => chrome.stderr.on("data", (d) => { const m = /(ws:\/\/\S+)/.exec(d); if (m) ok(m[1]); }));
   const ws = new WebSocket(url); await new Promise((ok) => (ws.onopen = ok));
   let id = 0; const wait = new Map(), on = new Map();
@@ -23,7 +25,7 @@ export async function launch() {
     await cdp("Emulation.setLocaleOverride", { locale: lang }).catch(() => {});
     await cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: dpr, mobile: width < 700 });
     // Typed helpers inside the page: K(text) clicks a button, T() reads the screen, W(ms) waits, U(fn) waits until true.
-    await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `Object.defineProperty(navigator,'language',{get:()=>'${lang}'});window.T=()=>document.querySelector('#app')?.innerText??'';window.K=t=>{const b=[...document.querySelectorAll('main button,dialog button')].find(b=>b.innerText.includes(t));if(!b)throw Error('no button '+t+' in: '+T().slice(0,160));b.click()};window.W=ms=>new Promise(r=>setTimeout(r,ms));window.U=async(f,ms=9000)=>{const e=Date.now()+ms;while(!f()){if(Date.now()>e)throw Error('timeout: '+f+' in: '+T().slice(0,200));await W(40)}};navigator.canShare=()=>true;navigator.share=async d=>{window.shared=d};window.confirm=()=>true;` });
+    await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `Object.defineProperty(navigator,'webdriver',{get:()=>true});Object.defineProperty(navigator,'language',{get:()=>'${lang}'});window.T=()=>document.querySelector('#app')?.innerText??'';window.K=t=>{const b=[...document.querySelectorAll('main button,dialog button')].find(b=>b.innerText.includes(t));if(!b)throw Error('no button '+t+' in: '+T().slice(0,160));b.click()};window.W=ms=>new Promise(r=>setTimeout(r,ms));window.U=async(f,ms=9000)=>{const e=Date.now()+ms;while(!f()){if(Date.now()>e)throw Error('timeout: '+f+' in: '+T().slice(0,200));await W(40)}};navigator.canShare=()=>true;navigator.share=async d=>{window.shared=d};window.confirm=()=>true;` });
     const js = async (expression) => { const r = await cdp("Runtime.evaluate", { expression: `(async()=>{${expression}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception.description); return r.result.value; };
     const open = async (u) => { await cdp("Page.navigate", { url: "about:blank" }); await cdp("Page.navigate", { url: u }); await js("await new Promise(r=>document.readyState==='complete'?r():addEventListener('load',r));"); await js("await W(250)"); };
     const shot = async (o = {}) => Buffer.from((await cdp("Page.captureScreenshot", { format: "png", ...o })).data, "base64");

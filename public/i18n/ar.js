@@ -1,5 +1,7 @@
 // English text -> ar. {0}, {1}… stand for values, {a} and {b} for the two names.
 export default {
+ "Don't forget to download your year-end poster!": "لا تنسَ تنزيل ملصق نهاية السنة!",
+ "Come back soon :)": "ننتظرك مجددًا :)",
  "How to play": "كيف تلعبان",
  "On each question pick one of you two, and the messages show the truth.": "في كل سؤال اختر واحدًا منكما، والرسائل تُظهر الحقيقة.",
  "Alone: ": "وحدك: ",

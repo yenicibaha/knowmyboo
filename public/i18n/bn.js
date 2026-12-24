@@ -1,5 +1,7 @@
 // English text -> bn. {0}, {1}… stand for values, {a} and {b} for the two names.
 export default {
+ "Don't forget to download your year-end poster!": "বছরশেষের পোস্টার ডাউনলোড করতে ভুলো না!",
+ "Come back soon :)": "আবার এসো :)",
  "How to play": "কীভাবে খেলবে",
  "On each question pick one of you two, and the messages show the truth.": "প্রতি প্রশ্নে দুজনের একজনকে বাছো, মেসেজ সত্যিটা দেখাবে।",
  "Alone: ": "একা: ",

@@ -1,5 +1,7 @@
 // English text -> ur. {0}, {1}… stand for values, {a} and {b} for the two names.
 export default {
+ "Don't forget to download your year-end poster!": "اپنا سال کے آخر کا پوسٹر ڈاؤن لوڈ کرنا نہ بھولیں!",
+ "Come back soon :)": "پھر آئیے گا :)",
  "How to play": "کیسے کھیلیں",
  "On each question pick one of you two, and the messages show the truth.": "ہر سوال میں دونوں میں سے ایک کو چنیں، میسج سچ دکھائیں گے۔",
  "Alone: ": "اکیلے: ",

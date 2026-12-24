@@ -74,3 +74,14 @@ test("reactions are passed on but not stored", async (t) => {
   assert.equal((await post(`/${a.code}/send`, { token: a.token, data: "abc", live: true })).status, 200);
   assert.equal(rooms.get(a.code).log.length, 0);
 });
+
+test("one address cannot use up the rooms or the memory of everyone else", async (t) => {
+  const { createRooms } = await import("../server/rooms.js");
+  const { server, rooms } = createRooms({ limits: { roomsPerIp: 2, bytesPerIp: 1500 } });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r)); t.after(() => { server.closeAllConnections(); server.close(); });
+  const post = (path, ip, body) => fetch(`http://127.0.0.1:${server.address().port}/api/rooms${path}`, { method: "POST", headers: { "x-forwarded-for": ip }, body: body && JSON.stringify(body) });
+  const a = await (await post("", "1.1.1.1")).json(), b = await (await post("", "1.1.1.1")).json();
+  assert.equal((await post("", "1.1.1.1")).status, 429); assert.equal((await post("", "2.2.2.2")).status, 201);
+  const send = (r) => post(`/${r.code}/send`, "1.1.1.1", { token: r.token, data: "x".repeat(1000) });
+  assert.equal((await send(a)).status, 200); assert.equal((await send(b)).status, 413); assert.equal(rooms.size, 3);
+});

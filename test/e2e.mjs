@@ -161,7 +161,8 @@ const tests = {
     await p.js("await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('.list .row'))b?.click();return document.querySelector('.list .row')})");
     // The note is there at once, inside the view, and nothing opens over the result.
     const note = await p.js("scrollTo(0,0);const e=document.querySelector('.closing'),b=e.getBoundingClientRect();return [e.innerText,b.top>0&&b.bottom<=innerHeight,document.getElementById('sheet').open]");
-    assert.match(note[0], /^İşin bitince pencereyi kapat, sonra interneti aç/); assert.deepEqual(note.slice(1), [true, false]); await snap(p, "mac-note");
+    assert.match(note[0], /İşin bitince pencereyi kapat, sonra interneti aç/); assert.deepEqual(note.slice(1), [true, false]); await snap(p, "mac-note");
+    assert.match(note[0], /Yıl sonu posterini indirmeyi unutma![^]*Yine bekleriz :\)/);
     await p.js("scrollTo(0,1e6)"); await snap(p, "mac-note-end"); await p.js("K('Tamam')"); assert.equal(await p.js("return document.querySelector('.closing')"), null); assert.match(await p.js("return T()"), /300/);
     await p.js("K('Kartı paylaş');if([...document.querySelectorAll('#sheet .check')].some(x=>/kelime/i.test(x.innerText)&&x.querySelector('input').checked))throw Error('the top word is picked');K('Yılbaşı');K('Paylaş');await U(()=>window.shared?.files?.[0].size>10000)");
     // No event tells the page that the internet is back, so the next try has to notice.

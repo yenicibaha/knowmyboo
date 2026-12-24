@@ -4,7 +4,7 @@ import { Room } from "./live.js";
 import { $, BG, afterTap, L, P, btn, glyph, go, h, lang, mute, pctText, progress, recap, refresh, save, sendLink, cardSheet, stack, tint, toast, venn, who } from "./ui.js";
 
 // Anonymous event counter: sends only a fixed word, never names, answers or modes.
-const count = (event) => navigator.sendBeacon?.(`/c/${event}`);
+const count = (event) => navigator.webdriver || navigator.sendBeacon?.(`/c/${event}`); // automated browsers are not visitors
 const store = {
   get(k, or) { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } },

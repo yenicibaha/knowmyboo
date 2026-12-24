@@ -7,14 +7,16 @@ const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE = 5;
 const ALONE_MS = 30 * 60e3, IDLE_MS = 3 * 3600e3;
 // Mobile carriers put thousands of people behind one address, so per-address limits stay loose
 // and only wrong room codes are counted strictly. Memory is bounded: whatever clients do, stored messages stay under `total` bytes.
-const LIMITS = { rooms: 2000, body: 12 * 1024, room: 256 * 1024, total: 40 * 1024 * 1024, perIp: 400, backlog: 512 * 1024, streams: 3000 };
+// Rooms and stored bytes are also capped per address, so one visitor cannot fill the server for everyone.
+const LIMITS = { rooms: 5000, roomsPerIp: 200, bytesPerIp: 8 * 1024 * 1024, body: 12 * 1024, room: 256 * 1024, total: 40 * 1024 * 1024, perIp: 400, backlog: 512 * 1024, streams: 3000 };
 
 export function createRooms({ now = Date.now, limits = {} } = {}) {
   const max = { ...LIMITS, ...limits };
-  const rooms = new Map(), used = new Map(), open = new Map();
+  const rooms = new Map(), used = new Map(), open = new Map(), owned = new Map();
   let total = 0, streams = 0;
 
-  const drop = (code, r) => { r.streams.forEach((s) => s?.end()); total -= r.bytes; rooms.delete(code); };
+  const drop = (code, r) => { r.streams.forEach((s) => s?.end()); store(r, -r.bytes); if (--r.own.rooms < 1) owned.delete(r.ip); rooms.delete(code); };
+  const store = (r, n) => { r.bytes += n; r.own.bytes += n; total += n; };
   const sweep = () => { for (const [code, r] of rooms) if (now() - r.at > (r.tokens.length < 2 ? ALONE_MS : IDLE_MS)) drop(code, r); used.clear(); };
   const timer = setInterval(sweep, 60e3); timer.unref();
 
@@ -45,10 +47,11 @@ export function createRooms({ now = Date.now, limits = {} } = {}) {
       const ip = client(req);
 
       if (req.method === "POST" && !code) {
-        if (limited("new" + ip, 90) || rooms.size >= max.rooms || total >= max.total) return json(res, 429);
+        if (limited("new" + ip, 90) || rooms.size >= max.rooms || total >= max.total || (owned.get(ip)?.rooms || 0) >= max.roomsPerIp) return json(res, 429);
         let c; do c = Array.from({ length: CODE }, () => LETTERS[randomInt(LETTERS.length)]).join(""); while (rooms.has(c));
-        const t = token();
-        rooms.set(c, { tokens: [t], streams: [null, null], log: [], bytes: 0, at: now() });
+        const t = token(), own = owned.get(ip) ?? { rooms: 0, bytes: 0 };
+        own.rooms++; owned.set(ip, own);
+        rooms.set(c, { ip, own, tokens: [t], streams: [null, null], log: [], bytes: 0, at: now() });
         return json(res, 201, { code: c, token: t, me: 0 });
       }
       if ((used.get("miss" + ip) || 0) >= 30) return json(res, 429);
@@ -67,8 +70,8 @@ export function createRooms({ now = Date.now, limits = {} } = {}) {
         if (typeof b.data !== "string" || !/^[\w+/=-]+$/.test(b.data)) return json(res, 400);
         r.at = now();
         if (b.live === true) { r.streams.forEach((s) => push(s, `event: live\ndata: ${JSON.stringify([me, b.data])}\n\n`)); return json(res, 200); }
-        if (r.bytes + b.data.length > max.room || total + b.data.length > max.total) return json(res, 413);
-        r.log.push([me, b.data]); r.bytes += b.data.length; total += b.data.length;
+        if (r.bytes + b.data.length > max.room || total + b.data.length > max.total || r.own.bytes + b.data.length > max.bytesPerIp) return json(res, 413);
+        r.log.push([me, b.data]); store(r, b.data.length);
         r.streams.forEach((s) => push(s, `id: ${r.log.length}\ndata: ${JSON.stringify([me, b.data])}\n\n`));
         return json(res, 200);
       }

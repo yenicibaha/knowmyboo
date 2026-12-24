@@ -1,5 +1,7 @@
 // English text -> zh. {0}, {1}… stand for values, {a} and {b} for the two names.
 export default {
+ "Don't forget to download your year-end poster!": "别忘了下载你的年终海报！",
+ "Come back soon :)": "欢迎再来 :)",
  "How to play": "怎么玩",
  "On each question pick one of you two, and the messages show the truth.": "每道题从你们两人中选一个，消息会给出真相。",
  "Alone: ": "一个人： ",

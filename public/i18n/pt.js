@@ -1,5 +1,7 @@
 // English text -> pt. {0}, {1}… stand for values, {a} and {b} for the two names.
 export default {
+ "Don't forget to download your year-end poster!": "Não esqueça de baixar o seu pôster de fim de ano!",
+ "Come back soon :)": "Volte sempre :)",
  "How to play": "Como jogar",
  "On each question pick one of you two, and the messages show the truth.": "Em cada pergunta escolha um de vocês dois, e as mensagens mostram a verdade.",
  "Alone: ": "Sozinho: ",

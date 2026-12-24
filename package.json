@@ -1,1 +1,1 @@
-{ "name": "yuzdekacbiz", "version": "0.1.0", "private": true, "type": "module", "scripts": { "test": "node --test test/" } }
+{ "name": "knowmyboo", "version": "0.1.0", "private": true, "type": "module", "scripts": { "test": "node --test test/" } }

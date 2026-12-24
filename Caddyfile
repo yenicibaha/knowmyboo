@@ -21,7 +21,8 @@
 	log {
 		output file /counts/events.log {
 			roll_size 10MiB
-			roll_keep 5
+			roll_keep 100
+			roll_keep_for 87600h
 		}
 		format filter {
 			wrap json
@@ -36,7 +37,11 @@
 			}
 		}
 	}
-	@event path /c/visit /c/live /c/start /c/send /c/partner /c/finish /c/share
+	@event {
+		method POST
+		not header Sec-Fetch-Site cross-site
+		path /c/visit /c/live /c/start /c/send /c/partner /c/finish /c/share
+	}
 	@unlogged not path /c/visit /c/live /c/start /c/send /c/partner /c/finish /c/share /whatsapp
 	log_skip @unlogged
 
