@@ -4,7 +4,7 @@ import { METRICS, YEAR } from "./chat.js";
 import { agreement, device, devicePicker, guide, stepBar, stepTitles } from "./consent.js";
 import { cleanName } from "./core.js";
 import { check, net, start, stop, watch } from "./net.js";
-import { $, BG, L, afterTap, P, btn, go, h, mute, num, progress, refresh, shareCard, stack, tint, toast, venn, who, lang } from "./ui.js";
+import { $, BG, L, afterTap, P, btn, go, h, mute, num, progress, recap, refresh, shareCard, stack, tint, toast, venn, who, lang } from "./ui.js";
 
 // Readers are loaded while online and wait, because the file is only read with the internet off.
 // Each one is terminated after a result, so the spares cover a second chat without reconnecting.
@@ -259,7 +259,7 @@ function result(r, names, year, total, right) {
     const line = total ? L(`${total} tahminden ${right} doğru. ${pct >= 80 ? "Birbirinizi ezberlemişsiniz." : pct >= 50 ? "Fena değil, ama şaşırdın." : "Hangi ilişkiyi anlatıyordun?"}`, `${right} de ${total} aciertos. ${pct >= 80 ? "Se conocen de memoria." : pct >= 50 ? "Nada mal, con sorpresas." : "¿De qué relación hablabas?"}`, `${right} right out of ${total} guesses. ${pct >= 80 ? L("", "", "You know each other by heart.") : pct >= 50 ? L("", "", "Not bad, but there were surprises.") : L("", "", "Which relationship were you describing?")}`) : L("Her konuda berabere kaldınız.", "Empate en todo.", "You tied on everything.");
     const title = year ? L(`${year} WhatsApp Karnesi`, `Boletín WhatsApp ${year}`, `${year} WhatsApp Report Card`) : L("WhatsApp Karnesi", "Boletín WhatsApp", "WhatsApp Report Card");
     const from = first ? 0 : undefined; first = false;
-    const share = () => shareCard({ title, names, big: num(r.total), overlap: 0.45, grade: L("mesaj yazdık", "mensajes", "messages written"), line, ask: L("Sizinki ne diyor?", "¿Y el suyo?", "What does yours say?"), bg: BG.chat, rows: facts.filter((f) => on.has(f.id)).map((f) => [f.k, f.v]) });
+    const share = () => shareCard({ title: recap(year), tag: title, names, big: num(r.total), overlap: 0.45, grade: L("mesaj yazdık", "mensajes", "messages written"), line, ask: L("Sizinki ne diyor?", "¿Y el suyo?", "What does yours say?"), bg: BG.chat, rows: facts.filter((f) => on.has(f.id)).map((f) => [f.k, f.v]) });
     saveCard = share;
     return [
       venn(num(r.total), 0.45, from), who(...names),

@@ -1,5 +1,12 @@
 // English text -> fr. {0}, {1}… stand for values, {a} and {b} for the two names.
 export default {
+ "Our {0} Relationship Recap": "Notre bilan de couple {0}",
+ "Our Relationship Recap": "Notre bilan de couple",
+ "Your card is ready": "Votre carte est prête",
+ "Share": "Partager",
+ "Which answers go on the card?": "Quelles réponses mettre sur la carte ?",
+ "Pick up to 4.": "Choisissez-en 4 au maximum.",
+ "Close": "Fermer",
  "The address is www.knowmyboo.com. The connection is encrypted.": "Notre adresse est www.knowmyboo.com. La connexion est chiffrée.",
  "Your messages never leave this device, because your file is read only in your browser while the internet is off. If you don't turn the internet off, you can't choose a file.": "Tes messages ne quittent pas cet appareil, car ton fichier est lu uniquement dans ton navigateur, sans internet. Si tu ne coupes pas internet, tu ne peux pas choisir de fichier.",
  "After the analysis: ": "Après l'analyse : ",

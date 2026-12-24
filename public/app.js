@@ -1,7 +1,7 @@
 import { COUNTS, cleanCustom, cleanName, coupleType, decodeLink, encodeLink, fill, hits, questions, score, verdict } from "./core.js";
 import { DARES, MODES } from "./content.js";
 import { Room } from "./live.js";
-import { $, BG, afterTap, L, P, btn, glyph, go, h, lang, mute, pctText, progress, refresh, save, sendLink, shareCard, stack, tint, toast, venn, who } from "./ui.js";
+import { $, BG, afterTap, L, P, btn, glyph, go, h, lang, mute, pctText, progress, recap, refresh, save, sendLink, cardSheet, stack, tint, toast, venn, who } from "./ui.js";
 
 // Anonymous event counter: sends only a fixed word, never names, answers or modes.
 const count = (event) => navigator.sendBeacon?.(`/c/${event}`);
@@ -356,13 +356,15 @@ function result(d) {
     const tab = (label, value) => h("button", { type: "button", ariaPressed: String(all === value), onclick: () => { all = value; const y = scrollY; refresh(); scrollTo(0, y); } }, label);
     const meter = (n, who, cls) => { const i = h("i"); i.style.width = `${Math.max(4, (n / qs.length) * 100)}%`; return h("div", {}, h("span", {}, h("span", {}, who), h("span", {}, `\u2066${n} / ${qs.length}\u2069`)), i); };
     const rows = d.p ? [[L(`${d.a} bildi`, `${d.a} acertó`, `${d.a} got right`), `\u2066${kA} / ${qs.length}\u2069`], [L(`${d.b} bildi`, `${d.b} acertó`, `${d.b} got right`), `\u2066${kB} / ${qs.length}\u2069`], [L("Çift tipi", "Tipo de pareja", "Couple type"), P(type.name)]] : [];
+    // What can go on the card: the guessing scores and every question you both answered the same way.
+    const options = [...rows, ...qs.flatMap((q, i) => (d.x[i] === d.y[i] ? [[fill(P(q.q), d.a, d.b), T(i, d.x[i])]] : []))], picked = (d.p ? [2, 3, 4, 5] : [0, 1, 2, 3]).filter((i) => i < options.length);
     return [
       venn(pctText(pct), pct / 100, from), who(d.a, d.b),
       h("div", { className: "center" }, h("h1", {}, L(`${pctText(pct)} aynı düşünüyorsunuz`, `Piensan igual en un ${pctText(pct)}`, `You think ${pctText(pct)} alike`)), mute(L(`${qs.length} soruda ${same} aynı cevap`, `${same} de ${qs.length} iguales`, `${same} matching answers out of ${qs.length}`)), h("p", {}, h("b", {}, `${P(v.grade)}. `), P(v.line))),
       type && h("section", { className: "panel" }, h("h3", {}, L("Birbirinizi ne kadar tanıyorsunuz?", "¿Cuánto se conocen?", "How well do you know each other?")),
         h("div", { className: "bars" }, meter(kA, L(`${d.a} bildi`, `${d.a} acertó`, `${d.a} got right`)), meter(kB, L(`${d.b} bildi`, `${d.b} acertó`, `${d.b} got right`))),
         h("p", {}, h("b", {}, `${P(type.name)}. `), P(type.line))),
-      stack(btn(L("Kartı paylaş", "Compartir tarjeta", "Share the card"), () => { count("share"); shareCard({ title: name, names: [d.a, d.b], big: pctText(pct), overlap: pct / 100, grade: L("aynı düşünüyoruz", "pensamos igual", "alike"), line: `${P(v.grade)}. ${P(v.line)}`, rows, ask: L("Siz yüzde kaçsınız?", "¿Y ustedes?", "How alike are you two?"), bg: BG[d.m] }); }, "main"),
+      stack(btn(L("Kartı paylaş", "Compartir tarjeta", "Share the card"), () => cardSheet({ title: recap(2026), tag: d.m === "karne" ? "" : name, smile: pct >= 60 ? 1 : pct >= 40 ? 0 : -1, names: [d.a, d.b], big: pctText(pct), overlap: pct / 100, grade: L("aynı düşünüyoruz", "pensamos igual", "alike"), line: `${P(v.grade)}. ${P(v.line)}`, ask: L("Siz yüzde kaçsınız?", "¿Y ustedes?", "How alike are you two?"), bg: BG[d.m] }, options, picked, () => count("share")), "main"),
         d.fresh && btn(L(`Sonucu ${d.a} ile paylaş`, `Enviar resultado a ${d.a}`, `Share the result with ${d.a}`), () => { const { fresh, again, ...link } = d; sendLink(L(`Sonuç geldi: ${pctText(pct)}`, `Llegó el resultado: ${pctText(pct)}`, `The result is in: ${pctText(pct)}`), linkFor("karne", link)); })),
       loser && h("section", { className: "panel" }, h("h3", {}, L(`Kaybeden: ${loser}`, `Pierde: ${loser}`, `The loser: ${loser}`)),
         h("p", { className: "small" }, L(`Doğru tahmin sayısı: ${d.a} ${kA}, ${d.b} ${kB}. Az bilen görevi yapar.`, `Aciertos: ${d.a} ${kA}, ${d.b} ${kB}. Quien acierta menos cumple el reto.`, `Right guesses: ${d.a} ${kA}, ${d.b} ${kB}. Whoever knew less does the dare.`)),

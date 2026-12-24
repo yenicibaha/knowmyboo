@@ -1,5 +1,12 @@
 // English text -> ru. {0}, {1}… stand for values, {a} and {b} for the two names.
 export default {
+ "Our {0} Relationship Recap": "Итоги наших отношений {0}",
+ "Our Relationship Recap": "Итоги наших отношений",
+ "Your card is ready": "Ваша карточка готова",
+ "Share": "Поделиться",
+ "Which answers go on the card?": "Какие ответы поместить на карточку?",
+ "Pick up to 4.": "Выберите не больше 4.",
+ "Close": "Закрыть",
  "The address is www.knowmyboo.com. The connection is encrypted.": "Наш адрес: www.knowmyboo.com. Соединение зашифровано.",
  "Your messages never leave this device, because your file is read only in your browser while the internet is off. If you don't turn the internet off, you can't choose a file.": "Твои сообщения не покидают это устройство: файл читается только в твоём браузере и без интернета. Пока интернет включён, выбрать файл нельзя.",
  "After the analysis: ": "После анализа: ",

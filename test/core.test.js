@@ -222,6 +222,6 @@ test("iPhone rows written by WhatsApp itself are not counted as messages", () =>
 });
 
 test("orange goes to the woman when the names make it likely, and only then", () => {
-  for (const [a, b] of [["Mert", "Ece"], ["Baha", "AYŞE"], ["Yiğit", "Aşkım"], ["ali", "Işıl Zeynep"], ["Aşkım", "Çiğdem ❤️"], ["IRMAKSIZ", "Irmak"]]) assert.equal(swapped(a, b), true, `${a} + ${b}`);
+  for (const [a, b] of [["Mert", "Ece"], ["Baha", "AYŞE"], ["Yiğit", "Aşkım"], ["BAHA", "natali"], ["ali", "Işıl Zeynep"], ["Aşkım", "Çiğdem ❤️"], ["IRMAKSIZ", "Irmak"]]) assert.equal(swapped(a, b), true, `${a} + ${b}`);
   for (const [a, b] of [["Ece", "Mert"], ["Ece", "Zeynep"], ["Baha", "Yusuf"], ["Deniz", "Ege"], ["李", "王"], ["", undefined], [undefined, undefined]]) assert.equal(swapped(a, b), false, `${a} + ${b}`);
 });

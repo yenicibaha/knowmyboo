@@ -179,3 +179,5 @@ h1,h2,h3{overflow-wrap:break-word}
 .tagline{font-weight:850;font-size:clamp(25px,7vw,34px);line-height:1.2;text-align:center;margin:16px 0 26px}.brand{direction:ltr;unicode-bidi:isolate}[dir=rtl] .brand{text-align:right}
 .turn{margin:14px 0 0;font-size:15px;font-weight:650;color:var(--mute)}.turn+.step{margin-top:10px}.order{margin:12px 0 20px;font-weight:600}
 .center h1{font-size:clamp(33px,9.6vw,60px)!important}
+.cardview canvas{display:block;width:min(62%,38dvh);height:auto;margin:14px auto 0;border-radius:18px;box-shadow:0 6px 24px #1a103033}
+.pick{margin-top:22px;gap:11px}.pick legend{margin-bottom:0}.pick p{margin:0 0 4px}.pick .check:has(:disabled){opacity:.5;cursor:default}.check span{min-width:0;overflow-wrap:anywhere}

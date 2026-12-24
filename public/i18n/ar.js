@@ -1,5 +1,12 @@
 // English text -> ar. {0}, {1}… stand for values, {a} and {b} for the two names.
 export default {
+ "Our {0} Relationship Recap": "ملخص علاقتنا {0}",
+ "Our Relationship Recap": "ملخص علاقتنا",
+ "Your card is ready": "بطاقتكما جاهزة",
+ "Share": "مشاركة",
+ "Which answers go on the card?": "ما الإجابات التي تظهر على البطاقة؟",
+ "Pick up to 4.": "اختارا 4 كحد أقصى.",
+ "Close": "إغلاق",
  "The address is www.knowmyboo.com. The connection is encrypted.": "عنواننا www.knowmyboo.com. الاتصال مشفّر.",
  "Your messages never leave this device, because your file is read only in your browser while the internet is off. If you don't turn the internet off, you can't choose a file.": "رسائلك لا تغادر هذا الجهاز، لأن الملف يُقرأ في متصفحك فقط والإنترنت مغلق. إن لم تغلق الإنترنت فلن تستطيع اختيار ملف.",
  "After the analysis: ": "بعد التحليل: ",

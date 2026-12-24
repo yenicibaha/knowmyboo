@@ -129,9 +129,27 @@ export async function sendLink(text, url) {
   try { await navigator.clipboard.writeText(`${text} ${url}`); toast(L("Link kopyalandı", "Enlace copiado", "Link copied")); }
   catch { prompt(L("Linki kopyala:", "Copia el enlace:", "Copy the link:"), url); }
 }
-export async function shareCard(card) {
-  const blob = await drawCard({ ...card, swap: swapped(...card.names), host: location.host.replace(/^(?=[^.]+\.com$)/, "www.") });
-  const file = new File([blob], "yuzde-kac-biz.png", { type: "image/png" });
+export const recap = (year) => (year ? L(`${year} İlişki Özetimiz`, `Nuestro resumen ${year}`, `Our ${year} Relationship Recap`) : L("İlişki Özetimiz", "Nuestro resumen", "Our Relationship Recap"));
+const paint = (card) => drawCard({ ...card, swap: swapped(...card.names), tiktok: "TikTok: @knowmyboo", host: location.host.replace(/^(?=[^.]+\.com$)/, "www.") });
+// The card with a live preview. The person picks which rows go on it; rows are [question, answer] pairs.
+export function cardSheet(card, options, picked, shared) {
+  const MAX = 4, on = new Set(picked), view = h("div", { className: "cardview" }); let canvas;
+  const boxes = options.map(([k, v], i) => h("label", { className: "check" }, h("input", { type: "checkbox", checked: on.has(i), onchange: (e) => { e.target.checked ? on.add(i) : on.delete(i); draw(); } }), h("span", {}, k, h("small", {}, v))));
+  const draw = () => {
+    canvas = paint({ ...card, rows: options.filter((_, i) => on.has(i)) }); canvas.role = "img"; canvas.ariaLabel = `${card.title}: ${card.big}`; view.replaceChildren(canvas);
+    boxes.forEach((b, i) => (b.firstChild.disabled = on.size >= MAX && !on.has(i)));
+  };
+  draw();
+  sheet.replaceChildren(h("h3", {}, L("Kartınız hazır", "Su tarjeta está lista", "Your card is ready")), view,
+    stack(btn(L("Paylaş", "Compartir", "Share"), () => { sheet.close(); shared(); shareCanvas(canvas); }, "main")),
+    options.length > 0 && h("fieldset", { className: "pick" }, h("legend", {}, L("Karta hangi cevaplar girsin?", "¿Qué respuestas van en la tarjeta?", "Which answers go on the card?")), h("p", { className: "small" }, L("En fazla 4 tane seç.", "Elige hasta 4.", "Pick up to 4.")), boxes),
+    stack(btn(L("Kapat", "Cerrar", "Close"), () => sheet.close(), "ghost")));
+  sheet.showModal(); sheet.scrollTop = 0;
+}
+export const shareCard = (card) => shareCanvas(paint(card));
+async function shareCanvas(canvas) {
+  const blob = await new Promise((ok) => canvas.toBlob(ok, "image/png"));
+  const file = new File([blob], "know-my-boo.png", { type: "image/png" });
   if (navigator.canShare?.({ files: [file] })) {
     try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === "AbortError") return; }
   }

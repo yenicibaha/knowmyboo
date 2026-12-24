@@ -1,5 +1,12 @@
 // English text -> zh. {0}, {1}… stand for values, {a} and {b} for the two names.
 export default {
+ "Our {0} Relationship Recap": "我们的{0}恋爱总结",
+ "Our Relationship Recap": "我们的恋爱总结",
+ "Your card is ready": "你们的卡片做好了",
+ "Share": "分享",
+ "Which answers go on the card?": "卡片上放哪些回答？",
+ "Pick up to 4.": "最多选4个。",
+ "Close": "关闭",
  "The address is www.knowmyboo.com. The connection is encrypted.": "网址是 www.knowmyboo.com。连接已加密。",
  "Your messages never leave this device, because your file is read only in your browser while the internet is off. If you don't turn the internet off, you can't choose a file.": "你的消息不会离开这台设备，因为文件只在断网时、在你的浏览器里读取。不断网就无法选择文件。",
  "After the analysis: ": "分析之后： ",

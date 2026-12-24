@@ -1,5 +1,12 @@
 // English text -> ur. {0}, {1}… stand for values, {a} and {b} for the two names.
 export default {
+ "Our {0} Relationship Recap": "ہمارے رشتے کا {0} خلاصہ",
+ "Our Relationship Recap": "ہمارے رشتے کا خلاصہ",
+ "Your card is ready": "آپ کا کارڈ تیار ہے",
+ "Share": "شیئر کریں",
+ "Which answers go on the card?": "کارڈ پر کون سے جواب آئیں؟",
+ "Pick up to 4.": "زیادہ سے زیادہ 4 چنیں۔",
+ "Close": "بند کریں",
  "The address is www.knowmyboo.com. The connection is encrypted.": "ہمارا پتہ www.knowmyboo.com ہے۔ کنکشن انکرپٹڈ ہے۔",
  "Your messages never leave this device, because your file is read only in your browser while the internet is off. If you don't turn the internet off, you can't choose a file.": "آپ کے پیغامات اس ڈیوائس سے باہر نہیں جاتے، کیونکہ فائل صرف آپ کے براؤزر میں، انٹرنیٹ بند ہونے پر پڑھی جاتی ہے۔ انٹرنیٹ بند کیے بغیر فائل نہیں چنی جا سکتی۔",
  "After the analysis: ": "تجزیے کے بعد: ",

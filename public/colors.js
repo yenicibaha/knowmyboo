@@ -7,7 +7,7 @@ cemre ceren ceyda chloe cigdem claudia damla defne derya didem dilan dilara dile
 emily emine emma esin esma esra eylem eylul ezgi fadime fatima fatma feride fernanda feyza figen filiz fulya funda gabriela gamze gizem gonca gul
 gulay gulcan gulsah gulsen gulten gunes hacer hande hatice havva hazal hilal hulya ilayda ilknur ipek irem irina irmak isabella jale jennifer jessica
 julia juliana kader kadriye kevser kubra lale larissa laura layla lea leyla lucia maria mariam marie marta melek melike melis melisa meltem merve
-meryem mia mine miray muge mukaddes natalia naz nazan nazli neha nehir nermin neslihan nesrin nihal nil nilay nilgun nisa nisanur nour nur nuray
+meryem mia mine miray muge mukaddes natali natalia natalie nataly natasha naz nazan nazli neha nehir nermin neslihan nesrin nihal nil nilay nilgun nisa nisanur nour nur nuray
 nurcan nurgul nursel olga olivia oya oyku ozge ozlem paula pelin perihan pinar pooja priya rabia reyhan rukiye ruya saadet sanem sara sarah seda seher
 selen selin sema semra sena senem serap serpil sevda sevgi sevil sevim sevinc sibel sila simge sofia songul sophia sude sukran sule sultan sumeyye
 svetlana tatiana tuana tuba tugba tugce tulay ulku valentina yagmur yaren yasemin yelda yeliz yesim yildiz zahra zehra zeynep zuhal zumra`.split(/\s+/));
