@@ -211,7 +211,7 @@ Oyunda 2026 Karnesi dahil sekiz mod var; birinde soruları çift kendisi yazıyo
 
 ## Gelebilecek sorular
 **Mesajlarımı görüyor musunuz?**
-Hayır. Dosya tarayıcının içinde sayılıyor, bize gönderilmiyor. Sayfadaki "Göndermeyi dene" düğmesi, tarayıcının dışarı gönderimi engellediğini gösterir. Üstelik site, internet kapanmadan dosya seçtirmiyor. İnternet geldiği anda sayfa her şeyi silip ana sayfaya dönüyor. Yani sohbetin ve internet hiç aynı anda açık olmuyor.
+Hayır. Dosya tarayıcının içinde sayılıyor, bize gönderilmiyor. Mesajların bu cihazdan çıkmıyor. Site, internet kapanmadan dosya seçtirmiyor. İnternet geldiği anda sayfa her şeyi silip ana sayfaya dönüyor. Yani sohbetin ve internet hiç aynı anda açık olmuyor.
 
 **Quiz cevaplarımı saklıyor musunuz?**
 Hayır. Canlı oyunda cevaplar şifreli olarak sunucudan geçiyor ve diske yazılmıyor. Eski karnelerinizin özeti yalnızca kendi telefonunda duruyor, oradan silebilirsin.

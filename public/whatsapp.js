@@ -50,29 +50,6 @@ watch((changed) => {
 });
 const tried = () => L(`${num(net.failed)} kez, hepsi başarısız`, `${num(net.failed)} veces, ninguna funcionó`, `${num(net.failed)} times, all failed`);
 
-// Tries to send a dummy request in every way a page can, so people can watch the browser refuse.
-// The requests carry nothing.
-async function selfTest() {
-  const tries = [
-    [L("Veri isteği", "Petición de datos", "Data request"), async () => { await fetch("/health?test"); }],
-    [L("Arka plan gönderimi", "Envío en segundo plano", "Background send"), () => blocked(() => navigator.sendBeacon("/health?test"))],
-    [L("Gizli görsel isteği", "Imagen oculta", "Hidden image request"), () => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = "/og.png?test"; })],
-    [L("Canlı bağlantı", "Conexión en vivo", "Live connection"), () => blocked(() => new WebSocket(`wss://${location.host}/`))],
-  ];
-  const out = [];
-  for (const [name, run] of tries) out.push([name, await Promise.resolve().then(run).then(() => false, () => true)]);
-  return out;
-}
-// Some refusals are silent, so the browser's own policy event is what counts.
-function blocked(run) {
-  return new Promise((ok, no) => {
-    const seen = () => no(new Error("blocked"));
-    document.addEventListener("securitypolicyviolation", seen, { once: true });
-    setTimeout(() => { document.removeEventListener("securitypolicyviolation", seen); ok(); }, 600);
-    try { run(); } catch { seen(); }
-  });
-}
-
 // What this page did since the file was chosen, measured when the result is ready.
 const stored = async () => {
   try {
@@ -153,7 +130,6 @@ function intro() {
   stopWorker(); setStage(""); meter = null; prepare();
   go(() => {
     const err = h("p", { className: "err", role: "alert" });
-    const proof = h("div", { ariaLive: "polite" });
     const demo = btn(L("Örnek sohbetle dene", "Probar con un ejemplo", "Try a sample chat"), () => load({ open: true, demo: lang }, err, demo), "ghost");
     return [
       h("h1", {}, L("Siz tahmin edin, mesajlar söylesin", "Adivinen, y que hablen los mensajes", "You guess, the messages tell")),
@@ -162,18 +138,11 @@ function intro() {
       devicePicker(getFile),
       h("div", { className: "panel" }, h("h3", {}, L("3 adımda karneniz", "Su boletín en 3 pasos", "Your report card in 3 steps")), h("ol", { className: "small steps" }, stepTitles().map((t) => h("li", {}, t)))),
       stack(demo, err),
-      h("div", { className: "panel" }, h("h3", {}, L("Bu site güvenli mi? Kendin bak", "¿Es seguro este sitio? Compruébalo", "Is this site safe? Check it yourself")),
+      h("div", { className: "panel" }, h("h3", {}, L("Sohbetin sende kalır", "Tu chat se queda contigo", "Your chat stays with you")),
         h("ul", { className: "safe" },
           h("li", {}, h("strong", {}, L("Adres: ", "Dirección: ", "Address: ")), L("Adres çubuğunda knowmyboo.com yazmalı. Bağlantı şifreli.", "La barra debe decir knowmyboo.com. La conexión está cifrada.", "The address bar should say knowmyboo.com. The connection is encrypted.")),
           h("li", {}, h("strong", {}, L("Çerez: ", "Cookies: ", "Cookies: ")), L(`Bu sayfada ${num(cookies())} çerez var. Seni izlemiyoruz, o yüzden çerez onayı da istemiyoruz.`, `Hay ${num(cookies())} cookies en esta página. No te rastreamos, por eso no pedimos aceptarlas.`, `This page has ${num(cookies())} cookies. We don't track you, so there is no cookie banner either.`)),
-          h("li", {}, h("strong", {}, L("Mesajlar: ", "Mensajes: ", "Messages: ")), L("Dosya bize yüklenmez, tarayıcının içinde sayılır. Sayım da yalnızca internet kapalıyken yapılır. Bu sayfanın dışarı veri göndermesi ayrıca kapalı. İnanma, dene:", "El archivo no se sube; se cuenta en el navegador. Además, solo se cuenta con internet apagado. Esta página tampoco puede enviar datos. Compruébalo:", "The file isn't uploaded to us. It's counted inside your browser, and only while the internet is off. This page is also blocked from sending data out. Don't take our word for it, try:"))),
-        proof, btn(L("Göndermeyi dene", "Intentar enviar", "Try to send"), async (e) => {
-          const b = e.currentTarget; b.disabled = true;
-          const r = await selfTest(), n = r.filter((x) => x[1]).length;
-          proof.replaceChildren(h("ul", { className: "proof" }, r.map(([k, ok]) => h("li", {}, h("span", {}, k), h("b", {}, ok ? L("engellendi", "bloqueado", "blocked") : L("geçti", "pasó", "got through"))))),
-            h("p", { className: "small" }, n === r.length ? L("Dört yolun dördü de tarayıcı tarafından engellendi.", `El navegador bloqueó las ${n} vías.`, "Your browser blocked all four routes.") : L("Tarayıcın bazı yolları engellemedi, güncellemeni öneririz. Dosya yine de yalnızca internet kapalıyken okunur.", "Tu navegador no bloqueó todo; conviene actualizarlo. Aun así, el archivo solo se lee sin internet.", "Your browser didn't block some routes, so it's worth updating. The file is still read only while the internet is off.")));
-          b.disabled = false;
-        })),
+          h("li", {}, h("strong", {}, L("Mesajlar: ", "Mensajes: ", "Messages: ")), L("Mesajların bu cihazdan çıkmaz. Dosyan internet kapalıyken, yalnızca senin tarayıcında okunur. Sonuç çıkınca mesajlar bellekten silinir.", "Tus mensajes no salen de este dispositivo. El archivo se lee solo en tu navegador y sin internet. Con el resultado, los mensajes se borran de la memoria.", "Your messages never leave this device. Your file is read only in your browser, with the internet off. Once the result appears, the messages are erased from memory.")))),
       mute(L("WhatsApp veya Meta ile bağlantımız yok.", "No tenemos relación con WhatsApp ni Meta.", "We have no connection with WhatsApp or Meta."), true),
     ];
   }, { mode: "chat" });

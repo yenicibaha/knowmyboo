@@ -75,7 +75,7 @@ if (what === "screens") {
     (async () => {
       const p = await browser.page(size); await p.open(base + "/whatsapp"); await save(p, "7-whatsapp", true); await p.js("K('Telefon')"); await save(p, "17-dosyayi-al", true);
       for (let i = 0; i < 4; i++) { const c = await p.js(`const b=document.querySelectorAll('.how svg')[${i}].getBoundingClientRect();return {x:b.x,y:b.y+scrollY,width:b.width,height:b.height,scale:2}`); writeFileSync(join(out, "ekranlar", `rehber-${i + 1}.png`), await p.shot({ captureBeyondViewport: true, clip: c })); }
-      await p.open(base + "/whatsapp"); await p.js("K('Göndermeyi dene');await U(()=>document.querySelector('.proof'))"); await save(p, "8-whatsapp-kanit", true);
+      await p.open(base + "/whatsapp"); await p.js("document.querySelector('.safe').scrollIntoView({block:'center'})"); await save(p, "8-whatsapp-kanit", true);
       await p.js("K('Örnek');await U(()=>T().includes('yılını say'));K('yılını say');await U(()=>document.querySelector('.duo button'))"); await save(p, "9-whatsapp-tahmin");
       await p.js("let n=0;await U(()=>{if(document.querySelector('fieldset'))return true;const b=document.querySelectorAll('.duo button');(b.length?b[n++%2]:document.querySelector('main .main')).click();return false},20000)"); await save(p, "10-whatsapp-karne", true);
       // A made-up chat, given the way a real one is: agreement, internet off, file, result with the evidence panel.

@@ -90,7 +90,10 @@ const tests = {
   },
   async "WhatsApp: self-test blocks everything, file never leaves, wipe on exit"() {
     const p = await b.page(); await p.open(base + "/whatsapp"); await snap(p, "wa");
-    assert.match(await p.js("return T()"), /Bu sayfada 0 çerez var/); await p.js("K('Göndermeyi dene');await U(()=>document.querySelector('.proof'))"); assert.equal(await p.js("return [...document.querySelectorAll('.proof b')].map(b=>b.innerText).join()"), "engellendi,engellendi,engellendi,engellendi"); await snap(p, "wa-proof");
+    assert.match(await p.js("return T()"), /Bu sayfada 0 çerez var/); assert.match(await p.js("return T()"), /Mesajların bu cihazdan çıkmaz/); assert.doesNotMatch(await p.js("return T()"), /Göndermeyi dene/); await snap(p, "wa-proof");
+    // The page claims messages never leave the device: every way out must be refused by the browser itself.
+    assert.equal(await p.js(`const seen=run=>new Promise(ok=>{const f=()=>ok('blocked');document.addEventListener('securitypolicyviolation',f,{once:true});setTimeout(()=>{document.removeEventListener('securitypolicyviolation',f);ok('open')},600);try{const r=run();r?.catch?.(()=>{})}catch{f()}});
+      const out=[];for(const run of [()=>fetch('/health?test'),()=>navigator.sendBeacon('/health?test'),()=>{new Image().src='/og.png?test'},()=>new WebSocket('wss://'+location.host+'/')])out.push(await seen(run));return out.join()`), "blocked,blocked,blocked,blocked");
     assert.equal(await p.js("return document.querySelectorAll('input[type=file]').length"), 0);
     const agree = () => p.js("document.querySelector('.devices button')?.click();K('sözleşmeye geç');document.querySelector('main input[type=checkbox]').click();K('Devam et')");
     await p.js("document.querySelector('.devices button')?.click();K('sözleşmeye geç');K('Devam et')"); assert.match(await p.js("return T()"), /kutuyu birlikte işaretleyin/); assert.match(await p.js("return T()"), /Verileriniz tarafımızca işlenmez/); await snap(p, "wa-agreement");
