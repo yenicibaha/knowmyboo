@@ -7,7 +7,7 @@ Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz
 
 ## Profil
 **Ad:** Know My BOO!
-**Profil resmi:** `gorseller/tiktok-profil.png`
+**Profil resmi:** `gorseller/tiktok-profil-A.png`
 
 **Biyografi:**
 > Aynı sorular, iki telefon, tek yüzde.
