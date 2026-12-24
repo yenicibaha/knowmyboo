@@ -135,10 +135,13 @@ const themeNames = () => ({ mode: L("Mod rengi", "Color del modo", "Mode colour"
 let theme = "mode";
 // The card with a live preview. The person picks the theme and which rows go on it; rows are [question, answer] pairs.
 export function cardSheet(card, options, picked, shared) {
-  const MAX = 4, on = new Set(picked), view = h("div", { className: "cardview" }); let canvas;
+  const MAX = 4, on = new Set(picked), view = h("div", { className: "cardview" }); let file;
   const boxes = options.map(([k, v], i) => h("label", { className: "check" }, h("input", { type: "checkbox", checked: on.has(i), onchange: (e) => { e.target.checked ? on.add(i) : on.delete(i); draw(); } }), h("span", {}, k, h("small", {}, v))));
   const draw = () => {
-    canvas = paint({ ...card, theme, rows: options.filter((_, i) => on.has(i)) }); canvas.role = "img"; canvas.ariaLabel = `${card.title}: ${card.big}`; view.replaceChildren(canvas);
+    // A real picture, so it can also be saved by holding it. The file is ready before the tap: browsers may refuse to share or save after a wait.
+    const url = paint({ ...card, theme, rows: options.filter((_, i) => on.has(i)) }).toDataURL("image/png");
+    file = new File([Uint8Array.from(atob(url.split(",")[1]), (c) => c.charCodeAt(0))], "know-my-boo.png", { type: "image/png" });
+    view.replaceChildren(h("img", { src: url, alt: `${card.title}: ${card.big}` }));
     boxes.forEach((b, i) => (b.firstChild.disabled = on.size >= MAX && !on.has(i)));
     themes.forEach(([id, b]) => (b.ariaPressed = String(id === theme)));
   };
@@ -149,23 +152,21 @@ export function cardSheet(card, options, picked, shared) {
   draw();
   sheet.replaceChildren(h("h3", {}, L("Kartınız hazır", "Su tarjeta está lista", "Your card is ready")), view,
     h("div", { className: "themes", role: "group", ariaLabel: L("Kart teması", "Tema de la tarjeta", "Card theme") }, themes.map(([, b]) => b)),
-    stack(btn(L("Paylaş", "Compartir", "Share"), () => { sheet.close(); shared(); shareCanvas(canvas); }, "main")),
+    stack(btn(L("Resmi indir", "Descargar imagen", "Download the picture"), () => { shared(); download(file); }, "main"),
+      navigator.canShare?.({ files: [file] }) && btn(L("Paylaş", "Compartir", "Share"), () => { shared(); shareFile(file); })),
+    h("p", { className: "small hint" }, L("Resme basılı tutarak da kaydedebilirsin.", "También puedes mantener pulsada la imagen para guardarla.", "You can also hold the picture to save it.")),
     options.length > 0 && h("fieldset", { className: "pick" }, h("legend", {}, L("Karta hangi cevaplar girsin?", "¿Qué respuestas van en la tarjeta?", "Which answers go on the card?")), h("p", { className: "small" }, L("En fazla 4 tane seç.", "Elige hasta 4.", "Pick up to 4.")), boxes),
     stack(btn(L("Kapat", "Cerrar", "Close"), () => sheet.close(), "ghost")));
   sheet.showModal(); sheet.scrollTop = 0;
 }
-async function shareCanvas(canvas) {
-  const blob = await new Promise((ok) => canvas.toBlob(ok, "image/png"));
-  const file = new File([blob], "know-my-boo.png", { type: "image/png" });
-  if (navigator.canShare?.({ files: [file] })) {
-    try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === "AbortError") return; }
-  }
-  save(blob, file.name); toast(L("Kart indirildi", "Tarjeta descargada", "Card downloaded"));
+async function shareFile(file) {
+  try { await navigator.share({ files: [file] }); sheet.close(); } catch (e) { if (e.name !== "AbortError") download(file); }
 }
+function download(file) { save(file, file.name); sheet.close(); toast(L("Resim İndirilenler'e gidiyor", "La imagen va a Descargas", "The picture is going to Downloads")); }
 export function save(blob, name) {
   const url = URL.createObjectURL(blob);
   h("a", { href: url, download: name }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  setTimeout(() => URL.revokeObjectURL(url), 600e3); // some browsers ask first and only then read the file
 }
 
 // ---------------------------------------------------------------- Header

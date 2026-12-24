@@ -157,7 +157,7 @@ main .row{list-style:none}
 .how{list-style:none;counter-reset:s;padding:0;margin:14px 0;display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
 .how li{counter-increment:s;display:grid;gap:9px;align-content:start;font-weight:700;font-size:16px;line-height:1.3}
 .how li span:before{content:counter(s) ". ";font-weight:900}.how svg{width:100%;height:auto;display:block}
-.terms{margin:12px 0 0;padding-inline-start:24px;font-size:16px}.terms li{margin:14px 0}.terms span{display:block;margin-top:2px;line-height:1.4}
+.terms{padding-inline-start:40px}.terms li{margin:14px 0}.terms span{display:block;margin-top:2px;line-height:1.4}
 .net{display:flex;align-items:center;gap:10px;font-weight:700}.net:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--red)}.net.off:before{background:#0f6b3f}
 .step{margin:22px 0 0;font-weight:800;font-size:15px}.step+.ask{margin-top:4px}.yours{margin:10px 0 0;font-size:16px}
 .opts.for-a em{background:var(--p1);color:var(--t1);box-shadow:none}.opts.for-b em{background:var(--p2);color:var(--t2);box-shadow:none}
@@ -180,10 +180,11 @@ h1,h2,h3{overflow-wrap:break-word}
 .tagline{font-weight:850;font-size:clamp(25px,7vw,34px);line-height:1.2;text-align:center;margin:16px 0 26px}.brand{direction:ltr;unicode-bidi:isolate}[dir=rtl] .brand{text-align:right}
 .turn{margin:14px 0 0;font-size:15px;font-weight:650;color:var(--mute)}.turn+.step{margin-top:10px}.order{margin:12px 0 20px;font-weight:600}
 .center h1{font-size:clamp(33px,9.6vw,60px)!important}
-.cardview canvas{display:block;width:min(62%,38dvh);height:auto;margin:14px auto 0;border-radius:18px;box-shadow:0 6px 24px #1a103033}
+.cardview img{-webkit-touch-callout:default;display:block;width:min(62%,38dvh);height:auto;margin:14px auto 0;border-radius:18px;box-shadow:0 6px 24px #1a103033}
 .pick{margin-top:22px;gap:11px}.pick legend{margin-bottom:0}.pick p{margin:0 0 4px}.pick .check:has(:disabled){opacity:.5;cursor:default}.check span{min-width:0;overflow-wrap:anywhere}
 .themes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}dialog .themes button{min-height:46px;padding:6px 10px;border-radius:14px;font-size:14px;display:flex;align-items:center;gap:8px;line-height:1.15}dialog .themes [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
 .themes i{width:22px;height:22px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px #1a103040}
 /* Last on the page and always in view, without covering anything once you scroll to the end. */
 .closing{display:flex;align-items:center;gap:14px;position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));margin:22px 0 0;padding:14px 18px;border-radius:18px;background:var(--ink);color:#fff;font-size:15px;font-weight:650;line-height:1.35;box-shadow:0 0 0 2px #fff}
 .closing p{margin:0;flex:1}main .closing button{width:auto;min-height:44px;padding:8px 18px;border-radius:14px;flex:none;background:#fff;color:var(--ink);text-align:center}
+dialog .hint{text-align:center;margin:10px 0 0}

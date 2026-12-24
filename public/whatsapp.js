@@ -7,7 +7,7 @@ import { check, net, start, stop, watch } from "./net.js";
 import { $, BG, L, P, btn, go, h, mute, num, progress, recap, refresh, cardSheet, stack, tint, toast, venn, who, lang } from "./ui.js";
 
 // Readers are loaded while online and wait, because the file is only read with the internet off.
-// Each one is terminated after a result, so the spares cover a second chat without reconnecting.
+// The spares cover a file that breaks its reader, without reconnecting.
 let worker, spares = [];
 const stopWorker = () => { worker?.terminate(); worker = null; };
 function prepare() {
@@ -69,7 +69,6 @@ function done() {
   go(() => [
     h("h1", {}, L("Sonuç silindi", "Resultado borrado", "The result is erased")),
     h("p", {}, L("Bu sekmeyi kapatabilirsin. İnterneti açarsan ana sayfa kendiliğinden açılır.", "Ya puedes cerrar esta pestaña. Si enciendes internet, la página principal se abre sola.", "You can close this tab. If you turn the internet on, the home page opens by itself.")),
-    stack(btn(L("Başka sohbet say", "Contar otro chat", "Count another chat"), intro, "ghost")),
   ], { mode: "chat" });
 }
 
@@ -186,7 +185,11 @@ function names(info) {
     return [
       h("h1", {}, L(`${num(info.total)} mesaj bulundu`, `${num(info.total)} mensajes`, `${num(info.total)} messages found`)),
       mute(L("Karnede görünecek isimleri düzeltebilirsin.", "Puedes cambiar los nombres que se verán.", "You can fix the names shown on the card.")),
-      stack(inputs.map((x, i) => h("label", {}, h("span", { className: i ? "dot b" : "dot" }, L(` ${i + 1}. kişi`, ` Persona ${i + 1}`, ` Person ${i + 1}`)), x)),
+      stack(inputs.map((x, i) => h("label", {}, h("span", { className: i ? "dot b" : "dot" }, L(` ${i + 1}. kişi`, ` Persona ${i + 1}`, ` Person ${i + 1}`)), x))),
+      h("div", { className: "panel" }, h("h3", {}, L("Nasıl oynanır?", "¿Cómo se juega?", "How to play")), h("p", {}, L("Her soruda ikinizden birini seç, mesajlar doğrusunu göstersin.", "En cada pregunta elige a uno de los dos y los mensajes dirán la verdad.", "On each question pick one of you two, and the messages show the truth.")),
+        h("p", {}, h("strong", {}, L("Tek başına: ", "A solas: ", "Alone: ")), L("Kendi tahminini seç.", "Elige lo que tú creas.", "Pick your own guess.")),
+        h("p", {}, h("strong", {}, L("Birlikte: ", "Juntos: ", "Together: ")), L("Konuşup tek bir ortak cevap seçin.", "Hablen y elijan una sola respuesta.", "Talk it over and pick one answer between you."))),
+      stack(
         info.recent >= 50 && btn(L(`${YEAR} yılını say`, `Contar ${YEAR}`, `Count ${YEAR}`), () => start(YEAR), "main"),
         btn(L("Bütün sohbeti say", "Contar todo el chat", "Count the whole chat"), () => start(null), info.recent >= 50 ? "ghost" : "main")),
     ];
@@ -205,13 +208,14 @@ function guess(r, names, year, rounds, i, right) {
         const bar = h("i"); bar.style.width = `${(m.v[k] / max) * 100}%`;
         return h("div", {}, h("span", {}, h("span", {}, n), h("span", {}, `${num(m.v[k])} ${P(m.unit)}`)), bar);
       })),
+      m.id === "trip" && mute(L("Tek başına yazılan “tamam”, “neyse”, “peki”, “iyi”, “sen bilirsin” gibi kısa mesajlar sayılır. Cümle içinde geçerse sayılmaz.", "Cuentan los mensajes que solo dicen “vale”, “nada” o algo parecido. Dentro de una frase no cuentan.", "Only messages that say nothing but “fine”, “ok”, “whatever” or the like are counted. Inside a sentence they don't count."), true),
       m.id === "slow" && mute(L("Ortalama cevap süresi. 8 saatten uzun aralar sayılmaz.", "Promedio de respuesta. No cuenta pausas de más de 8 horas.", "Average reply time. Gaps over 8 hours aren't counted."), true),
       btn(i + 1 === rounds.length ? L("Karneyi gör", "Ver boletín", "See the report card") : L("Sıradaki", "Siguiente", "Next"), () => guess(r, names, year, rounds, i + 1, right + ok), "main"),
     ], { mode: "chat" });
   };
   go(() => [
     h("div", { className: "top" }, h("span", {}, L("Tahmin et", "Adivina", "Guess")), h("span", {}, `\u2066${i + 1} / ${rounds.length}\u2069`)), progress(i / rounds.length),
-    h("h2", {}, P(m.q)), h("div", { className: "duo" }, names.map((n, w) => btn(n, () => reveal(w)))),
+    h("h2", {}, P(m.q)), mute(L("Kim olduğunu düşünüyorsan ismine dokun. Birlikteyseniz ortak karar verin.", "Toca el nombre de quien creas. Si están juntos, decidan entre los dos.", "Tap the name of who you think it is. If you're together, decide as a pair.")), h("div", { className: "duo" }, names.map((n, w) => btn(n, () => reveal(w)))),
   ], { mode: "chat" });
 }
 

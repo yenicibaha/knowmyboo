@@ -88,27 +88,12 @@ export function agreement(done, back) {
     const err = h("p", { className: "err", role: "alert" });
     const tick = h("input", { type: "checkbox", onchange: () => (err.textContent = "") });
     return [
-      stepBar(2), h("h1", {}, L("Önce bunu oku", "Primero lee esto", "Read this first")),
-      h("div", { className: "panel" }, h("h3", {}, L("Gizlilik sözleşmesi", "Acuerdo de privacidad", "Privacy agreement")),
-        h("ol", { className: "terms" }, L([
-          ["Verilerin tarafımızca işlenmez.", "Mesajların ve isimlerin bize ulaşmaz. Göremeyiz, kaydetmeyiz, kimseyle paylaşmayız."],
-          ["Analiz bu cihazda, yalnızca internet kapalıyken yapılır.", "Dosyayı kendi tarayıcın okur. Siteye yüklenmez, yapay zekâya gönderilmez."],
-          ["Sitede kopya kalmaz.", "Mesajlar, sonuç çıkınca internet hâlâ kapalıyken silinir. Sekmeyi kapattığında sonuç da silinir ve sitede hiçbir veri saklanmaz. İşin bitince önce sekmeyi kapat, sonra interneti aç."],
-          ["Karneyi yalnızca sen paylaşabilirsin.", "Sen paylaşmadıkça sonucu başka kimse göremez."],
-          ["Partnerine haber ver.", "Mesajların yarısı onun. Kutuyu işaretleyerek bu sohbetin bu cihazda sayılmasını kabul edersin."],
-        ], [
-          ["No tratamos tus datos.", "Tus mensajes y nombres no nos llegan. No los vemos, guardamos ni compartimos."],
-          ["El análisis se hace en este dispositivo y solo sin internet.", "Tu propio navegador lee el archivo. No se sube ni se envía a una IA."],
-          ["No queda copia en el sitio.", "Los mensajes se borran al salir el resultado, aún sin internet. Al cerrar la pestaña se borra también el resultado y el sitio no guarda ningún dato. Al terminar, primero cierra la pestaña y luego enciende internet."],
-          ["Solo tú puedes compartir el boletín.", "Si no lo compartes, nadie más ve el resultado."],
-          ["Avisa a tu pareja.", "La mitad de los mensajes es suya. Al marcar la casilla aceptas que este chat se cuente en este dispositivo."],
-        ], [
-          ["We do not process your data.", "Your messages and names never reach us. We can't see them, we don't store them and we don't share them."],
-          ["The analysis happens on this device, only with the internet off.", "Your own browser reads the file. It isn't uploaded to the site or sent to an AI."],
-          ["No copy stays on the site.", "Messages are erased when the result appears, while the internet is still off. When you close the tab, the result is erased too and the site keeps no data. When you're done, close the tab first, then turn the internet on."],
-          ["Only you can share the report card.", "Unless you share it, nobody else can see the result."],
-          ["Let your partner know.", "Half of the messages are theirs. By ticking the box, you agree to this chat being counted on this device."],
-        ]).map(([t, d]) => h("li", {}, h("strong", {}, t), h("span", {}, d))))),
+      stepBar(2), h("h1", {}, L("Gizlilik sözleşmesi", "Acuerdo de privacidad", "Privacy agreement")),
+      h("ol", { className: "panel terms" }, [
+        L("Mesajların bize gelmez. Yalnızca bu cihazda, internet kapalıyken okunur.", "Tus mensajes no nos llegan. Solo se leen en este dispositivo y sin internet.", "Your messages never reach us. They are only read on this device, with the internet off."),
+        L("Hiçbir mesajı kaydetmeyiz. Sekmeyi kapatınca sonuç da silinir.", "No guardamos ningún mensaje. Al cerrar la pestaña se borra también el resultado.", "We don't save any messages. When you close the tab, the result is erased too."),
+        L("Mesajların yarısı partnerinin. Ona haber ver.", "La mitad de los mensajes es de tu pareja. Avísale.", "Half of the messages are your partner's. Let them know."),
+      ].map((t) => h("li", {}, t))),
       h("label", { className: "check panel" }, tick, h("span", {}, L("Okudum, kabul ediyorum.", "Lo he leído y acepto.", "I have read this and I agree."))), err,
       stack(btn(L("Devam et", "Continuar", "Continue"), () => {
         if (!tick.checked) { err.textContent = L("Devam etmek için kutuyu işaretle.", "Marca la casilla para continuar.", "Tick the box to continue."); tick.focus(); return; }
