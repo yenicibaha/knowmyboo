@@ -1,7 +1,7 @@
 import { COUNTS, cleanCustom, cleanName, coupleType, decodeLink, encodeLink, fill, hits, questions, score, verdict } from "./core.js";
 import { DARES, MODES } from "./content.js";
 import { Room } from "./live.js";
-import { $, BG, afterTap, L, P, btn, glyph, go, h, mute, pctText, progress, refresh, save, sendLink, shareCard, stack, toast, venn, who } from "./ui.js";
+import { $, BG, afterTap, L, P, btn, glyph, go, h, lang, mute, pctText, progress, refresh, save, sendLink, shareCard, stack, toast, venn, who } from "./ui.js";
 
 // Anonymous event counter: sends only a fixed word, never names, answers or modes.
 const count = (event) => navigator.sendBeacon?.(`/c/${event}`);
@@ -49,7 +49,7 @@ function home() {
         h("ul", { className: "list" }, past.map((r) => h("li", { className: "row" }, h("span", {}, `${cleanName(r.a)} + ${cleanName(r.b)}, ${modeOf(r.m) ? P(modeOf(r.m).name) : ""}`), h("b", {}, pctText(Number(r.pct) || 0))))),
         btn(L("Hepsini sil", "Borrar todo", "Delete all"), () => { store.set("past", []); refresh(); }, "ghost"), mute(L("Yalnızca bu telefonda duruyor.", "Solo se guardan en este móvil.", "Stored only on this phone."), true)),
       h("footer", {}, mute(L("Üyelik yok. Cevaplarınızı saklamıyoruz, yalnızca kaç kez oynandığını anonim olarak sayıyoruz.", "Sin registro. No guardamos sus respuestas, solo contamos partidas de forma anónima.", "No sign-up. We don't keep your answers, we only count games anonymously."), true),
-        h("a", { href: L("/gizlilik", "/privacy", "/privacy") }, L("Gizlilik ve kullanım", "Privacidad y uso (en inglés)", "Privacy and use"))),
+        h("a", { href: L("/gizlilik", "/privacy", "/privacy") }, L("Gizlilik ve kullanım", "Privacidad y uso (en inglés)", "Privacy and use") + (["tr", "en", "es"].includes(lang) ? "" : " (English)"))),
     ];
   }, { wide: true });
 }
@@ -146,7 +146,7 @@ function quiz(d, seat, guess, done, mine = [], theirs = []) {
   const me = seat ? d.b : d.a, other = seat ? d.a : d.b;
   let locked = false;
   go(() => [
-    h("div", { className: "top" }, h("span", { className: seat ? "dot b" : "dot" }, ` ${me}`), h("span", {}, `${i + 1} / ${qs.length}`)),
+    h("div", { className: "top" }, h("span", { className: seat ? "dot b" : "dot" }, ` ${me}`), h("span", {}, `\u2066${i + 1} / ${qs.length}\u2069`)),
     progress((i + (second ? 0.5 : 0)) / qs.length),
     guess && stepLabel(second ? "guess" : "own", other),
     second && h("p", { className: "ask" }, fill(P(qs[i].q), d.a, d.b)),
@@ -281,7 +281,7 @@ function drawRoom(r) {
     // received for a moment, and the guess looks different, so nobody thinks the first tap was lost.
     const first = r.half?.spot === spot && mine === undefined ? r.half : null, half = first && !first.fresh ? first.n : null, marked = mine ?? (first?.fresh ? first.n : undefined);
     return [
-      h("div", { className: "top" }, h("span", {}, P(modeOf(game.m).name)), h("span", {}, `${s.q + 1} / ${qs.length}`)),
+      h("div", { className: "top" }, h("span", {}, P(modeOf(game.m).name)), h("span", {}, `\u2066${s.q + 1} / ${qs.length}\u2069`)),
       progress(s.q / qs.length), h("div", { className: "seats" }, seat(0), seat(1)),
       away && h("p", { className: "note small" }, L("Partnerin şu an bağlı değil. Dönünce kaldığınız yerden devam edersiniz.", "Tu pareja no está conectada. Seguirán donde quedaron.", "Your partner isn't connected right now. You'll carry on from here when they're back.")),
       game.guess && !both && stepLabel(marked === undefined ? (half === null ? "own" : "guess") : mine === undefined ? "got" : "wait", names[you]),
@@ -357,16 +357,16 @@ function result(d) {
   const pct = score(d.x, d.y), v = verdict(pct), qs = questions(d), T = (i, n) => fill(P(qs[i].o[n]), d.a, d.b), name = P(modeOf(d.m).name);
   const kA = d.p ? hits(d.p, d.y) : 0, kB = d.r ? hits(d.r, d.x) : 0, know = Math.round(((kA + kB) / (2 * qs.length)) * 100), type = d.p && coupleType(pct, know);
   const loser = !d.p || kA === kB ? L("İkiniz birden:", "Los dos:", "Both of you:") : `${kA < kB ? d.a : d.b}:`, dare = DARES[(d.s ?? 0) % DARES.length];
-  let all = false, reading = fortune(d, pct), readIn = L(0, 1, 2), first = true, box;
+  let all = false, reading = fortune(d, pct), readIn = lang, first = true, box;
   const view = () => {
     const from = first ? 0.05 : undefined; first = false;
-    if (readIn !== L(0, 1, 2)) { readIn = L(0, 1, 2); reading = fortune(d, pct); }
+    if (readIn !== lang) { readIn = lang; reading = fortune(d, pct); }
     const text = h("p", {}, reading);
     const items = qs.map((q, i) => ({ i, same: d.x[i] === d.y[i] })).filter((x) => all || !x.same);
     const diffs = d.x.filter((x, i) => x !== d.y[i]).length;
     const tab = (label, value) => h("button", { type: "button", ariaPressed: String(all === value), onclick: () => { all = value; const y = scrollY; refresh(); scrollTo(0, y); } }, label);
-    const meter = (n, who, cls) => { const i = h("i"); i.style.width = `${Math.max(4, (n / qs.length) * 100)}%`; return h("div", {}, h("span", {}, h("span", {}, who), h("span", {}, `${n} / ${qs.length}`)), i); };
-    const rows = d.p ? [[L(`${d.a} bildi`, `${d.a} acertó`, `${d.a} got right`), `${kA} / ${qs.length}`], [L(`${d.b} bildi`, `${d.b} acertó`, `${d.b} got right`), `${kB} / ${qs.length}`], [L("Çift tipi", "Tipo de pareja", "Couple type"), P(type.name)]] : [];
+    const meter = (n, who, cls) => { const i = h("i"); i.style.width = `${Math.max(4, (n / qs.length) * 100)}%`; return h("div", {}, h("span", {}, h("span", {}, who), h("span", {}, `\u2066${n} / ${qs.length}\u2069`)), i); };
+    const rows = d.p ? [[L(`${d.a} bildi`, `${d.a} acertó`, `${d.a} got right`), `\u2066${kA} / ${qs.length}\u2069`], [L(`${d.b} bildi`, `${d.b} acertó`, `${d.b} got right`), `\u2066${kB} / ${qs.length}\u2069`], [L("Çift tipi", "Tipo de pareja", "Couple type"), P(type.name)]] : [];
     return [
       venn(pctText(pct), pct / 100, from), who(d.a, d.b),
       h("div", { className: "center" }, h("h1", {}, P(v.grade)), h("p", {}, P(v.line)), mute(L(`${qs.length} soruda ${qs.length - diffs} aynı cevap`, `${qs.length - diffs} de ${qs.length} iguales`, `${qs.length - diffs} matching answers out of ${qs.length}`), true)),

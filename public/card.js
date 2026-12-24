@@ -8,8 +8,9 @@ function fit(c, text, max, size, weight = 800) {
 }
 function wrap(c, text, max) {
   const lines = [""];
-  for (const w of text.split(" ")) {
-    const next = (lines.at(-1) + " " + w).trim();
+  // Chinese has no spaces, so it can break after any character.
+  for (const w of text.match(/[\u3000-\u9fff\uff00-\uffef]|[^\s\u3000-\u9fff\uff00-\uffef]+\s*|\s+/g) || []) {
+    const next = lines.at(-1) + w;
     if (c.measureText(next).width > max && lines.at(-1)) lines.push(w); else lines[lines.length - 1] = next;
   }
   return lines;
@@ -27,7 +28,9 @@ function circles(r, overlap, dark) {
 
 export function drawCard({ title, names, big, overlap, grade, line, rows = [], host, ask, bg, dark }) {
   const el = document.createElement("canvas"); el.width = 1080; el.height = 1920;
+  const rtl = document.documentElement.dir === "rtl";
   const c = el.getContext("2d"), ink = dark ? "#fff" : INK, r = rows.length ? 205 : 290, top = rows.length ? 320 : 440;
+  c.direction = rtl ? "rtl" : "ltr";
   c.fillStyle = bg; c.fillRect(0, 0, 1080, 1920);
   c.textAlign = "center"; c.fillStyle = ink;
   fit(c, title, 900, 68); c.fillText(title, 540, 220);
@@ -43,14 +46,15 @@ export function drawCard({ title, names, big, overlap, grade, line, rows = [], h
   });
   c.textAlign = "center"; c.fillStyle = ink;
   y += rows.length ? 95 : 180; fit(c, grade, 900, rows.length ? 54 : 84, 900); c.fillText(grade, 540, y);
-  c.font = `650 ${rows.length ? 42 : 50}px ${FONT}`;
+  let size = rows.length ? 42 : 50;
+  do c.font = `650 ${size}px ${FONT}`; while (wrap(c, line, 860).length > 2 && (size -= 2) > 24);
   wrap(c, line, 860).slice(0, 2).forEach((l) => { y += 62; c.fillText(l, 540, y); });
 
   y += 60;
   rows.slice(0, 5).forEach(([k, v]) => {
     c.fillStyle = "#fff"; c.beginPath(); c.roundRect(90, y, 900, 92, 26); c.fill();
-    c.fillStyle = INK; c.textAlign = "left"; fit(c, k, 470, 36, 600); c.fillText(k, 130, y + 59);
-    c.textAlign = "right"; fit(c, v, 350, 40, 800); c.fillText(v, 950, y + 60);
+    c.fillStyle = INK; c.textAlign = rtl ? "right" : "left"; fit(c, k, 470, 36, 600); c.fillText(k, rtl ? 950 : 130, y + 59);
+    c.textAlign = rtl ? "left" : "right"; fit(c, v, 350, 40, 800); c.fillText(v, rtl ? 130 : 950, y + 60);
     y += 106;
   });
   c.textAlign = "center"; c.fillStyle = ink; fit(c, ask, 900, 48); c.fillText(ask, 540, 1745);

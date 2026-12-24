@@ -156,6 +156,30 @@ const tests = {
     const [en, tr] = [await p.js("return [...document.querySelectorAll('main h2,main li')].length+' '+document.documentElement.lang+' '+document.body.innerText"), await (await p.open(base + "/gizlilik"), p.js("return [...document.querySelectorAll('main h2,main li')].length"))];
     assert.equal(parseInt(en), tr, "both privacy pages must have the same points"); assert.match(en, /^\d+ en [\s\S]*Privacy and use/); assert.doesNotMatch(en, /__|undefined/); return p;
   },
+  async "eight more languages: every screen translated, fits 320 px, right-to-left, offline switch"() {
+    const pages = await Promise.all(["zh", "hi", "ar", "fr", "bn", "pt", "ru", "ur"].map(async (id) => {
+      const d = (await import(`../public/i18n/${id}.js`)).default, p = await b.page({ lang: id, width: 320, height: 700 }), k = (en) => `K(${JSON.stringify(d[en])});`;
+      const clean = async (at) => {
+        const [left, over, texts] = await p.js("const w=document.createTreeWalker(document.querySelector('#app'),4),t=[];while(w.nextNode())t.push(w.currentNode.data);return [document.documentElement.dir,document.documentElement.scrollWidth>innerWidth||[...document.querySelectorAll('main *')].some(e=>{const r=e.getBoundingClientRect();return !e.closest('svg,.venn,.sr')&&r.width&&(r.left<-1||r.right>innerWidth+1)}),t]");
+        assert.equal(left, ["ar", "ur"].includes(id) ? "rtl" : "ltr"); assert.ok(!over, `${id} ${at} overflows`);
+        for (const t of texts) { assert.ok(!(Object.hasOwn(d, t) && d[t] !== t), `${id} ${at}: not translated: ${t}`); assert.doesNotMatch(t, /undefined|\{\w\}|[ğış]/, `${id} ${at}: ${t}`); if (!["fr", "pt"].includes(id)) assert.doesNotMatch(t, /[a-z]{3,} [a-z]{2,} [a-z]{2,}/i, `${id} ${at}: ${t}`); }
+      };
+      await p.open(base); await clean("home"); await snap(p, `${id}-home`); await p.js("document.getElementById('lang').click()"); assert.equal(await p.js("return document.querySelectorAll('.langs button').length"), 11); await snap(p, `${id}-menu`); await p.js("document.getElementById('sheet').close()");
+      for (const m of ["Report Card 2026", "2026 Report Card", "Daily Life", "Future and Money"].filter((x) => d[x])) {
+        await p.open(base); await p.js(k(m)); await clean(m); await p.js(k("Take turns on one phone") + "['Ann','Bob'].forEach((v,i)=>{const e=document.querySelectorAll('main input[type=text]')[i];e.value=v;e.dispatchEvent(new Event('input'))});" + k("Start")); await clean(m + " question");
+      }
+      await snap(p, `${id}-question`);
+      const turn = `let n=0;while(document.querySelector('.opt')){document.querySelectorAll('.opt')[n++%2].click();await W(n%2?760:260)}`;
+      await p.js(turn); await clean("pass"); await p.js(k("I have the phone, start") + turn.replace("n++%2", "n++%3%2") + "await W(1100)"); await clean("result"); assert.match(await p.js("return T()"), /\u2066\d+ \/ \d+\u2069/); await snap(p, `${id}-result`);
+      if (process.env.SHOTS) { await p.js(k("Share the card") + "await U(()=>window.shared)"); writeFileSync(join(process.env.SHOTS, `${id}-card.png`), Buffer.from(await p.js("return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(shared.files[0])})"), "base64")); }
+      await p.open(base + "/whatsapp"); await clean("chat"); await snap(p, `${id}-wa`); await p.js(k("I have my file, go to the agreement")); await clean("agreement"); await p.js("document.querySelector('main input[type=checkbox]').click();" + k("Continue")); await clean("internet"); await snap(p, `${id}-net`);
+      await p.open(base + "/whatsapp"); await p.js(k("Try a sample chat") + "await U(()=>document.querySelectorAll('main input[type=text]').length===2)"); await clean("names"); await p.js("document.querySelector('main .main').click();await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('fieldset'))b?.click();return document.querySelector('fieldset')})"); await clean("chat result"); await snap(p, `${id}-wa-result`);
+      return p;
+    }));
+    const p = pages[0]; await p.open(base + "/whatsapp"); await p.cdp("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+    await p.js("document.getElementById('lang').click();K('Русский');await U(()=>document.getElementById('toast').innerText)"); assert.equal(await p.js("return document.documentElement.lang"), "zh");
+    p.errors.push(...pages.slice(1).flatMap((x) => x.errors)); return p;
+  },
   async "Spanish, music, privacy page, narrow and wide screens"() {
     const p = await b.page({ lang: "es", width: 320, height: 640 }); await p.open(base); assert.match(await p.js("return T()"), /iguales somos/);
     for (const [path, w] of [["/", 320], ["/whatsapp", 320], ["/gizlilik", 320], ["/privacy", 320]]) { await p.open(base + path); assert.ok(await p.js("return document.documentElement.scrollWidth<=innerWidth"), `${path} overflows at ${w}`); }

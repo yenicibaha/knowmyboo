@@ -1,8 +1,9 @@
 # Yüzde Kaç Biz?
 
-Couples quiz with eight modes (one self-written), a guessing round, live two-phone rooms, Turkish, English and Spanish, and an in-browser WhatsApp chat report. No database, no dependencies.
+Couples quiz with eight modes (one self-written), a guessing round, live two-phone rooms, eleven languages, and an in-browser WhatsApp chat report. No database, no dependencies.
 
-- `public/content.js`: modes, questions and dares as `[Turkish, Spanish]` pairs
+- `public/content.js`: modes, questions and dares as `[Turkish, Spanish, English]` texts
+- `public/i18n/<code>.js`: the other eight languages, keyed by the English text and loaded only when chosen. A changed English text needs the same key in each file; `test/i18n.test.js` lists what is missing
 - `public/core.js`: game state, draws, links, scoring
 - `public/app.js`, `ui.js`, `card.js`, `music.js`: interface, share card, generated music
 - `public/live.js`, `server/rooms.js`: live rooms, see SECURITY.md

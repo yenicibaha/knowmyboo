@@ -6,17 +6,45 @@ export const $ = (id) => document.getElementById(id);
 const app = $("app"), toastEl = $("toast"), sheet = $("sheet");
 export const BG = { karne: "#ffd84d", duel: "#bdeeea", newyear: "#ffe0b8", daily: "#bfebcf", love: "#ffc3d3", travel: "#b5e1ff", future: "#dccfff", custom: "#e9e4f5", chat: "#d9f26e" };
 
-export const LANGS = { tr: "Türkçe", en: "English", es: "Español" };
+export const LANGS = { tr: "Türkçe", en: "English", es: "Español", zh: "中文", hi: "हिन्दी", ar: "العربية", fr: "Français", bn: "বাংলা", pt: "Português", ru: "Русский", ur: "اردو" };
+const BUILT_IN = ["tr", "en", "es"], RTL = ["ar", "ur"];
 // Many people in Turkey keep their phone in English, so the time zone counts too.
 function firstLanguage() {
   const own = navigator.language.slice(0, 2);
-  if (own === "es" || own === "tr") return own;
+  if (own !== "en" && Object.hasOwn(LANGS, own)) return own;
   return Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Istanbul" ? "tr" : "en";
 }
-export let lang = firstLanguage();
-try { const saved = localStorage.getItem("lang"); if (Object.hasOwn(LANGS, saved)) lang = saved; } catch { /* storage blocked */ }
+let first = firstLanguage(), choice = 0;
+try { const saved = localStorage.getItem("lang"); if (Object.hasOwn(LANGS, saved)) first = saved; } catch { /* storage blocked */ }
+export let lang = BUILT_IN.includes(first) ? first : "en"; // English until the chosen file has arrived
 // Couples write their own questions in one language, so a missing translation falls back to the first text.
-export const L = (tr, es, en = tr) => ({ tr, es, en })[lang];
+export const L = (tr, es, en) => {
+  if (lang === "tr" || en === undefined) return lang === "es" && es !== undefined ? es : tr;
+  return lang === "es" ? es : lang === "en" ? en : translate(en);
+};
+
+// The other languages live in i18n/<code>.js, keyed by the English text, and load only when chosen.
+let words = {}, patterns = [];
+function translate(en) {
+  if (Array.isArray(en)) return en.map(translate);
+  if (typeof en !== "string") return en;
+  if (Object.hasOwn(words, en)) return words[en];
+  for (const [re, order, to] of patterns) {
+    const m = re.exec(en);
+    if (m) return to.replace(/\{(\d)\}/g, (_, n) => m[order.indexOf(n) + 1]);
+  }
+  return en;
+}
+async function load(id) {
+  if (!BUILT_IN.includes(id)) {
+    const next = (await import(`./i18n/${id}.js`)).default;
+    words = next;
+    // Longest fixed text first, so a short pattern never catches a longer sentence.
+    patterns = Object.entries(next).filter(([k]) => /\{\d\}/.test(k)).sort(([a], [b]) => b.length - a.length).map(([k, to]) => [
+      new RegExp(`^${k.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{\d\}/g, "([^]*?)")}$`), [...k.matchAll(/\{(\d)\}/g)].map((m) => m[1]), to]);
+  }
+  lang = id;
+}
 export const P = (pair) => L(...pair);
 export const num = (n) => n.toLocaleString(L("tr-TR", "es-ES", "en-GB"));
 export const pctText = (n) => L(`%${n}`, `${n}%`, `${n}%`);
@@ -116,6 +144,7 @@ export function save(blob, name) {
 
 function drawHeader() {
   document.documentElement.lang = lang;
+  document.documentElement.dir = RTL.includes(lang) ? "rtl" : "ltr";
   $("lang").textContent = lang.toUpperCase();
   $("lang").ariaLabel = `${L("Dil", "Idioma", "Language")}: ${LANGS[lang]}`;
   $("music").className = music.playing ? "tool on" : "tool";
@@ -123,8 +152,15 @@ function drawHeader() {
   $("music").replaceChildren(svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { d: "M9 18V6l11-2v12", fill: "none", stroke: "currentColor", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }), svg("circle", { cx: 6.5, cy: 18, r: 3, fill: "currentColor" }), svg("circle", { cx: 17.5, cy: 16, r: 3, fill: "currentColor" })));
 }
 $("lang").onclick = () => {
-  const choose = (id) => { lang = id; try { localStorage.setItem("lang", id); } catch { /* storage blocked */ } sheet.close(); drawHeader(); redraw(); };
-  sheet.replaceChildren(h("h3", {}, L("Dil", "Idioma", "Language")), stack(Object.entries(LANGS).map(([id, name]) => { const b = btn(name, () => choose(id), lang === id ? "main" : ""); b.lang = id; return b; })));
+  const choose = async (id) => {
+    const mine = ++choice;
+    sheet.close();
+    try { await load(id); } catch { if (mine === choice) toast(L("Bu dil indirilemedi. İnterneti açıp tekrar dene.", "No se pudo descargar el idioma. Activa internet e inténtalo de nuevo.", "This language couldn't be downloaded. Turn on the internet and try again.")); return; }
+    if (mine !== choice) return;
+    try { localStorage.setItem("lang", id); } catch { /* storage blocked */ }
+    drawHeader(); redraw();
+  };
+  sheet.replaceChildren(h("h3", {}, L("Dil", "Idioma", "Language")), h("div", { className: "stack langs" }, Object.entries(LANGS).map(([id, name]) => { const b = btn(name, () => choose(id), lang === id ? "main" : ""); b.lang = id; return b; })));
   sheet.showModal();
 };
 $("music").onclick = () => {
@@ -135,4 +171,10 @@ $("music").onclick = () => {
   sheet.showModal();
 };
 sheet.onclick = (e) => { if (e.target === sheet) sheet.close(); };
+// Not a top-level await: some Safari versions run importing modules too early with it.
+if (first !== lang) {
+  const mine = ++choice, show = () => { app.hidden = false; };
+  app.hidden = true; setTimeout(show, 2500);
+  load(first).then(() => { if (mine === choice) { drawHeader(); redraw(); } }, () => {}).finally(show);
+}
 drawHeader();

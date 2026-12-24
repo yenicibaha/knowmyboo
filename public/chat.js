@@ -5,23 +5,26 @@ export const YEAR = 2026;
 
 const MARKS = /[\u200e\u200f\u202a-\u202e\ufeff]/g;
 const DATE = String.raw`(\d{1,4})[./-](\d{1,2})[./-](\d{2,4})`;
-const HALF = String.raw`(?:(ÖÖ|ÖS|AM|PM|a\.?\s?m\.?|p\.?\s?m\.?)\s*)?`;
+const HALF = String.raw`(?:(ÖÖ|ÖS|AM|PM|凌晨|早上|上午|中午|下午|晚上|ص|م|पूर्वाह्न|अपराह्न|পূর্বাহ্ণ|অপরাহ্ণ|a\.?\s?m\.?|p\.?\s?m\.?)\s*)?`;
 const TIME = String.raw`${HALF}(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?\s*${HALF}`;
-const LINE = new RegExp(String.raw`^\[?${DATE},?\s+${TIME}(?:\]\s*|\s*[-–]\s+)(.*)$`, "i");
+const LINE = new RegExp(String.raw`^\[?${DATE}[,،]?\s+(?:à\s+)?${TIME}(?:\]\s*|\s*[-–]\s+)(.*)$`, "i");
 
-const MEDIA = /^<?(?:medya|görüntü|resim|fotoğraf|video|ses|çıkartma|gif|belge|kişi kartı|media|image|video note|audio|sticker|document|contact card)[^<>\n]{0,20}(?:dahil edilmedi|atlandı|omitted)>?$|^<?(?:multimedia|imagen|video|audio|sticker|gif|documento|tarjeta de contacto)[^<>\n]{0,20}omitid[oa]>?$/i;
-const DELETED = /^(?:bu mesaj silindi|bu mesajı sildiniz|this message was deleted|you deleted this message|se eliminó este mensaje|eliminaste este mensaje)\.?$/i;
-const SYSTEM = /uçtan uca şifreli|end-to-end encrypted|cifrad[oa]s de extremo a extremo|código de seguridad|llamada perdida|güvenlik kodu|security code|(?:sesli|görüntülü) arama|missed (?:voice|video) call|^(?:voice|video) call\b|^(?:llamada|videollamada)[ .]/i;
+const MEDIA = /^<?(?:medya|görüntü|resim|fotoğraf|video|ses|çıkartma|gif|belge|kişi kartı|media|image|video note|audio|sticker|document|contact card)[^<>\n]{0,20}(?:dahil edilmedi|atlandı|omitted)>?$|^<?(?:multimedia|imagen|video|audio|sticker|gif|documento|tarjeta de contacto)[^<>\n]{0,20}omitid[oa]>?$|^<[^<>\n]{3,40}>$/i; // Android wraps the media note in <> in every language
+const DELETED = /^(?:bu mesaj silindi|bu mesajı sildiniz|this message was deleted|you deleted this message|se eliminó este mensaje|eliminaste este mensaje|ce message a été supprimé|vous avez supprimé ce message|(?:esta )?mensagem (?:foi )?apagada|você apagou esta mensagem|(?:данное |это )?сообщение удалено|вы удалили (?:данное|это) сообщение|此(?:消息|訊息)已(?:被)?(?:删除|刪除)|[你您]已?(?:删除|刪除)了?[此这這][条條则則]?(?:消息|訊息)|تم حذف هذه الرسالة|(?:لقد )?حذفت هذه الرسالة|यह (?:मैसेज|संदेश) (?:डिलीट|हटा) .{0,20}|आपने यह (?:मैसेज|संदेश) .{0,20}|এই (?:মেসেজ|বার্তা)টি? মুছে .{0,20}|আপনি এই (?:মেসেজ|বার্তা)টি? মুছে .{0,20}|یہ (?:میسج|پیغام) .{0,15}(?:حذف|ڈیلیٹ) .{0,20}|آپ نے یہ (?:میسج|پیغام) (?:حذف|ڈیلیٹ) .{0,20})\.?$/i;
+const SYSTEM = /uçtan uca şifreli|chiffrés de bout en bout|criptografia de ponta a ponta|сквозным шифрованием|端到端加密|appel (?:vocal|vidéo) manqué|chamada de (?:voz|vídeo) perdida|пропущенный (?:аудио|видео)?звонок|未接(?:语音|視訊|视频|語音)|مكالمة (?:صوتية|فيديو) فائتة|end-to-end encrypted|cifrad[oa]s de extremo a extremo|código de seguridad|llamada perdida|güvenlik kodu|security code|(?:sesli|görüntülü) arama|missed (?:voice|video) call|^(?:voice|video) call\b|^(?:llamada|videollamada)[ .]/i;
 
 // iPhone puts U+200E before everything WhatsApp writes itself, in every language: calls, media, deletions, blocks.
 const OWN = /^\u200e?\[[^\]]{8,40}\] (?:[^:\n]|:(?! )){1,100}: \u200e/;
-const OMITTED = /omitted|dahil edilmedi|omitid[oa]|^<[^<>]{1,20}: ?[^<>]+>$|^(?:location|konum|ubicación):/i;
+const OMITTED = /omitted|dahil edilmedi|omitid[oa]|omis|absent|ocultad|oculto|пропущен|опущен|отсутству|省略|忽略|استبعاد|छोड़|বাদ|^<[^<>]{1,20}: ?[^<>]+>$|^(?:location|konum|ubicación):/i;
 const EDITED = /\s*<[^<>]{0,40}(?:edited|düzenlendi|editó|editado)[^<>]{0,10}>$/i;
+
+// Arabic, Persian, Hindi and Bengali phones can write the date with their own digits.
+const latinDigits = (s) => s.replace(/[٠-٩۰-۹०-९০-৯]/g, (d) => String((d.charCodeAt(0) - (d < "۰" ? 0x660 : d < "०" ? 0x6f0 : d < "০" ? 0x966 : 0x9e6))));
 
 export function parseChat(text) {
   const raw = [];
   for (const source of text.split(/\r?\n/)) {
-    const line = source.replace(MARKS, "").replace(/[\u202f\u00a0]/g, " ");
+    const line = source.replace(MARKS, "").replace(/[\u202f\u00a0]/g, " ").replace(/^.{0,40}/, latinDigits);
     const m = LINE.exec(line);
     if (!m) {
       if (raw.length) raw[raw.length - 1].body += "\n" + line;
@@ -44,7 +47,7 @@ export function parseChat(text) {
     else if (monthFirst) [p, q] = [q, p];
     if (y < 100) y += 2000;
     let h = r.h;
-    if (r.half) h = (h % 12) + (/^(?:ÖS|p)/i.test(r.half) ? 12 : 0);
+    if (r.half) h = (h % 12) + (/^(?:ÖS|p|中午|下午|晚上|م|अ|অ)/i.test(r.half) ? 12 : 0);
     const t = new Date(y, q - 1, p, h, r.min).getTime();
     if (Number.isNaN(t)) continue;
     const kind = DELETED.test(body) ? "deleted" : MEDIA.test(body) || (r.own && OMITTED.test(body)) ? "media" : "text";
@@ -67,19 +70,35 @@ const lower = (s) => s.toLocaleLowerCase("tr");
 const TRIP = new Set(["tamam", "neyse", "peki", "iyi", "tmm", "ok", "sen bilirsin", "fark etmez", "farketmez",
   "yok bir şey", "yok bi şey", "yok bişey", "bir şey yok", "bi şey yok", "boşver", "boş ver", "hıhı",
   "fine", "k", "okay", "whatever", "nothing", "never mind", "nevermind", "nvm", "it's fine", "i'm fine", "im fine", "if you say so", "do what you want",
-  "vale", "nada", "da igual", "como quieras", "no pasa nada", "no importa"]);
-const SORRY = /özür dile|özür|pardon|kusura bakma|affet|perdón|perdona|lo siento|disculpa|\bsorry\b|apologi[sz]e|forgive me/;
-const LOVE = /seni (?:çok )?seviyorum|aşkım|sevgilim|canım|bebeğim|hayatım|te quiero|te amo|mi amor|cariño|mi vida|love you|my love|\bbabe\b|\bbaby\b|\bdarling\b|\bhoney\b|sweetheart/;
-const LAUGH = /(?:[ah]{4,}|(?:ha){2,}|(?:ja){2,}|(?:sj){2,}|[asdfghjklş]{7,}|\blo+l\b|\blmao\b|😂|🤣)/;
+  "vale", "nada", "da igual", "como quieras", "no pasa nada", "no importa",
+  "d'accord", "rien", "comme tu veux", "laisse tomber", "peu importe", "tá", "ta bom", "tá bom", "tanto faz", "deixa", "você que sabe",
+  "ок", "ладно", "ничего", "как хочешь", "неважно", "забей", "всё нормально", "随便", "没事", "哦", "好吧", "算了", "你决定",
+  "تمام", "طيب", "لا شيء", "ولا شي", "عادي", "براحتك", "كما تريد", "ठीक है", "कुछ नहीं", "रहने दो", "जैसी तुम्हारी मर्ज़ी", "theek hai", "kuch nahi", "kuch nahin", "rehne do",
+  "ঠিক আছে", "কিছু না", "থাক", "বাদ দাও", "তোমার ইচ্ছা", "ٹھیک ہے", "کچھ نہیں", "رہنے دو", "چھوڑو", "جیسے تمہاری مرضی"]);
+const SORRY = /özür dile|özür|pardon|kusura bakma|affet|perdón|perdona|lo siento|disculpa|\bsorry\b|apologi[sz]e|forgive me|désolée?|pardonne|excuse-moi|desculp|me perdoa|foi mal|прости|извини|对不起|抱歉|آسف|سامحني|माफ़|माफ|सॉरी|ক্ষমা|সরি|দুঃখিত|معاف|سوری/;
+const LOVE = /seni (?:çok )?seviyorum|aşkım|sevgilim|canım|bebeğim|hayatım|te quiero|te amo|mi amor|cariño|mi vida|love you|my love|\bbabe\b|\bbaby\b|\bdarling\b|\bhoney\b|sweetheart|je t'aime|mon amour|mon c(?:œ|oe)ur|\bchérie?\b|meu amor|amo você|minha vida|люблю тебя|любимая|любимый|любовь моя|родная|родной|爱你|亲爱的|宝贝|老公|老婆|أحبك|احبك|حبيبي|حبيبتي|حياتي|प्यार करत|जान(?=$|[\s,.!?।])|मेरी जान|जानू|ভালোবাসি|জান(?=$|[\s,.!?])|সোনা|جانو|میری جان|پیار کرت|محبت کرت/;
+const LAUGH = /(?:[ah]{4,}|(?:ha){2,}|(?:ja){2,}|(?:sj){2,}|[asdfghjklş]{7,}|\blo+l\b|\blmao\b|\bmdr+\b|\bptdr\b|k{3,}|(?:rs){2,}|(?:ха){2,}|(?:ах){2,}|(?:хе){2,}|哈{2,}|嘻{2,}|ه{3,}|ہ{3,}|(?:ہا){2,}|(?:हा){2,}|(?:হা){2,}|😂|🤣)/;
 const EMOJI = /\p{Extended_Pictographic}(?:\ufe0f|\p{Emoji_Modifier}|\u200d\p{Extended_Pictographic})*/gu;
 const STOP = new Set(("ama ben sen biz siz bir bi bu şu o da de ki mi mı mu mü ne ve ile için çok daha var yok gibi evet hayır " +
   "tamam şey sonra şimdi bana sana beni seni benim senin olur oldu olsun neden nasıl kadar diye değil ya yani işte hiç her " +
   "https http www com medya dahil edilmedi mesaj düzenlendi " +
   "que qué los las una uno con por para pero como cómo más muy del este esta eso todo sin sus sí tú mis les nos hay fue ser estoy está " +
-  "the and you that this for are was but not have has had with your what just can will its don all get got from they she him his our out now how when why who did about there then than been were would could should okay yes yeah too some them omitted deleted message edited").split(" "));
+  "the and you that this for are was but not have has had with your what just can will its don all get got from they she him his our out now how when why who did about there then than been were would could should okay yes yeah too some them omitted deleted message edited " +
+  "les des une est pas que qui pour dans sur avec mais tout plus moi toi ça suis était sont vous nous elle médias omis " +
+  "não uma mas você com isso tem foi vou são meu minha seu sua dos das está mídia oculta " +
+  "что это как так все уже или мне меня тебя тебе она они его для нет если когда где было был была будет ещё еще тоже только там тут " +
+  "我们 你们 他们 这个 那个 什么 怎么 没有 就是 可以 不是 一个 现在 自己 " +
+  "هذا هذه على إلى الى التي الذي كان مع من عن في انا أنا انت أنت بس هو هي شو ايش كيف " +
+  "है हैं था थी थे को से का की के में पर और यह वह मैं तुम हम नहीं क्या भी तो हो कर रहा रही hai nahi kya mein aur bhi toh " +
+  "আমি তুমি আমার তোমার এটা কিন্তু হবে আছে নেই কেন করে এবং না " +
+  "ہے ہیں تھا تھی میں اور نہیں کیا بھی ہوں تم ہم یہ وہ سے کو کا کی کے").split(" "));
 
 // Turkish lower-casing turns "I'm fine" into "ı'm fine", so English phrases are matched with a plain i as well.
-const isTrip = (s) => { const t = s.replace(/[.…!,]+$/g, "").replace(/’/g, "'").trim(); return TRIP.has(t) || TRIP.has(t.replace(/ı/g, "i")); };
+const isTrip = (s) => { const t = s.replace(/[.…!,。！，।۔،]+$/g, "").replace(/’/g, "'").trim(); return TRIP.has(t) || TRIP.has(t.replace(/ı/g, "i")); };
+
+// Chinese is written without spaces, so the browser's own word splitter finds the words.
+const HAN = /\p{Script=Han}/u, cutter = Intl.Segmenter && new Intl.Segmenter("zh", { granularity: "word" });
+const split = (w) => (HAN.test(w) ? (cutter ? [...cutter.segment(w)].map((x) => x.segment).filter((x) => x.length > 1) : []) : w.length > 2 ? [w] : []);
 
 // The median is 0 or 1 minute for most couples, so it says nothing. The mean of same-day replies does.
 const mean = (v) => (v.length ? v.reduce((x, y) => x + y, 0) / v.length : 0);
@@ -103,7 +122,7 @@ export function analyze(all, pair, year = null) {
   const zero = () => [0, 0];
   const v = Object.fromEntries(METRICS.map((m) => [m.id, zero()]));
   const gaps = [[], []], emoji = new Map(), words = new Map(), days = new Set();
-  const nameWords = new Set(pair.flatMap((n) => lower(n).match(/\p{L}+/gu) || []));
+  const nameWords = new Set(pair.flatMap((n) => lower(n).match(/[\p{L}\p{M}]+/gu) || []));
   let prev = null, morningDay = null, silence = { ms: 0, breaker: null };
 
   for (const m of msgs) {
@@ -127,7 +146,7 @@ export function analyze(all, pair, year = null) {
     if (LOVE.test(s)) v.love[i]++;
     if (LAUGH.test(s)) v.laugh[i]++;
     for (const e of m.body.slice(0, 4000).match(EMOJI) || []) emoji.set(e, (emoji.get(e) || 0) + 1);
-    for (const w of s.replace(/https?:\S+/g, "").match(/\p{L}{3,}/gu) || [])
+    for (const w of s.replace(/https?:\S+/g, "").match(/[\p{L}\p{M}]{2,}/gu)?.flatMap(split) || [])
       if (!STOP.has(w) && !nameWords.has(w)) words.set(w, (words.get(w) || 0) + 1);
   }
   v.slow = gaps.map((g) => Math.round(mean(g)));
@@ -202,16 +221,16 @@ export const looksLikePhone = (name) => (name.match(/\d/g) || []).length >= 7;
 // ---------------------------------------------------------------- Demo chat
 
 export function demoChat(lang) {
-  const say = lang === "en" ? [
-    ["Mert", "good morning my love ☀️"], ["Ece", "morning babe"], ["Mert", "what are we doing today"], ["Ece", "whatever"],
-    ["Mert", "shall we get coffee"], ["Ece", "fine."], ["Mert", "did something happen"], ["Ece", "nothing"],
-    ["Mert", "I'm sorry 😅"], ["Ece", "never mind"], ["Mert", "really sorry"], ["Ece", "hahaha just kidding 😂"],
-    ["Mert", "coffee is on me 😂"], ["Ece", "I love you 😂"], ["Ece", "This message was deleted"],
-  ] : [
+  const say = lang === "tr" ? [
     ["Mert", "günaydın aşkım ☀️"], ["Ece", "günaydın canım"], ["Mert", "bugün ne yapıyoruz"], ["Ece", "fark etmez"],
     ["Mert", "kahve içelim mi"], ["Ece", "tamam."], ["Mert", "bir şey mi oldu"], ["Ece", "yok bir şey"],
     ["Mert", "özür dilerim 😅"], ["Ece", "neyse"], ["Mert", "pardon ya gerçekten"], ["Ece", "ahahaha şaka yaptım 😂"],
     ["Mert", "kahve ısmarlıyorum 😂"], ["Ece", "seni seviyorum 😂"], ["Ece", "Bu mesaj silindi"],
+  ] : [
+    ["Mert", "good morning my love ☀️"], ["Ece", "morning babe"], ["Mert", "what are we doing today"], ["Ece", "whatever"],
+    ["Mert", "shall we get coffee"], ["Ece", "fine."], ["Mert", "did something happen"], ["Ece", "nothing"],
+    ["Mert", "I'm sorry 😅"], ["Ece", "never mind"], ["Mert", "really sorry"], ["Ece", "hahaha just kidding 😂"],
+    ["Mert", "coffee is on me 😂"], ["Ece", "I love you 😂"], ["Ece", "This message was deleted"],
   ];
   const lines = [], two = (n) => String(n).padStart(2, "0");
   for (let d = 0; d < 330; d++) {

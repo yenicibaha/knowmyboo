@@ -256,7 +256,7 @@ function guess(r, names, year, rounds, i, right) {
     ], { mode: "chat" });
   };
   go(() => [
-    h("div", { className: "top" }, h("span", {}, L("Tahmin et", "Adivina", "Guess")), h("span", {}, `${i + 1} / ${rounds.length}`)), progress(i / rounds.length),
+    h("div", { className: "top" }, h("span", {}, L("Tahmin et", "Adivina", "Guess")), h("span", {}, `\u2066${i + 1} / ${rounds.length}\u2069`)), progress(i / rounds.length),
     h("h2", {}, P(m.q)), h("div", { className: "duo" }, names.map((n, w) => btn(n, () => reveal(w)))),
   ], { mode: "chat" });
 }
@@ -274,7 +274,7 @@ function result(r, names, year, total, right) {
       r.emoji && { id: word - 1, k: L("En çok emoji", "Emoji favorito", "Top emoji"), v: r.emoji, d: L("İkinizin toplamında", "Entre los dos", "Both of you together") },
       r.word && { id: word, k: L("En çok kelime", "Palabra favorita", "Top word"), v: r.word, d: L("Mesajlarınızdan geldiği için kartta kapalı başlar", "Sale de sus mensajes, por eso empieza oculta en la tarjeta", "It comes from your messages, so it starts hidden on the card") },
     ].filter(Boolean);
-    const line = total ? L(`${total} tahminden ${right} doğru. ${pct >= 80 ? "Birbirinizi ezberlemişsiniz." : pct >= 50 ? "Fena değil, ama şaşırdın." : "Hangi ilişkiyi anlatıyordun?"}`, `${right} de ${total} aciertos. ${pct >= 80 ? "Se conocen de memoria." : pct >= 50 ? "Nada mal, con sorpresas." : "¿De qué relación hablabas?"}`, `${right} right out of ${total} guesses. ${pct >= 80 ? "You know each other by heart." : pct >= 50 ? "Not bad, but there were surprises." : "Which relationship were you describing?"}`) : L("Her konuda berabere kaldınız.", "Empate en todo.", "You tied on everything.");
+    const line = total ? L(`${total} tahminden ${right} doğru. ${pct >= 80 ? "Birbirinizi ezberlemişsiniz." : pct >= 50 ? "Fena değil, ama şaşırdın." : "Hangi ilişkiyi anlatıyordun?"}`, `${right} de ${total} aciertos. ${pct >= 80 ? "Se conocen de memoria." : pct >= 50 ? "Nada mal, con sorpresas." : "¿De qué relación hablabas?"}`, `${right} right out of ${total} guesses. ${pct >= 80 ? L("", "", "You know each other by heart.") : pct >= 50 ? L("", "", "Not bad, but there were surprises.") : L("", "", "Which relationship were you describing?")}`) : L("Her konuda berabere kaldınız.", "Empate en todo.", "You tied on everything.");
     const title = year ? L(`${year} WhatsApp Karnesi`, `Boletín WhatsApp ${year}`, `${year} WhatsApp Report Card`) : L("WhatsApp Karnesi", "Boletín WhatsApp", "WhatsApp Report Card");
     const from = first ? 0 : undefined; first = false;
     const share = () => shareCard({ title, names, big: num(r.total), overlap: 0.45, grade: L("mesaj yazdık", "mensajes", "messages written"), line, ask: L("Sizinki ne diyor?", "¿Y el suyo?", "What does yours say?"), bg: BG.chat, rows: facts.filter((f) => on.has(f.id)).map((f) => [f.k, f.v]) });
