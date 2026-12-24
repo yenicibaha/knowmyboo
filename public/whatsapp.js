@@ -37,7 +37,7 @@ function ask(message) {
 
 // "choose": waiting for a file. "held": the reader has a real chat in memory. "result": its numbers are on screen.
 // A real chat and the internet never exist here at the same time: whichever stage it is, a connection wipes it.
-let stage = "", since = null, meter = null;
+let stage = "";
 const setStage = (s) => { stage = s; s && s !== "leaving" ? start() : stop(); if ($("sheet").open) { $("sheet").close(); $("sheet").replaceChildren(); } };
 watch((changed) => {
   if (net.online) {
@@ -46,34 +46,10 @@ watch((changed) => {
     prepare();
   } else if (changed) spares = spares.filter((x) => x.ready || x.w.terminate()); // half-loaded readers must not keep asking for files
   if (stage === "choose" && changed) { refresh(); if (!net.online) toast(L("İnternet kapandı, dosyayı seçebilirsin", "Sin internet: ya puedes elegir el archivo", "The internet is off, you can choose the file")); }
-  if (meter) meter.textContent = tried();
 });
-const tried = () => L(`${num(net.failed)} kez, hepsi başarısız`, `${num(net.failed)} veces, ninguna funcionó`, `${num(net.failed)} times, all failed`);
-
-// What this page did since the file was chosen, measured when the result is ready.
-const stored = async () => {
-  try {
-    const own = { ...localStorage }; delete own.lang;
-    return JSON.stringify([own, { ...sessionStorage }, document.cookie, (await indexedDB.databases?.())?.length ?? 0, (await window.caches?.keys())?.length ?? 0]);
-  } catch { return "blocked"; }
-};
-async function measure() {
-  return { requests: performance.getEntriesByType("resource").filter((e) => e.startTime >= since.at && !e.name.startsWith("blob:") && !e.name.startsWith(`${location.origin}/ping.css?`)).length, clean: (await stored()) === since.stored };
-}
-function evidence(p) {
-  const row = (k, v, ok) => h("li", {}, h("span", {}, k), h("b", { className: ok ? "" : "bad" }, v));
-  const first = row(L("Sitemize ulaşmayı denedik", "Intentamos llegar a nuestro sitio", "We tried to reach our own site"), tried(), true);
-  meter = first.lastChild;
-  return h("div", { className: "panel" }, h("h3", {}, L("Sohbetin ve internet hiç aynı anda açık olmadı", "Tu chat e internet nunca estuvieron abiertos a la vez", "Your chat and the internet were never on at the same time")),
-    h("ul", { className: "proof" }, first,
-      row(L("Sayfanın yaptığı başka istek", "Otras peticiones de la página", "Other requests this page made"), num(p.requests), !p.requests),
-      row(L("Tarayıcıya kaydedilen sohbet bilgisi", "Datos del chat guardados en el navegador", "Chat data saved in the browser"), p.clean ? L("yok", "ninguno", "none") : L("değişiklik var", "hubo cambios", "something changed"), p.clean),
-      row(L("Mesajlar", "Mensajes", "Messages"), L("bellekten silindi", "borrados de la memoria", "erased from memory"), true)),
-    h("p", { className: "small" }, L("İnanmadın mı? Yeni sekmede bir site aç. Açılmıyorsa bu sayfa da bir şey gönderemez.", "¿No te convence? Abre un sitio en otra pestaña. Si no carga, esta página tampoco puede enviar nada.", "Not convinced? Open any site in a new tab. If it doesn't load, this page can't send anything either.")));
-}
 // The result is gone from the page before the browser is asked to load anything.
 function leave() {
-  stopWorker(); setStage("leaving"); meter = null;
+  stopWorker(); setStage("leaving");
   const home = () => location.replace("/#silindi");
   go(() => [h("h1", {}, L("Silindi", "Borrado", "Erased")), h("p", {}, L("Ana sayfa açılıyor…", "Abriendo la página principal…", "Opening the home page…")), stack(btn(L("Ana sayfayı aç", "Abrir la página principal", "Open the home page"), home, "main"))], { mode: "chat" });
   // Devices report a connection a moment before it works, and it can drop again right away. So wait for two answers
@@ -89,7 +65,7 @@ function leave() {
   setTimeout(attempt, 500);
 }
 function done() {
-  stopWorker(); setStage("done"); meter = null;
+  stopWorker(); setStage("done");
   go(() => [
     h("h1", {}, L("Sonuç silindi", "Resultado borrado", "The result is erased")),
     h("p", {}, L("Bu sekmeyi kapatabilirsin. İnterneti açarsan ana sayfa kendiliğinden açılır.", "Ya puedes cerrar esta pestaña. Si enciendes internet, la página principal se abre sola.", "You can close this tab. If you turn the internet on, the home page opens by itself.")),
@@ -100,7 +76,7 @@ function done() {
 async function load(message, err, button) {
   const label = button.textContent;
   err.textContent = ""; button.disabled = true; button.textContent = L("Okunuyor…", "Leyendo…", "Reading…");
-  if (message.file) { setStage("held"); performance.clearResourceTimings(); since = { at: performance.now(), stored: await stored() }; }
+  if (message.file) { setStage("held"); $("toast").textContent = ""; }
   try { return names(await ask(message)); }
   catch (e) {
     if (e.message === "gone") return;
@@ -120,7 +96,7 @@ async function load(message, err, button) {
 const cookies = () => document.cookie.split(";").filter((c) => c.trim()).length;
 
 function intro() {
-  stopWorker(); setStage(""); meter = null; prepare(); tint();
+  stopWorker(); setStage(""); prepare(); tint();
   go(() => {
     const err = h("p", { className: "err", role: "alert" });
     const demo = btn(L("Örnek sohbetle dene", "Probar con un ejemplo", "Try a sample chat"), () => load({ open: true, demo: lang }, err, demo), "ghost");
@@ -201,7 +177,7 @@ function names(info) {
       try {
         const { report } = await ask({ year });
         stopWorker(); // the chat text is gone from memory from here on
-        report.proof = stage === "held" ? await measure() : null;
+        report.real = stage === "held"; // not the sample chat
         if (stage === "held") setStage("result"); else if (stage) return; // the internet came back in between
         report.rounds = report.rounds.map((r) => ({ ...METRICS.find((m) => m.id === r.id), ...r }));
         guess(report, who, year, report.rounds.slice(0, 6), 0, 0);
@@ -242,7 +218,7 @@ function guess(r, names, year, rounds, i, right) {
 function result(r, names, year, total, right) {
   const quiet = r.silence.ms / 3600e3, pct = total ? (right / total) * 100 : 0;
   const word = METRICS.length + 2;
-  let first = true;
+  let first = true, read = false;
   go(() => {
     const date = (t) => new Date(t).toLocaleDateString(L("tr-TR", "es-ES", "en-GB"), { day: "numeric", month: "short", year: "numeric" });
     const facts = [
@@ -261,11 +237,10 @@ function result(r, names, year, total, right) {
       h("ul", { className: "list" }, facts.map((f) => h("li", {}, h("span", { className: "row" }, f.k, h("b", {}, f.v)), h("span", { className: "small" }, f.d)))),
       r.from && mute(L(`${date(r.from)} ile ${date(r.to)} arasında, konuştuğunuz ${num(r.days)} gün sayıldı. WhatsApp uzun sohbetlerin eski kısmını dosyaya koymayabilir.`, `Entre ${date(r.from)} y ${date(r.to)}, ${num(r.days)} días con mensajes. WhatsApp puede omitir la parte antigua de chats largos.`, `We counted ${num(r.days)} days with messages between ${date(r.from)} and ${date(r.to)}. WhatsApp may leave out the older part of long chats.`), true),
       stack(btn(L("Kartı paylaş", "Compartir tarjeta", "Share the card"), share, "main"),
-        r.proof ? btn(L("Bitirdim, sonucu sil", "Terminé, borrar resultado", "I'm done, delete the result"), done, "ghost") : btn(L("Sonucu sil", "Borrar resultado", "Delete the result"), () => { intro(); toast(L("Silindi", "Borrado", "Deleted")); }, "ghost")),
-      r.proof && evidence(r.proof),
-      r.proof && mute(L("Dışa aktardığın sohbet dosyasını da silmeyi unutma.", "No olvides borrar también el archivo exportado.", "Don't forget to delete the exported chat file too."), true),
-      r.proof && h("p", { className: "closing", role: "note" }, L("İşin bitince pencereyi kapat, sonra interneti aç. Böylece verilerinin paylaşılmadığı kanıtlanır.", "Al terminar, cierra la ventana y luego enciende internet. Así queda probado que tus datos no se compartieron.", "When you're done, close the window, then turn the internet on. That proves your data wasn't shared.")),
-      !r.proof && stack(btn(L("Oyunları gör", "Ver los juegos", "See the games"), () => location.assign("/"), "ghost")),
+        r.real ? btn(L("Bitirdim, sonucu sil", "Terminé, borrar resultado", "I'm done, delete the result"), done, "ghost") : btn(L("Sonucu sil", "Borrar resultado", "Delete the result"), () => { intro(); toast(L("Silindi", "Borrado", "Deleted")); }, "ghost")),
+      r.real && mute(L("Dışa aktardığın sohbet dosyasını da silmeyi unutma.", "No olvides borrar también el archivo exportado.", "Don't forget to delete the exported chat file too."), true),
+      r.real && !read && h("div", { className: "closing", role: "note" }, h("p", {}, L("İşin bitince pencereyi kapat, sonra interneti aç. Böylece verilerinin paylaşılmadığı kanıtlanır.", "Al terminar, cierra la ventana y luego enciende internet. Así queda probado que tus datos no se compartieron.", "When you're done, close the window, then turn the internet on. That proves your data wasn't shared.")), btn(L("Tamam", "Vale", "OK"), (e) => { read = true; e.target.closest(".closing").remove(); })),
+      !r.real && stack(btn(L("Oyunları gör", "Ver los juegos", "See the games"), () => location.assign("/"), "ghost")),
     ];
   }, { mode: "chat" });
 }

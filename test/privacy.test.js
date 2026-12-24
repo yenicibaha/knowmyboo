@@ -16,9 +16,7 @@ test("the chat worker has no network or storage code at all", () => {
 test("the WhatsApp page only names the network in its self-test", () => {
   const files = [...graph("whatsapp.js")];
   assert.ok(!files.includes("live.js") && !files.includes("app.js"));
-  for (const f of files) assert.doesNotMatch(read(`public/${f}`).replace(/const stored = async[\s\S]*?\n};\n/, ""), NETWORK, f);
-  // The evidence panel may count what is stored, never write it.
-  const [stored] = /const stored = async[\s\S]*?\n};\n/.exec(read("public/whatsapp.js")); assert.doesNotMatch(stored, /setItem|\.open\(|\.put|\.add\(|cookie\s*=(?!=)/);
+  for (const f of files) assert.doesNotMatch(read(`public/${f}`), NETWORK, f);
 });
 test("both chat files are served with a policy that allows no connection", () => {
   const caddy = read("Caddyfile"), csp = /@chat Content-Security-Policy "(.*)"/.exec(caddy)[1];

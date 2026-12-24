@@ -1,6 +1,6 @@
 // Is the internet really off? navigator.onLine says "on" while any cable, dock or virtual network is up, so ask for real:
 // load an empty style sheet from our own site. The address is fixed apart from a counter and nothing is attached to it.
-export const net = { online: true, failed: 0 }; // failed: tries in a row that did not get through
+export const net = { online: true };
 const EVERY = 1500, LIMIT = 4000;
 let seen = () => {}, active = false, timer, seq = 0, settled = 0;
 export const watch = (f) => { seen = f; };
@@ -8,7 +8,7 @@ function settle(n, ok) {
   if (n < settled) return; // a newer try already gave the answer
   settled = n;
   const changed = net.online !== ok;
-  net.online = ok; net.failed = ok ? 0 : net.failed + 1;
+  net.online = ok;
   seen(changed);
 }
 export function check() {

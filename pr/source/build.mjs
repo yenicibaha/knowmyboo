@@ -78,7 +78,7 @@ if (what === "screens") {
       await p.open(base + "/whatsapp"); await p.js("document.querySelector('.safe').scrollIntoView({block:'center'})"); await save(p, "8-whatsapp-kanit", true);
       await p.js("K('Örnek');await U(()=>T().includes('yılını say'));K('yılını say');await U(()=>document.querySelector('.duo button'))"); await save(p, "9-whatsapp-tahmin");
       await p.js("let n=0;await U(()=>{if(document.querySelector('.list .row'))return true;const b=document.querySelectorAll('.duo button');(b.length?b[n++%2]:document.querySelector('main .main')).click();return false},20000)"); await save(p, "10-whatsapp-karne", true);
-      // A made-up chat, given the way a real one is: agreement, internet off, file, result with the evidence panel.
+      // A made-up chat, given the way a real one is: agreement, internet off, file, result with the closing note.
       const chat = join(mkdtempSync(join(tmpdir(), "ykb-chat-")), "chat.txt"); writeFileSync(chat, demoChat("tr"));
       const net = (on) => p.cdp("Network.emulateNetworkConditions", { offline: !on, latency: 0, downloadThroughput: on ? -1 : 0, uploadThroughput: on ? -1 : 0 });
       await p.cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
@@ -86,7 +86,7 @@ if (what === "screens") {
       await p.js("K('Devam et')"); await save(p, "13-interneti-kapat"); await net(false); await p.js("await U(()=>document.querySelector('input[type=file]'))"); await p.js("await W(3000)"); await save(p, "14-dosyayi-sec");
       const { root } = await p.cdp("DOM.getDocument"), { nodeId } = await p.cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" }); await p.cdp("DOM.setFileInputFiles", { nodeId, files: [chat] });
       await p.js("await U(()=>T().includes('yılını say'));K('yılını say');let n=0;await U(()=>{if(document.querySelector('.list .row'))return true;const b=document.querySelectorAll('.duo button');(b.length?b[n++%2]:document.querySelector('main .main')).click();return false},20000);document.querySelector('.proof').scrollIntoView({block:'center'})"); await p.js("await W(1300)");
-      const y = await p.js("return Math.max(0,document.querySelector('.proof').parentElement.getBoundingClientRect().top+scrollY-90)"); writeFileSync(join(out, "ekranlar", "15-kanit.png"), await p.shot({ captureBeyondViewport: true, clip: { x: 0, y, width: 390, height: 844, scale: 1 } }));
+      const y = await p.js("return Math.max(0,document.querySelector('.closing').getBoundingClientRect().top+scrollY-90)"); writeFileSync(join(out, "ekranlar", "15-kanit.png"), await p.shot({ captureBeyondViewport: true, clip: { x: 0, y, width: 390, height: 844, scale: 1 } }));
       await net(true); await new Promise((r) => setTimeout(r, 3500)); await save(p, "16-silindi");
     })(),
     (async () => {

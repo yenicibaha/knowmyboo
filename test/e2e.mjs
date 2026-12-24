@@ -137,11 +137,10 @@ const tests = {
     // The spare readers are the only thing the page may load, and only when it is back online.
     assert.deepEqual(p.requests.slice(before).filter((u) => !u.startsWith("blob:") && !/\/(chat-worker\.js|chat\.js|ping\.css\?\d+)$/.test(u)), []);
     assert.equal(await p.js("return JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage})"), "{}{}"); await snap(p, "wa-result");
-    const proof = () => p.js("return [...document.querySelectorAll('.proof b')].map(b=>b.innerText+(b.className?'!':'')).join()"); assert.match(await proof(), /^\d+ kez, hepsi başarısız,0,yok,bellekten silindi$/);
-    await p.js("document.querySelector('.proof').scrollIntoView({block:'center'})"); await snap(p, "wa-evidence");
-    // A second chat works without reconnecting, and the evidence notices when something is stored.
+    assert.doesNotMatch(await p.js("return T()"), /aynı anda açık|hepsi başarısız|Kartı kaydet/);
+    // A second chat works without reconnecting.
     const finish = "K('yılını say');await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('.list .row'))b?.click();return document.querySelector('.list .row')})";
-    await p.js("K('Bitirdim');K('Başka sohbet say')"); await agree(); await give(f); await p.js("await U(()=>T().includes('400 mesaj'));localStorage.setItem('leak','1');" + finish); assert.match(await proof(), /^\d+ kez, hepsi başarısız,0,değişiklik var!,bellekten silindi$/); await p.js("localStorage.removeItem('leak')");
+    await p.js("K('Bitirdim');K('Başka sohbet say')"); await agree(); await give(f); await p.js("await U(()=>T().includes('400 mesaj'));" + finish);
     // The internet returns: the result goes first, then the page itself, and Back does not bring it back.
     await net(true); await p.js("await U(()=>T().includes('Ana sayfa açılıyor'))"); assert.doesNotMatch(await p.js("return T()"), /Ece|400/);
     await new Promise((r) => setTimeout(r, 3500)); assert.match(await p.js("return location.pathname+location.hash+T()"), /^\/Sohbetin silindi/); await snap(p, "wa-home");
@@ -157,11 +156,10 @@ const tests = {
     const f = join(mkdtempSync(join(tmpdir(), "chat-")), "chat.txt"); writeFileSync(f, Array.from({ length: 300 }, (_, i) => `${String((i % 27) + 1).padStart(2, "0")}.03.2026 ${String((i % 14) + 9).padStart(2, "0")}:10 - ${i % 3 ? "Ece" : "Mert"}: tamam`).join("\n"));
     const { root } = await p.cdp("DOM.getDocument"), { nodeId } = await p.cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" }); await p.cdp("DOM.setFileInputFiles", { nodeId, files: [f] });
     await p.js("await U(()=>T().includes('300 mesaj'));K('yılını say');await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('.list .row'))b?.click();return document.querySelector('.list .row')})");
-    const tries = () => p.js("return parseInt(document.querySelector('.proof b').innerText)"), one = await tries(); assert.ok(one >= 1);
     // The note is there at once, inside the view, and nothing opens over the result.
     const note = await p.js("scrollTo(0,0);const e=document.querySelector('.closing'),b=e.getBoundingClientRect();return [e.innerText,b.top>0&&b.bottom<=innerHeight,document.getElementById('sheet').open]");
     assert.match(note[0], /^İşin bitince pencereyi kapat, sonra interneti aç/); assert.deepEqual(note.slice(1), [true, false]); await snap(p, "mac-note");
-    await p.js("await W(3500)"); assert.ok((await tries()) > one, "the counter keeps counting"); await p.js("scrollTo(0,1e6)"); await snap(p, "mac-note-end");
+    await p.js("scrollTo(0,1e6)"); await snap(p, "mac-note-end"); await p.js("K('Tamam')"); assert.equal(await p.js("return document.querySelector('.closing')"), null); assert.match(await p.js("return T()"), /300/);
     await p.js("K('Kartı paylaş');if([...document.querySelectorAll('#sheet .check')].some(x=>/kelime/i.test(x.innerText)&&x.querySelector('input').checked))throw Error('the top word is picked');K('Yılbaşı');K('Paylaş');await U(()=>window.shared?.files?.[0].size>10000)");
     // No event tells the page that the internet is back, so the next try has to notice.
     await net(true); await p.js("await U(()=>T().includes('Ana sayfa açılıyor'),4000)"); assert.doesNotMatch(await p.js("return T()"), /Ece|300/);
