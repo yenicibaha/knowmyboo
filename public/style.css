@@ -184,3 +184,5 @@ h1,h2,h3{overflow-wrap:break-word}
 .pick{margin-top:22px;gap:11px}.pick legend{margin-bottom:0}.pick p{margin:0 0 4px}.pick .check:has(:disabled){opacity:.5;cursor:default}.check span{min-width:0;overflow-wrap:anywhere}
 .themes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}dialog .themes button{min-height:46px;padding:6px 10px;border-radius:14px;font-size:14px;display:flex;align-items:center;gap:8px;line-height:1.15}dialog .themes [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
 .themes i{width:22px;height:22px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px #1a103040}
+/* Last on the page and always in view, without covering anything once you scroll to the end. */
+.closing{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));margin:22px 0 0;padding:14px 18px;border-radius:18px;background:var(--ink);color:#fff;font-size:15px;font-weight:650;line-height:1.35;box-shadow:0 0 0 2px #fff}

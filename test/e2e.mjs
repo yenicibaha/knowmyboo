@@ -144,11 +144,11 @@ const tests = {
     await p.js("K('Bitirdim');K('Başka sohbet say')"); await agree(); await give(f); await p.js("await U(()=>T().includes('400 mesaj'));localStorage.setItem('leak','1');" + finish); assert.match(await proof(), /^\d+ kez, hepsi başarısız,0,değişiklik var!,bellekten silindi$/); await p.js("localStorage.removeItem('leak')");
     // The internet returns: the result goes first, then the page itself, and Back does not bring it back.
     await net(true); await p.js("await U(()=>T().includes('Ana sayfa açılıyor'))"); assert.doesNotMatch(await p.js("return T()"), /Ece|400/);
-    await new Promise((r) => setTimeout(r, 2600)); assert.match(await p.js("return location.pathname+location.hash+T()"), /^\/Sohbetin silindi/); await snap(p, "wa-home");
+    await new Promise((r) => setTimeout(r, 3500)); assert.match(await p.js("return location.pathname+location.hash+T()"), /^\/Sohbetin silindi/); await snap(p, "wa-home");
     await p.js("K('Tamam')"); assert.doesNotMatch(await p.js("return T()"), /Sohbetin silindi/); await p.js("history.back();await W(600)").catch(() => {}); assert.doesNotMatch(await p.js("return document.body.innerText"), /400|Trip şampiyonu/); return p;
   },
   // A Mac with a dock: the browser keeps saying "online" and reports nothing when Wi-Fi goes off. Requests just hang.
-  async "WhatsApp on a computer that always looks online, close-the-tab notice"() {
+  async "WhatsApp on a computer that always looks online, closing note, connection that drops again"() {
     const p = await b.page({ width: 1280, height: 850, dpr: 1 });
     await p.cdp("Page.addScriptToEvaluateOnNewDocument", { source: "Object.defineProperty(navigator,'onLine',{get:()=>true});for(const t of ['online','offline'])addEventListener(t,e=>e.stopImmediatePropagation(),true)" });
     await p.open(base + "/whatsapp"); const net = (on) => p.cdp("Network.emulateNetworkConditions", { offline: !on, latency: 0, downloadThroughput: on ? -1 : 0, uploadThroughput: on ? -1 : 0 });
@@ -158,11 +158,15 @@ const tests = {
     const { root } = await p.cdp("DOM.getDocument"), { nodeId } = await p.cdp("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" }); await p.cdp("DOM.setFileInputFiles", { nodeId, files: [f] });
     await p.js("await U(()=>T().includes('300 mesaj'));K('yılını say');await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('.list .row'))b?.click();return document.querySelector('.list .row')})");
     const tries = () => p.js("return parseInt(document.querySelector('.proof b').innerText)"), one = await tries(); assert.ok(one >= 1);
-    await p.js("await W(12500)"); assert.equal(await p.js("return document.getElementById('sheet').open"), false); assert.ok((await tries()) > one, "the counter keeps counting");
-    await p.js("await U(()=>document.getElementById('sheet').open,4000)"); assert.match(await p.js("return document.getElementById('sheet').innerText"), /Sekmeyi kapat\. Tekrar[^]*www\.knowmyboo\.com[^]*:\)/); await snap(p, "mac-restart");
-    await p.js("K('Kartı kaydet');if([...document.querySelectorAll('#sheet .check')].some(x=>/kelime/i.test(x.innerText)&&x.querySelector('input').checked))throw Error('the top word is picked');K('Yılbaşı');K('Paylaş');await U(()=>window.shared?.files?.[0].size>10000)"); assert.equal(await p.js("return document.getElementById('sheet').open"), false);
+    // The note is there at once, inside the view, and nothing opens over the result.
+    const note = await p.js("scrollTo(0,0);const e=document.querySelector('.closing'),b=e.getBoundingClientRect();return [e.innerText,b.top>0&&b.bottom<=innerHeight,document.getElementById('sheet').open]");
+    assert.match(note[0], /^İşin bitince pencereyi kapat, sonra interneti aç/); assert.deepEqual(note.slice(1), [true, false]); await snap(p, "mac-note");
+    await p.js("await W(3500)"); assert.ok((await tries()) > one, "the counter keeps counting"); await p.js("scrollTo(0,1e6)"); await snap(p, "mac-note-end");
+    await p.js("K('Kartı paylaş');if([...document.querySelectorAll('#sheet .check')].some(x=>/kelime/i.test(x.innerText)&&x.querySelector('input').checked))throw Error('the top word is picked');K('Yılbaşı');K('Paylaş');await U(()=>window.shared?.files?.[0].size>10000)");
     // No event tells the page that the internet is back, so the next try has to notice.
-    await net(true); await p.js("await U(()=>T().includes('Ana sayfa açılıyor'),4000)"); assert.doesNotMatch(await p.js("return T()"), /Ece|300/); await new Promise((r) => setTimeout(r, 2800)); assert.match(await p.js("return T()"), /^Sohbetin silindi/); return p;
+    await net(true); await p.js("await U(()=>T().includes('Ana sayfa açılıyor'),4000)"); assert.doesNotMatch(await p.js("return T()"), /Ece|300/);
+    // The connection drops again at once: the page waits instead of giving up, and opens home when it is really back.
+    await net(false); await new Promise((r) => setTimeout(r, 4000)); assert.match(await p.js("return location.pathname+T()"), /^\/whatsapp[^]*Ana sayfayı aç/); await net(true); await new Promise((r) => setTimeout(r, 4500)); assert.match(await p.js("return T()"), /^Sohbetin silindi/); return p;
   },
   async "WhatsApp when the connection dies silently and requests hang"() {
     const p = await b.page(); await p.cdp("Page.addScriptToEvaluateOnNewDocument", { source: "Object.defineProperty(navigator,'onLine',{get:()=>true})" }); await p.open(base + "/whatsapp"); await p.js("await W(600)");
