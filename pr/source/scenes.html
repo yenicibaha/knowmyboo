@@ -56,13 +56,13 @@ const VIDEOS={
  [3,C.duel,t=>S(250,56,"Önce kendi cevabını veriyorsun.")+PH("3-soru",225,430,630,1060,0,rise(t))],
  [3.2,C.duel,t=>S(250,56,"Sonra partnerinin ne diyeceğini tahmin ediyorsun.")+PH("4-tahmin",225,430,630,1060,0,rise(t,-.4))],
  [4.2,C.duel,t=>T(270,96,"Kim kimi daha iyi tanıyor?")+METER(600,"Ece bildi",7,R,k(t,.4,1.2))+METER(860,"Mert bildi",3,B,k(t,.7,1.2))+T(1140,84,"Kaybeden: Mert",k(t,2),"c")+S(1260,54,"Bu gece bulaşıkları yıkar.",k(t,2.4),"c")],
- [3.2,"#fff",t=>CTA(t,"Seni kaç bilir?","Tahmin turu, iki telefonda ya da tek telefonda.")]]},
+ [3.2,"#fff",t=>CTA(t,"Seni kaç bilir?","Tahmin turunda belli olur.")]]},
 "5-mesajlarimi-goruyor-mu":{track:"night",scenes:[
  [2.8,C.ink,t=>`<div style="color:#fff">`+T(420,150,"Bu site mesajlarımı görüyor mu?")+`</div>`],
  [3,C.chat,t=>S(230,58,"Sayfada bir düğme var: “Göndermeyi dene.”")+PH("7-whatsapp",225,430,630,1060,900+490*k(t,.5,1.4),rise(t))],
  [3.8,C.chat,t=>S(230,58,"Basınca tarayıcı dört yolu da engelliyor.")+PH("8-whatsapp-kanit",225,430,630,1060,1640,"transform-origin:50% 0;transform:scale("+(1+.12*k(t,.5,1.4))+")")],
  [3.4,C.ink,t=>`<div style="color:#fff">`+T(400,120,"Yine de inanma.")+S(620,66,"İnterneti kapatmadan dosya seçtirmiyor.",k(t,.4))+`</div><div class="pill" style="top:960px;background:${C.chat};color:#1a1030;transform:scale(${pop(t,1.3)})">İnternet açılınca siler.</div>`],
- [3.2,"#fff",t=>CTA(t,"Kendin dene","Partnerinin haberi olsun, mesajların yarısı onun.")]]},
+ [3.2,"#fff",t=>CTA(t,"Kendin dene","Partnerinin haberi olsun.")]]},
 "6-yilbasi-masasi":{track:"acoustic",scenes:[
  [2.8,C.newyear,t=>T(400,150,"Bu gece masada bunu oynayın.")+S(1080,62,"Soru gelince parmağınla göster.",k(t,.8))],
  ...[["Kim daha inatçı?",C.duel],["Kim sır tutmakta daha kötü?",C.love],["Kim gece yarısından önce sızar?",C.travel],["Kim 2027 sözünü ilk hafta bozar?",C.karne]].map(([q,c],i)=>[3.8,c,t=>S(290,46,`${i+1} / 4`)+T(370,136,q)+(t<2.9?NUM(1150,190,3-Math.floor(t/.97)):V(1150,190,.94,"Göster!",.4))]),

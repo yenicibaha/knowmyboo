@@ -41,7 +41,7 @@ const SK={
   ["M",["tamam-mert",9.892,11.44],"Bin altmış dört!",1.5,{M:"happy",E:"shock"}],
   ["E",["tamam-ece",9.496,10.657],"Bu telefon bozuk.",.35,{E:"cold"}],
   ["E",["tamam-ece",11.312,13.9],"",.45,{}]],
-  cta:["Kim daha çok trip atmış?","Siz de sayın. Mesajlar telefonunuzdan çıkmaz."],
+  cta:["Kim daha çok trip atmış?","Mesajlar telefonunuzdan çıkmaz."],
   cues:s=>[[s[1],"pop"],[s[3]+.5,"ding"],...Array.from({length:12},(_,i)=>[s[7]-1.35+i*.11,"tick"]),[s[7],"hit"]],
   draw(t,s){
     const count=t>s[7]-1.4,n=Math.round(1064*k(t,s[7]-1.35,1.35)),z=k(t,s[3]+.35,.4);
