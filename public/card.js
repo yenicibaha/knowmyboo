@@ -25,56 +25,60 @@ function circles(r, overlap, colors) {
   });
   return el;
 }
-// A small face in the person's colour. smile: 1 happy, 0 flat, -1 sulking. look: which side the other one is on.
-function face(c, x, y, r, color, smile, look) {
-  c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
-  for (const s of [-1, 1]) {
-    c.fillStyle = "#fff"; c.beginPath(); c.ellipse(x + s * r * 0.36, y - r * 0.14, r * 0.23, r * 0.28, 0, 0, 7); c.fill();
-    c.fillStyle = INK; c.beginPath(); c.arc(x + s * r * 0.36 + look * (smile < 0 ? -1 : 1) * r * 0.08, y - r * 0.1, r * 0.13, 0, 7); c.fill();
-  }
-  c.strokeStyle = color === RED ? INK : "#fff"; c.lineWidth = r * 0.1; c.lineCap = "round";
-  c.beginPath(); c.moveTo(x - r * 0.24, y + r * 0.42); c.quadraticCurveTo(x, y + r * (0.42 + 0.3 * smile), x + r * 0.24, y + r * 0.42); c.stroke();
-}
 const box = (c, fill, x, y, w, h, r) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+// Text in at most two lines: shrinks first, then cuts with an ellipsis.
+function two(c, text, max, size, min, weight) {
+  let lines; do { c.font = `${weight} ${size}px ${FONT}`; lines = wrap(c, text, max).map((l) => l.trim()); } while ((lines.length > 2 || lines.some((l) => c.measureText(l).width > max)) && (size -= 2) >= min);
+  if (lines.length > 2) lines = [lines[0], `${lines[1].slice(0, -1)}…`];
+  return [lines, Math.max(size, min)];
+}
+
+// How a card can look. Without a background the game mode's own colour is used. Two colours make a gradient.
+export const THEMES = { mode: {}, night: { bg: [INK], dark: true }, snow: { bg: ["#0e4a3b"], dark: true, snow: true }, sunset: { bg: ["#ffe27a", "#ff9fc6"] }, pink: { bg: ["#ffa3cd"] }, cream: { bg: ["#fff6e4"] } };
 
 // Returns the canvas, so the same drawing is the preview and the shared picture.
-export function drawCard({ swap, title, tag, names, big, overlap, grade, line, rows = [], host, tiktok, ask, bg, smile = 1 }) {
+export function drawCard({ swap, title, tag, names, big, overlap, grade, line, rows = [], host, tiktok, ask, bg, theme = "mode" }) {
   const el = document.createElement("canvas"); el.width = 1080; el.height = 1920;
-  const rtl = document.documentElement.dir === "rtl", colors = swap ? [BLUE, RED] : [RED, BLUE], n = Math.min(rows.length, 5);
-  const c = el.getContext("2d"), r = n ? 165 : 265, top = n ? 325 : 370;
+  const rtl = document.documentElement.dir === "rtl", colors = swap ? [BLUE, RED] : [RED, BLUE], n = Math.min(rows.length, 4);
+  const c = el.getContext("2d"), r = n ? 235 : 285, top = n ? 300 : 420, start = rtl ? 1000 : 80;
+  const look = THEMES[theme], back = look.bg ?? [bg], text = look.dark ? "#fff" : INK, fill = c.createLinearGradient(0, 0, 0, 1920);
+  back.forEach((v, i) => fill.addColorStop(i, v)); c.fillStyle = fill; c.fillRect(0, 0, 1080, 1920);
+  if (look.snow) { c.fillStyle = "#ffffff38"; for (let i = 0; i < 60; i++) { c.beginPath(); c.arc((i * 397) % 1080, (i * 743) % 1920, 4 + (i % 4) * 2.5, 0, 7); c.fill(); } }
+  c.fillStyle = text;
+  const put = (t, x, y, align) => { c.textAlign = align; c.fillText(t, x, y); };
+  const mid = (t, y, max, size, weight) => { fit(c, t, max, size, weight); put(t, 540, y, "center"); };
+  const near = rtl ? "right" : "left";
+
+  fit(c, "Know My BOO!", 440, 38, 850); put("Know My BOO!", start, 130, near);
   c.direction = rtl ? "rtl" : "ltr";
-  c.fillStyle = bg; c.fillRect(0, 0, 1080, 1920);
-  c.fillStyle = "#ffffff47"; for (const [x, y, q] of [[40, 90, 270], [1050, 1330, 330]]) { c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); }
+  if (tag) { fit(c, tag, 440, 38, 650); put(tag, 1080 - start, 130, rtl ? "left" : "right"); }
+  fit(c, title, 920, 112, 900); put(title, start, 244, near);
 
-  const text = (t, y, max, size, weight) => { c.textAlign = "center"; const f = fit(c, t, max, size, weight); c.fillText(t, 540, y); return f; };
-  c.fillStyle = INK; c.direction = "ltr"; text("Know My BOO!", 128, 900, 40); c.direction = rtl ? "rtl" : "ltr";
-  text(title, 232, 960, 92, 900);
-  if (tag) { c.globalAlpha = 0.75; text(tag, 292, 900, 38, 700); c.globalAlpha = 1; }
   c.drawImage(circles(r, overlap, colors), 0, top);
-  c.fillStyle = "#fff"; const s = fit(c, big, r * 1.75, n ? 150 : 250, 900); c.textAlign = "center"; c.fillText(big, 540, top + r + s * 0.35);
+  c.fillStyle = "#fff"; const s = fit(c, big, r * 1.9, n ? 230 : 320, 900); put(big, 540, top + r + s * 0.35, "center");
 
-  let y = top + r * 2 + 74;
-  const q = n ? 46 : 58;
+  // The names, each after a dot in their colour, centred as one line.
+  let y = top + r * 2 + (n ? 84 : 110), size = n ? 50 : 62;
+  const width = () => { c.font = `800 ${size}px ${FONT}`; return names.reduce((w, name) => w + c.measureText(name).width, size * 2.6); };
+  while (width() > 920 && size > 22) size -= 2;
+  let x = 540 + (width() / 2) * (rtl ? 1 : -1); const dir = rtl ? -1 : 1;
   names.forEach((name, i) => {
-    const side = i ? 1 : -1;
-    face(c, 540 + side * q * 0.94, y, q, colors[i], smile, -side);
-    c.fillStyle = INK; c.textAlign = i ? "left" : "right"; const f = fit(c, name, 480 - q * 2, n ? 54 : 64, 850); c.fillText(name, 540 + side * (q * 1.94 + 22), y + f * 0.34);
+    c.fillStyle = colors[i]; c.beginPath(); c.arc(x + dir * size * 0.35, y - size * 0.35, size * 0.35, 0, 7); c.fill();
+    c.fillStyle = text; put(name, x + dir * size * 0.95, y, near); x += dir * (c.measureText(name).width + size * 1.65);
   });
-  c.fillStyle = INK; y += n ? 122 : 170; text(grade, y, 940, n ? 62 : 88, 900);
-  let size = n ? 38 : 48; do c.font = `650 ${size}px ${FONT}`; while (wrap(c, line, 880).length > (n ? 1 : 2) && (size -= 2) > 24);
-  wrap(c, line, 900).slice(0, 2).forEach((l) => { y += n ? 54 : 66; c.textAlign = "center"; c.fillText(l, 540, y); });
+  mid(grade, (y += n ? 92 : 130), 920, n ? 72 : 96, 900);
+  mid(line, (y += n ? 56 : 76), 920, n ? 36 : 46, 600);
 
-  // Each picked answer: the question small, the answer large.
-  const step = n > 4 ? 97 : 118, hh = step - 12; y = 975 + (n < 4 ? (4 - n) * 34 : 0);
-  rows.slice(0, 5).forEach(([k, v]) => {
-    box(c, "#fff", 70, y, 940, hh, 28); c.fillStyle = INK; c.textAlign = rtl ? "right" : "left"; const x = rtl ? 970 : 110;
-    c.globalAlpha = 0.72; fit(c, k, 860, 31, 650); c.fillText(k, x, y + hh * 0.38); c.globalAlpha = 1;
-    fit(c, v, 860, n > 4 ? 40 : 46, 850); c.fillText(v, x, y + hh * 0.82);
-    y += step;
+  // The picked answers in two plain columns: the question small, the answer large.
+  rows.slice(0, 4).forEach(([k, v], i) => {
+    const at = start + dir * (i % 2) * 480, from = (n < 3 ? 1190 : 1105) + (i >> 1) * 182;
+    const [q, small] = two(c, k, 440, 30, 24, 600); q.forEach((l, j) => put(l, at, from + j * small * 1.15, near));
+    const [a, large] = two(c, v, 440, 54, 32, 900), base = from + (q.length - 1) * small * 1.15 + large * 1.05;
+    a.forEach((l, j) => put(l, at, base + j * large * 1.02, near));
   });
 
-  box(c, INK, 60, 1480, 960, 330, 56); c.fillStyle = bg; text(ask, 1558, 860, 50, 800);
-  c.direction = "ltr"; c.fillStyle = "#fff"; text(host, 1665, 880, 100, 900);
-  c.fillStyle = bg; text(tiktok, 1752, 860, 50, 800);
+  box(c, look.dark ? "#ffd84d" : INK, 80, 1482, 920, 190, 48); c.fillStyle = look.dark ? INK : back[0]; mid(ask, 1546, 820, 40, 750);
+  c.direction = "ltr"; c.fillStyle = look.dark ? INK : "#fff"; mid(host, 1636, 840, 88, 900);
+  box(c, "#fff", 80, 1694, 920, 104, 48); c.fillStyle = INK; mid(tiktok, 1763, 820, 50, 850);
   return el;
 }

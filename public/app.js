@@ -9,6 +9,8 @@ const store = {
   get(k, or) { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } },
 };
+// Results used to be listed on the home page. That list is gone, so what it left on the device goes too.
+try { localStorage.removeItem("past"); } catch { /* storage blocked */ }
 const myName = () => cleanName(store.get("me", ""));
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const linkFor = (kind, data) => `${location.origin}/#${kind}=${encodeLink(data)}`;
@@ -21,7 +23,7 @@ const tile = (id, m, onclick, cls = "") => {
   const b = h("button", { type: "button", className: `tile ${cls}`, onclick }, glyph(id), h("div", {}, h("h3", {}, P(m.name)), h("span", {}, P(m.desc))));
   b.style.setProperty("--c", BG[id]); return b;
 };
-const ORDER = ["karne", "newyear", "duel", "daily", "love", "travel", "future"];
+const ORDER = ["karne", "awards", "newyear", "duel", "daily", "love", "travel", "future"];
 const modeTiles = (pick) => ORDER.map((id) => tile(id, MODES[id], () => pick(id)));
 
 // Set when the WhatsApp page sends people here after erasing itself.
@@ -32,7 +34,6 @@ function home() {
   history.replaceState(null, "", "/");
   go(() => {
     const code = h("input", { type: "text", maxLength: 5, placeholder: L("Oda kodu", "Código", "Room code"), ariaLabel: L("Oda kodu", "Código de sala", "Room code"), autocomplete: "off", autocapitalize: "characters", spellcheck: false });
-    const past = store.get("past", []);
     return [
       note && h("section", { className: "panel erased" }, h("h2", {}, L("Sohbetin silindi ✓", "Tu chat se borró ✓", "Your chat is erased ✓")),
         h("p", {}, L("Mesajlar ve sonuç, internet açılmadan önce yalnızca o sayfadaydı. Sayfa kapandı, bize hiçbiri ulaşmadı.", "Los mensajes y el resultado solo estaban en esa página, sin internet. La página se cerró y nada nos llegó.", "The messages and the result existed only in that page, while the internet was off. The page is closed and none of it reached us.")),
@@ -46,9 +47,6 @@ function home() {
       h("h2", {}, L("Bir mod seç", "Elige un modo", "Pick a mode")),
       h("div", { className: "tiles" }, tile("chat", { name: ["WhatsApp gerçeği söylesin", "Que WhatsApp diga la verdad", "Let WhatsApp tell the truth"], desc: ["Kim trip atıyor, kim geç yazıyor? Mesajlar telefonundan çıkmaz.", "¿Quién hace drama, quién tarda? Los mensajes no salen de tu móvil.", "Who sulks, who replies late? Messages never leave your phone."] }, () => location.assign("/whatsapp"), "chat"),
         modeTiles(setup), tile("custom", CUSTOM, editor)),
-      past.length > 0 && h("section", {}, h("h2", { className: "gap" }, L("Eski karneleriniz", "Resultados anteriores", "Your past results")),
-        h("ul", { className: "list" }, past.map((r) => h("li", { className: "row" }, h("span", {}, `${cleanName(r.a)} + ${cleanName(r.b)}, ${modeOf(r.m) ? P(modeOf(r.m).name) : ""}`), h("b", {}, pctText(Number(r.pct) || 0))))),
-        btn(L("Hepsini sil", "Borrar todo", "Delete all"), () => { store.set("past", []); refresh(); }, "ghost"), mute(L("Yalnızca bu telefonda duruyor.", "Solo se guardan en este móvil.", "Stored only on this phone."), true)),
       h("footer", {}, mute(L("Üyelik yok. Cevaplarınızı saklamıyoruz, yalnızca kaç kez oynandığını anonim olarak sayıyoruz.", "Sin registro. No guardamos sus respuestas, solo contamos partidas de forma anónima.", "No sign-up. We don't keep your answers, we only count games anonymously."), true),
         h("a", { href: L("/gizlilik", "/privacy", "/privacy") }, L("Gizlilik ve kullanım", "Privacidad y uso (en inglés)", "Privacy and use") + (["tr", "en", "es"].includes(lang) ? "" : " (English)"))),
     ];
@@ -173,7 +171,7 @@ function handOff(d) {
     stack(btn(L("Telefon bende, başla", "Lo tengo, empezar", "I have the phone, start"), () => second(d, false), "main"))], { mode: d.m });
 }
 function second(d, fresh) {
-  quiz(d, 1, !!d.p, (y, r) => { count("finish"); const full = { ...d, y, ...(d.p ? { r } : {}) }; remember(full); result({ ...full, fresh }); });
+  quiz(d, 1, !!d.p, (y, r) => { count("finish"); const full = { ...d, y, ...(d.p ? { r } : {}) }; result({ ...full, fresh }); });
 }
 // Answers can no longer be sent as a link, but links sent before that change still open here.
 function partner(d) {
@@ -265,7 +263,7 @@ function drawRoom(r) {
 
   if (over) {
     const d = { ...game, a: names[0], b: names[1], x: s.picks[0], y: s.picks[1], ...(game.guess ? { p: s.guesses[0], r: s.guesses[1] } : {}) };
-    if (r.counted !== s.g) { r.counted = s.g; if (me === 0) count("finish"); if (!r.resumed) remember(d); }
+    if (r.counted !== s.g) { r.counted = s.g; if (me === 0) count("finish"); }
     return result({ ...d, again: () => go(() => [
       h("h2", {}, L("Sıradaki mod?", "¿Siguiente modo?", "What's the next mode?")), mute(L("İkinizin ekranında birden başlar.", "Empieza en las dos pantallas.", "It starts on both screens at once.")), options(""),
       h("div", { className: "tiles" }, modeTiles((id) => say({ t: "start", g: s.g + 1, ...setupGame(id) })))]) });
@@ -320,12 +318,6 @@ const ANIMALS = [["🦁", "Cesur Aslan", "León Valiente", "Brave Lion"], ["🐬
 
 // ---------------------------------------------------------------- Result
 
-// Past scores stay on this phone. Self-written games are never kept.
-function remember(d) {
-  if (d.m === "custom") return;
-  store.set("past", [{ a: d.a, b: d.b, m: d.m, pct: score(d.x, d.y) }, ...store.get("past", [])].slice(0, 12));
-}
-
 // A calendar file made on the phone: the note opens on the next 14 February.
 function capsule(d) {
   const text = h("textarea", { maxLength: 300, rows: 3, placeholder: L("Bir yıl içinde bizi nerede görüyorsun?", "¿Dónde nos ves dentro de un año?", "Where do you see us in a year?"), ariaLabel: L("Kapsül notu", "Nota de la cápsula", "Capsule note") });
@@ -364,7 +356,7 @@ function result(d) {
       type && h("section", { className: "panel" }, h("h3", {}, L("Birbirinizi ne kadar tanıyorsunuz?", "¿Cuánto se conocen?", "How well do you know each other?")),
         h("div", { className: "bars" }, meter(kA, L(`${d.a} bildi`, `${d.a} acertó`, `${d.a} got right`)), meter(kB, L(`${d.b} bildi`, `${d.b} acertó`, `${d.b} got right`))),
         h("p", {}, h("b", {}, `${P(type.name)}. `), P(type.line))),
-      stack(btn(L("Kartı paylaş", "Compartir tarjeta", "Share the card"), () => cardSheet({ title: recap(2026), tag: d.m === "karne" ? "" : name, smile: pct >= 60 ? 1 : pct >= 40 ? 0 : -1, names: [d.a, d.b], big: pctText(pct), overlap: pct / 100, grade: L("aynı düşünüyoruz", "pensamos igual", "alike"), line: `${P(v.grade)}. ${P(v.line)}`, ask: L("Siz yüzde kaçsınız?", "¿Y ustedes?", "How alike are you two?"), bg: BG[d.m] }, options, picked, () => count("share")), "main"),
+      stack(btn(L("Kartı paylaş", "Compartir tarjeta", "Share the card"), () => cardSheet({ title: recap(2026), tag: d.m === "karne" ? "" : name, names: [d.a, d.b], big: pctText(pct), overlap: pct / 100, grade: L("aynı düşünüyoruz", "pensamos igual", "alike"), line: `${P(v.grade)}. ${P(v.line)}`, ask: L("Siz yüzde kaçsınız?", "¿Y ustedes?", "How alike are you two?"), bg: BG[d.m] }, options, picked, () => count("share")), "main"),
         d.fresh && btn(L(`Sonucu ${d.a} ile paylaş`, `Enviar resultado a ${d.a}`, `Share the result with ${d.a}`), () => { const { fresh, again, ...link } = d; sendLink(L(`Sonuç geldi: ${pctText(pct)}`, `Llegó el resultado: ${pctText(pct)}`, `The result is in: ${pctText(pct)}`), linkFor("karne", link)); })),
       loser && h("section", { className: "panel" }, h("h3", {}, L(`Kaybeden: ${loser}`, `Pierde: ${loser}`, `The loser: ${loser}`)),
         h("p", { className: "small" }, L(`Doğru tahmin sayısı: ${d.a} ${kA}, ${d.b} ${kB}. Az bilen görevi yapar.`, `Aciertos: ${d.a} ${kA}, ${d.b} ${kB}. Quien acierta menos cumple el reto.`, `Right guesses: ${d.a} ${kA}, ${d.b} ${kB}. Whoever knew less does the dare.`)),

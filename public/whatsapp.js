@@ -4,7 +4,7 @@ import { METRICS, YEAR } from "./chat.js";
 import { agreement, device, devicePicker, guide, stepBar, stepTitles } from "./consent.js";
 import { cleanName } from "./core.js";
 import { check, net, start, stop, watch } from "./net.js";
-import { $, BG, L, afterTap, P, btn, go, h, mute, num, progress, recap, refresh, shareCard, stack, tint, toast, venn, who, lang } from "./ui.js";
+import { $, BG, L, afterTap, P, btn, go, h, mute, num, progress, recap, refresh, cardSheet, stack, tint, toast, venn, who, lang } from "./ui.js";
 
 // Readers are loaded while online and wait, because the file is only read with the internet off.
 // Each one is terminated after a result, so the spares cover a second chat without reconnecting.
@@ -38,7 +38,7 @@ function ask(message) {
 // "choose": waiting for a file. "held": the reader has a real chat in memory. "result": its numbers are on screen.
 // A real chat and the internet never exist here at the same time: whichever stage it is, a connection wipes it.
 let stage = "", since = null, meter = null, restartTimer;
-const setStage = (s) => { stage = s; s && s !== "leaving" ? start() : stop(); clearTimeout(restartTimer); if ($("sheet").open) $("sheet").close(); };
+const setStage = (s) => { stage = s; s && s !== "leaving" ? start() : stop(); clearTimeout(restartTimer); if ($("sheet").open) { $("sheet").close(); $("sheet").replaceChildren(); } };
 watch((changed) => {
   if (net.online) {
     if (stage === "held") { stopWorker(); choose(); toast(L("İnternet açıldı. Mesajları sildik, kapatıp yeniden seç.", "Volvió internet. Borramos los mensajes; apágalo y elige de nuevo.", "The internet came back on. We erased the messages. Turn it off and choose again.")); }
@@ -245,8 +245,7 @@ function guess(r, names, year, rounds, i, right) {
 
 function result(r, names, year, total, right) {
   const quiet = r.silence.ms / 3600e3, pct = total ? (right / total) * 100 : 0;
-  const on = new Set(), word = METRICS.length + 2;
-  r.rounds.forEach((m, i) => on.size < 5 && on.add(i));
+  const word = METRICS.length + 2;
   let first = true;
   go(() => {
     const date = (t) => new Date(t).toLocaleDateString(L("tr-TR", "es-ES", "en-GB"), { day: "numeric", month: "short", year: "numeric" });
@@ -259,19 +258,13 @@ function result(r, names, year, total, right) {
     const line = total ? L(`${total} tahminden ${right} doğru. ${pct >= 80 ? "Birbirinizi ezberlemişsiniz." : pct >= 50 ? "Fena değil, ama şaşırdın." : "Hangi ilişkiyi anlatıyordun?"}`, `${right} de ${total} aciertos. ${pct >= 80 ? "Se conocen de memoria." : pct >= 50 ? "Nada mal, con sorpresas." : "¿De qué relación hablabas?"}`, `${right} right out of ${total} guesses. ${pct >= 80 ? L("", "", "You know each other by heart.") : pct >= 50 ? L("", "", "Not bad, but there were surprises.") : L("", "", "Which relationship were you describing?")}`) : L("Her konuda berabere kaldınız.", "Empate en todo.", "You tied on everything.");
     const title = year ? L(`${year} WhatsApp Karnesi`, `Boletín WhatsApp ${year}`, `${year} WhatsApp Report Card`) : L("WhatsApp Karnesi", "Boletín WhatsApp", "WhatsApp Report Card");
     const from = first ? 0 : undefined; first = false;
-    const share = () => shareCard({ title: recap(year), tag: title, names, big: num(r.total), overlap: 0.45, grade: L("mesaj yazdık", "mensajes", "messages written"), line, ask: L("Sizinki ne diyor?", "¿Y el suyo?", "What does yours say?"), bg: BG.chat, rows: facts.filter((f) => on.has(f.id)).map((f) => [f.k, f.v]) });
+    const share = () => cardSheet({ title: recap(year), tag: title, names, big: num(r.total), overlap: 0.45, grade: L("mesaj yazdık", "mensajes", "messages written"), line, ask: L("Sizinki ne diyor?", "¿Y el suyo?", "What does yours say?"), bg: BG.chat }, facts.map((f) => [f.k, f.v]), facts.flatMap((f, i) => (f.id === word ? [] : [i])).slice(0, 4), () => {}); // the top word comes from the messages, so it is never picked for them
     saveCard = share;
     return [
       venn(num(r.total), 0.45, from), who(...names),
       h("div", { className: "center" }, h("h1", {}, L("mesaj yazdınız", "mensajes", "messages between you")), h("p", {}, line)),
       h("ul", { className: "list" }, facts.map((f) => h("li", {}, h("span", { className: "row" }, f.k, h("b", {}, f.v)), h("span", { className: "small" }, f.d)))),
       r.from && mute(L(`${date(r.from)} ile ${date(r.to)} arasında, konuştuğunuz ${num(r.days)} gün sayıldı. WhatsApp uzun sohbetlerin eski kısmını dosyaya koymayabilir.`, `Entre ${date(r.from)} y ${date(r.to)}, ${num(r.days)} días con mensajes. WhatsApp puede omitir la parte antigua de chats largos.`, `We counted ${num(r.days)} days with messages between ${date(r.from)} and ${date(r.to)}. WhatsApp may leave out the older part of long chats.`), true),
-      h("fieldset", {}, h("legend", {}, L("Kartta ne görünsün?", "¿Qué mostrar en la tarjeta?", "What should the card show?")), facts.map((f) => h("label", { className: "check" },
-        h("input", { type: "checkbox", checked: on.has(f.id), onchange: (e) => {
-          if (!e.target.checked) return on.delete(f.id);
-          if (on.size >= 5) { e.target.checked = false; return toast(L("Karta en fazla 5 satır sığıyor", "Caben 5 filas como máximo", "The card fits up to 5 rows")); }
-          on.add(f.id);
-        } }), `${f.k}: ${f.v}`))),
       stack(btn(L("Kartı paylaş", "Compartir tarjeta", "Share the card"), share, "main"),
         r.proof ? btn(L("Bitirdim, sonucu sil", "Terminé, borrar resultado", "I'm done, delete the result"), done, "ghost") : btn(L("Sonucu sil", "Borrar resultado", "Delete the result"), () => { intro(); toast(L("Silindi", "Borrado", "Deleted")); }, "ghost")),
       r.proof && evidence(r.proof),

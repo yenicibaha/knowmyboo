@@ -62,7 +62,7 @@ const guessed = { phone: droid ? "android" : "iphone", tablet: droid ? "androidt
 const likely = pad || (droid && !/Mobile/.test(agent)) ? "tablet" : /iPhone|Mobile/.test(agent) ? "phone" : "computer";
 export let device = likely;
 export const devicePicker = (done) => h("div", { className: "devices", role: "group", ariaLabel: L("Hangi cihazdasın?", "¿Qué dispositivo usas?", "Which device are you using?") }, Object.entries(DEVICES).map(([id, d]) =>
-  h("button", { type: "button", className: id === likely ? "likely" : "", onclick: () => { device = id; done(); } }, svg("svg", { viewBox: "0 0 64 64", "aria-hidden": "true" }, ...d.icon()), h("span", {}, d.name(), h("small", {}, d.kinds())))));
+  h("button", { type: "button", onclick: () => { device = id; done(); } }, svg("svg", { viewBox: "0 0 64 64", "aria-hidden": "true" }, ...d.icon()), h("span", {}, d.name(), h("small", {}, d.kinds())))));
 
 export const stepTitles = () => [L("Dosyayı WhatsApp'tan al", "Saca el archivo de WhatsApp", "Get the file from WhatsApp"), L("İnterneti kapat!", "¡Apaga internet!", "Turn off the internet!"), L("Dosyayı seç, sonucu gör", "Elige el archivo y mira el resultado", "Choose the file and see the result")];
 export const stepBar = (n) => h("div", { className: "stepbar" }, h("p", {}, L(`Adım ${n} / 3`, `Paso ${n} de 3`, `Step ${n} of 3`)), h("div", { ariaHidden: "true" }, [1, 2, 3].map((i) => h("i", { className: i <= n ? "on" : "" }))));

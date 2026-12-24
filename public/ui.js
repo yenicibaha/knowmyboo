@@ -1,11 +1,11 @@
 // Shared interface helpers for both pages. No network calls in this file.
-import { drawCard } from "./card.js";
+import { THEMES, drawCard } from "./card.js";
 import { swapped } from "./colors.js";
 import * as music from "./music.js";
 
 export const $ = (id) => document.getElementById(id);
 const app = $("app"), toastEl = $("toast"), sheet = $("sheet");
-export const BG = { karne: "#ffd84d", duel: "#bdeeea", newyear: "#ffe0b8", daily: "#bfebcf", love: "#ffc3d3", travel: "#b5e1ff", future: "#dccfff", custom: "#e9e4f5", chat: "#d9f26e" };
+export const BG = { karne: "#ffd84d", awards: "#eadfae", duel: "#bdeeea", newyear: "#ffe0b8", daily: "#bfebcf", love: "#ffc3d3", travel: "#b5e1ff", future: "#dccfff", custom: "#e9e4f5", chat: "#d9f26e" };
 
 export const LANGS = { tr: "Türkçe", en: "English", es: "Español", zh: "中文", hi: "हिन्दी", ar: "العربية", fr: "Français", bn: "বাংলা", pt: "Português", ru: "Русский", ur: "اردو" };
 const BUILT_IN = ["tr", "en", "es"], RTL = ["ar", "ur"];
@@ -110,10 +110,10 @@ export function progress(f) { const i = h("i"); i.style.width = `${Math.max(3, f
 const GLYPHS = {
   karne: [[18, 20, 13], [46, 44, 13]], daily: [[22, 32, 17], [42, 32, 17]], love: [[26, 32, 21], [38, 32, 21]],
   travel: [[13, 50, 9], [42, 24, 18]], future: [[17, 47, 11], [40, 27, 22]], chat: [[20, 26, 15], [43, 38, 18]],
-  duel: [[17, 32, 14], [47, 32, 14]], newyear: [[32, 20, 12], [32, 42, 17]], custom: [[22, 40, 14], [40, 40, 14]],
+  awards: [[22, 43, 16], [42, 43, 16]], duel: [[17, 32, 14], [47, 32, 14]], newyear: [[32, 20, 12], [32, 42, 17]], custom: [[22, 40, 14], [40, 40, 14]],
 };
 export function glyph(id) {
-  const [[x, y, r], [X, Y, R]] = GLYPHS[id], extra = { karne: "M46 11 18 53", travel: "M17 40C20 30 24 26 28 25", custom: "M31 26 V8 M22 17 H40", newyear: "M32 6 V3 M46 12 L49 9 M18 12 L15 9" }[id];
+  const [[x, y, r], [X, Y, R]] = GLYPHS[id], extra = { karne: "M46 11 18 53", travel: "M17 40C20 30 24 26 28 25", custom: "M31 26 V8 M22 17 H40", awards: "M21 21 18 7 27 13 32 4 37 13 46 7 43 21Z", newyear: "M32 6 V3 M46 12 L49 9 M18 12 L15 9" }[id];
   return svg("svg", { viewBox: "0 0 64 64", class: "glyph", "aria-hidden": "true" },
     ...(id === "chat" ? [svg("path", { d: "M7 32 5 47 20 40Z", fill: "#ff4b3a" }), svg("path", { d: "M58 46 61 61 44 55Z", fill: "#3d5afe" })] : []),
     svg("circle", { cx: x, cy: y, r, fill: "#ff4b3a" }), svg("circle", { cx: X, cy: Y, r: R, fill: "#3d5afe", class: "blend" }),
@@ -131,22 +131,29 @@ export async function sendLink(text, url) {
 }
 export const recap = (year) => (year ? L(`${year} İlişki Özetimiz`, `Nuestro resumen ${year}`, `Our ${year} Relationship Recap`) : L("İlişki Özetimiz", "Nuestro resumen", "Our Relationship Recap"));
 const paint = (card) => drawCard({ ...card, swap: swapped(...card.names), tiktok: "TikTok: @knowmyboo", host: location.host.replace(/^(?=[^.]+\.com$)/, "www.") });
-// The card with a live preview. The person picks which rows go on it; rows are [question, answer] pairs.
+const themeNames = () => ({ mode: L("Mod rengi", "Color del modo", "Mode colour"), night: L("Gece", "Noche", "Night"), snow: L("Yılbaşı", "Año nuevo", "New Year"), sunset: L("Gün batımı", "Atardecer", "Sunset"), pink: L("Pembe", "Rosa", "Pink"), cream: L("Krem", "Crema", "Cream") });
+let theme = "mode";
+// The card with a live preview. The person picks the theme and which rows go on it; rows are [question, answer] pairs.
 export function cardSheet(card, options, picked, shared) {
   const MAX = 4, on = new Set(picked), view = h("div", { className: "cardview" }); let canvas;
   const boxes = options.map(([k, v], i) => h("label", { className: "check" }, h("input", { type: "checkbox", checked: on.has(i), onchange: (e) => { e.target.checked ? on.add(i) : on.delete(i); draw(); } }), h("span", {}, k, h("small", {}, v))));
   const draw = () => {
-    canvas = paint({ ...card, rows: options.filter((_, i) => on.has(i)) }); canvas.role = "img"; canvas.ariaLabel = `${card.title}: ${card.big}`; view.replaceChildren(canvas);
+    canvas = paint({ ...card, theme, rows: options.filter((_, i) => on.has(i)) }); canvas.role = "img"; canvas.ariaLabel = `${card.title}: ${card.big}`; view.replaceChildren(canvas);
     boxes.forEach((b, i) => (b.firstChild.disabled = on.size >= MAX && !on.has(i)));
+    themes.forEach(([id, b]) => (b.ariaPressed = String(id === theme)));
   };
+  const themes = Object.entries(themeNames()).map(([id, name]) => {
+    const { bg = [card.bg] } = THEMES[id], dot = h("i", { ariaHidden: "true" }); dot.style.background = `linear-gradient(${bg[0]},${bg.at(-1)})`;
+    return [id, h("button", { type: "button", onclick: () => { theme = id; draw(); } }, dot, name)];
+  });
   draw();
   sheet.replaceChildren(h("h3", {}, L("Kartınız hazır", "Su tarjeta está lista", "Your card is ready")), view,
+    h("div", { className: "themes", role: "group", ariaLabel: L("Kart teması", "Tema de la tarjeta", "Card theme") }, themes.map(([, b]) => b)),
     stack(btn(L("Paylaş", "Compartir", "Share"), () => { sheet.close(); shared(); shareCanvas(canvas); }, "main")),
     options.length > 0 && h("fieldset", { className: "pick" }, h("legend", {}, L("Karta hangi cevaplar girsin?", "¿Qué respuestas van en la tarjeta?", "Which answers go on the card?")), h("p", { className: "small" }, L("En fazla 4 tane seç.", "Elige hasta 4.", "Pick up to 4.")), boxes),
     stack(btn(L("Kapat", "Cerrar", "Close"), () => sheet.close(), "ghost")));
   sheet.showModal(); sheet.scrollTop = 0;
 }
-export const shareCard = (card) => shareCanvas(paint(card));
 async function shareCanvas(canvas) {
   const blob = await new Promise((ok) => canvas.toBlob(ok, "image/png"));
   const file = new File([blob], "know-my-boo.png", { type: "image/png" });
@@ -194,6 +201,7 @@ $("music").onclick = () => {
     btn(music.playing ? L("Müziği kapat", "Apagar música", "Turn off music") : L("Sessiz devam et", "Seguir sin música", "Continue in silence"), () => choose(null))));
   sheet.showModal();
 };
+sheet.onclose = () => { if (!sheet.open) sheet.replaceChildren(); };
 sheet.onclick = (e) => { if (e.target === sheet) sheet.close(); };
 // Not a top-level await: some Safari versions run importing modules too early with it.
 if (first !== lang) {
