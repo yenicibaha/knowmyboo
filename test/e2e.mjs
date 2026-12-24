@@ -90,7 +90,7 @@ const tests = {
   },
   async "WhatsApp: self-test blocks everything, file never leaves, wipe on exit"() {
     const p = await b.page(); await p.open(base + "/whatsapp"); await snap(p, "wa");
-    assert.match(await p.js("return T()"), /Bu sayfada 0 çerez var/); assert.match(await p.js("return T()"), /Mesajların bu cihazdan çıkmaz/); assert.doesNotMatch(await p.js("return T()"), /Göndermeyi dene/); await snap(p, "wa-proof");
+    assert.match(await p.js("return T()"), /Bu sayfada 0 çerez var/); assert.match(await p.js("return T()"), /Mesajların bu cihazdan çıkmaz, çünkü[^]*www\.knowmyboo\.com/); assert.doesNotMatch(await p.js("return T()"), /Göndermeyi dene/); await snap(p, "wa-proof");
     // The page claims messages never leave the device: every way out must be refused by the browser itself.
     assert.equal(await p.js(`const seen=run=>new Promise(ok=>{const f=()=>ok('blocked');document.addEventListener('securitypolicyviolation',f,{once:true});setTimeout(()=>{document.removeEventListener('securitypolicyviolation',f);ok('open')},600);try{const r=run();r?.catch?.(()=>{})}catch{f()}});
       const out=[];for(const run of [()=>fetch('/health?test'),()=>navigator.sendBeacon('/health?test'),()=>{new Image().src='/og.png?test'},()=>new WebSocket('wss://'+location.host+'/')])out.push(await seen(run));return out.join()`), "blocked,blocked,blocked,blocked");
@@ -137,7 +137,7 @@ const tests = {
     await p.js("await U(()=>T().includes('300 mesaj'));K('yılını say');await U(()=>{const b=document.querySelector('.duo button,.main');if(!document.querySelector('fieldset'))b?.click();return document.querySelector('fieldset')})");
     const tries = () => p.js("return parseInt(document.querySelector('.proof b').innerText)"), one = await tries(); assert.ok(one >= 1);
     await p.js("await W(12500)"); assert.equal(await p.js("return document.getElementById('sheet').open"), false); assert.ok((await tries()) > one, "the counter keeps counting");
-    await p.js("await U(()=>document.getElementById('sheet').open,4000)"); assert.match(await p.js("return document.getElementById('sheet').innerText"), /Sistem yeniden başlatıldı\s+Şimdi sekmeyi kapatın/); await snap(p, "mac-restart");
+    await p.js("await U(()=>document.getElementById('sheet').open,4000)"); assert.match(await p.js("return document.getElementById('sheet').innerText"), /Sekmeyi kapat\. Tekrar[^]*www\.knowmyboo\.com[^]*:\)/); await snap(p, "mac-restart");
     await p.js("K('Kartı kaydet');await U(()=>window.shared?.files?.[0].size>10000)"); assert.equal(await p.js("return document.getElementById('sheet').open"), false);
     // No event tells the page that the internet is back, so the next try has to notice.
     await net(true); await p.js("await U(()=>T().includes('Ana sayfa açılıyor'),4000)"); assert.doesNotMatch(await p.js("return T()"), /Ece|300/); await new Promise((r) => setTimeout(r, 2800)); assert.match(await p.js("return T()"), /^Sohbetin silindi/); return p;

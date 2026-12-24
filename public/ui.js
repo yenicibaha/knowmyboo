@@ -127,7 +127,7 @@ export async function sendLink(text, url) {
   catch { prompt(L("Linki kopyala:", "Copia el enlace:", "Copy the link:"), url); }
 }
 export async function shareCard(card) {
-  const blob = await drawCard({ ...card, host: location.host });
+  const blob = await drawCard({ ...card, host: location.host.replace(/^(?=[^.]+\.com$)/, "www.") });
   const file = new File([blob], "yuzde-kac-biz.png", { type: "image/png" });
   if (navigator.canShare?.({ files: [file] })) {
     try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === "AbortError") return; }

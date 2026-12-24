@@ -1,6 +1,6 @@
 # Yüzde Kaç Biz? Tanıtım metinleri
 
-Site adresi: **knowmyboo.com**. Videoların sonunda da bu adres yazıyor, çünkü küçük TikTok hesaplarında profil bağlantısı tıklanmıyor.
+Site adresi: **www.knowmyboo.com**. Videoların sonunda da bu adres yazıyor, çünkü küçük TikTok hesaplarında profil bağlantısı tıklanmıyor.
 
 ## Tek cümle
 Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz tek bir yüzde olarak çıkıyor.
@@ -11,13 +11,13 @@ Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz
 **Biyografi:**
 > Aynı sorular, iki telefon, tek yüzde.
 > 2026 karneniz kaç gelecek?
-> 👉 knowmyboo.com
+> 👉 www.knowmyboo.com
 
 ## Hazır videolar
 
 ### 1. `videolar/1-kim-trip-atti.mp4`
 > Bu yıl en çok kim trip attı? İkiniz de aynı ismi söylüyorsanız sorun yok.
-> 2026 karneniz: knowmyboo.com
+> 2026 karneniz: www.knowmyboo.com
 >
 > #sevgili #çift #yılbaşı #2026
 
@@ -25,7 +25,7 @@ Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz
 
 ### 2. `videolar/2-mesajlar-soylesin.mp4`
 > Önce tahmin ediyorsun, sonra sohbetiniz doğrusunu söylüyor. Dosya telefonundan çıkmıyor: sayım yalnızca internet kapalıyken yapılıyor.
-> İkiniz de istiyorsanız deneyin: knowmyboo.com/whatsapp
+> İkiniz de istiyorsanız deneyin: www.knowmyboo.com/whatsapp
 >
 > #sevgili #whatsapp #çift
 
@@ -33,7 +33,7 @@ Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz
 
 ### 3. `videolar/3-ayni-anda-soyleyin.mp4`
 > Sevgilinin yanına geç, sesi aç, üç soruya aynı anda cevap verin. Kaç tane tuttu?
-> Kalan sorular: knowmyboo.com
+> Kalan sorular: www.knowmyboo.com
 >
 > #sevgili #çiftoyunu #yılbaşı
 
@@ -41,15 +41,15 @@ Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz
 
 ### 4. `videolar/4-beni-taniyor-musun.mp4`
 > Önce kendi cevabını ver, sonra onun ne diyeceğini tahmin et. Kim kimi daha iyi tanıyor?
-> Oyunu kurarken “Tahmin turu”nu işaretleyin: knowmyboo.com
+> Oyunu kurarken “Tahmin turu”nu işaretleyin: www.knowmyboo.com
 >
 > #sevgili #çift #çiftoyunu
 
 **Sabit yorum:** Sevgilin seni 10 soruda kaç bilir? Oynamadan önce tahminini yaz.
 
 ### 5. `videolar/5-mesajlarimi-goruyor-mu.mp4`
-> “Mesajlarımı görüyor musunuz?” Hayır. Sayfadaki düğmeye bas, tarayıcının engellediğini gör.
-> Partnerinin haberi olmadan deneme. knowmyboo.com/whatsapp
+> “Mesajlarımı görüyor musunuz?” Hayır. Dosyan internet kapalıyken, yalnızca senin tarayıcında okunuyor.
+> Partnerinin haberi olmadan deneme. www.knowmyboo.com/whatsapp
 >
 > #sevgili #whatsapp #gizlilik
 
@@ -57,7 +57,7 @@ Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz
 
 ### 6. `videolar/6-yilbasi-masasi.mp4` (31 Aralık)
 > Bu gece masada bunu açın. Soru gelince herkes parmağıyla göstersin.
-> Devamı: knowmyboo.com
+> Devamı: www.knowmyboo.com
 >
 > #yılbaşı #yılbaşıoyunu #2027
 
@@ -65,7 +65,7 @@ Aynı soruları ayrı ayrı cevaplıyorsunuz, ne kadar aynı düşündüğünüz
 
 ### 7. `videolar/7-tanitim.mp4` (profile sabitle)
 > Yüzde Kaç Biz? Aynı soruları ayrı ayrı cevaplıyorsunuz, tek bir yüzde çıkıyor. Ücretsiz, üyelik yok.
-> knowmyboo.com
+> www.knowmyboo.com
 >
 > #sevgili #çift #çiftoyunu
 
@@ -79,7 +79,7 @@ Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu 
 
 ### 9. `videolar/9-tamam.mp4`
 > “Tamam, tamam demek.” Peki sonundaki nokta?
-> Sizde bu yıl kim önde? knowmyboo.com
+> Sizde bu yıl kim önde? www.knowmyboo.com
 > Sesler yapay zekâ ile üretildi.
 >
 > #sevgili #çift #tamam #yılbaşı
@@ -88,7 +88,7 @@ Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu 
 
 ### 10. `videolar/10-gece-yarisi.mp4` (31 Aralık)
 > Yeni yıla 2 dakika kala “5 dakikaya hazırım” diyen kişi sizde kim?
-> 2026 karneniz: knowmyboo.com
+> 2026 karneniz: www.knowmyboo.com
 > Sesler yapay zekâ ile üretildi.
 >
 > #yılbaşı #sevgili #2027 #çift
@@ -97,7 +97,7 @@ Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu 
 
 ### 11. `videolar/11-2027-kararlari.mp4` (1 Ocak)
 > 2027 kararımız dört dakika dayandı. Sizinki?
-> Önce 2026 karnenizi çıkarın: knowmyboo.com
+> Önce 2026 karnenizi çıkarın: www.knowmyboo.com
 > Sesler yapay zekâ ile üretildi.
 >
 > #2027 #yeniyılkararları #sevgili #çift
@@ -106,7 +106,7 @@ Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu 
 
 ### 12. `videolar/12-hediye.mp4`
 > “Hediye alma, gerek yok” cümlesinin gerçek anlamını bilen var mı?
-> “Tahmin turu”nu işaretle, partnerin ne derdi bul: knowmyboo.com
+> “Tahmin turu”nu işaretle, partnerin ne derdi bul: www.knowmyboo.com
 > Sesler yapay zekâ ile üretildi.
 >
 > #yılbaşıhediyesi #sevgili #çift
@@ -115,7 +115,7 @@ Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu 
 
 ### 13. `videolar/13-nasil-yapilir.mp4` (WhatsApp sorularına cevap)
 > WhatsApp karnesi 3 adımda: sohbeti dışa aktar, medyasız kaydet, sözleşmeyi birlikte onaylayıp interneti kapatın ve dosyayı seçin.
-> knowmyboo.com/whatsapp
+> www.knowmyboo.com/whatsapp
 > Sesler yapay zekâ ile üretildi.
 >
 > #whatsapp #sevgili #nasılyapılır
@@ -124,7 +124,7 @@ Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu 
 
 ### 14. `videolar/14-parmak-indir.mp4`
 > Sevgilinin yanında aç, sesi aç, birer elinizi kaldırın. Beş maddede kaç parmağın kaldı?
-> Az kalan bulaşıkları yıkar. Devamı: knowmyboo.com
+> Az kalan bulaşıkları yıkar. Devamı: www.knowmyboo.com
 > Sesler yapay zekâ ile üretildi.
 >
 > #parmakindirme #sevgili #çift #çiftoyunu
@@ -133,7 +133,7 @@ Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu 
 
 ### 15. `videolar/15-cift-odulleri.mp4`
 > 2026 Çift Ödülleri sahiplerini buldu. Yılın en uzun “5 dakika”sı sizde kime gider? Etiketle.
-> Kendi karneniz: knowmyboo.com
+> Kendi karneniz: www.knowmyboo.com
 > Sesler yapay zekâ ile üretildi.
 >
 > #2026 #sevgili #çift #yılbaşı
@@ -142,7 +142,7 @@ Ece ile Mert'in konuştuğu yeni videolar. Sesler yapay zekâ ile üretildi, bu 
 
 ### 16. `videolar/16-bunu-ona-gonder.mp4`
 > Bunu ona gönder, tek kelime yazma. Cevabı buraya yaz.
-> Kalan 9 soru: knowmyboo.com
+> Kalan 9 soru: www.knowmyboo.com
 >
 > #sevgili #çift #ilişki
 
@@ -184,13 +184,13 @@ Bunlar gerçek bir çiftle çekilmeli; en çok işe yarayacak içerik muhtemelen
 
 ## Çift hesaplarına mesaj
 **Ücretsiz deneme:**
-> Merhaba [AD], [HESABINDAN GERÇEKTEN İZLEDİĞİN BİR VİDEO] videonuzu izledim. Çiftlerin aynı soruları ayrı ayrı cevaplayıp yüzdelerini gördüğü ücretsiz bir oyun yaptım: knowmyboo.com. Yaklaşık 3 dakika sürüyor. Deneyip ne düşündüğünüzü yazar mısınız? Paylaşmanız şart değil.
+> Merhaba [AD], [HESABINDAN GERÇEKTEN İZLEDİĞİN BİR VİDEO] videonuzu izledim. Çiftlerin aynı soruları ayrı ayrı cevaplayıp yüzdelerini gördüğü ücretsiz bir oyun yaptım: www.knowmyboo.com. Yaklaşık 3 dakika sürüyor. Deneyip ne düşündüğünüzü yazar mısınız? Paylaşmanız şart değil.
 
 **Ücretli iş birliği:**
-> Merhaba [AD], çiftler için bir oyun yaptım: knowmyboo.com. 28-31 Aralık arasında bir video için iş birliği yapmak isterim. Senaryo dayatmıyorum, oynarken verdiğiniz gerçek tepki yeterli. Video reklam olarak etiketlenecek. Fiyatınızı ve uygun gününüzü yazar mısınız?
+> Merhaba [AD], çiftler için bir oyun yaptım: www.knowmyboo.com. 28-31 Aralık arasında bir video için iş birliği yapmak isterim. Senaryo dayatmıyorum, oynarken verdiğiniz gerçek tepki yeterli. Video reklam olarak etiketlenecek. Fiyatınızı ve uygun gününüzü yazar mısınız?
 
 ## Arkadaşlara WhatsApp mesajı
-> Çiftler için bir oyun yaptım, 10 soruda yılınızın karnesini çıkarıyor. Dener misiniz? Takıldığınız bir yer olursa ekran görüntüsü atın 🙏 knowmyboo.com
+> Çiftler için bir oyun yaptım, 10 soruda yılınızın karnesini çıkarıyor. Dener misiniz? Takıldığınız bir yer olursa ekran görüntüsü atın 🙏 www.knowmyboo.com
 
 ## Basın bülteni
 **Çiftlerin 2026 karnesini çıkaran Türkçe oyun yayında**
@@ -203,7 +203,7 @@ Oyunda 2026 Karnesi dahil sekiz mod var; birinde soruları çift kendisi yazıyo
 
 "[BURAYA KENDİ CÜMLEN: oyunu neden yaptın?]" diyor oyunu geliştiren [AD SOYAD].
 
-**Adres:** knowmyboo.com
+**Adres:** www.knowmyboo.com
 **İletişim:** [E-POSTA]
 **Görseller:** `gorseller/` ve `ekranlar/` klasörleri
 

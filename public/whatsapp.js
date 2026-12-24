@@ -71,19 +71,16 @@ function evidence(p) {
       row(L("Mesajlar", "Mensajes", "Messages"), L("bellekten silindi", "borrados de la memoria", "erased from memory"), true)),
     h("p", { className: "small" }, L("İlk satır hâlâ sayıyor. Bize inanma, kendin dene: yeni bir sekmede herhangi bir site aç. Açılmıyorsa bu sayfa da hiçbir şey gönderemez.", "La primera línea sigue contando. No nos creas, compruébalo: abre cualquier sitio en otra pestaña. Si no carga, esta página tampoco puede enviar nada.", "The first line is still counting. Don't take our word for it: open any site in a new tab. If it doesn't load, this page can't send anything either.")));
 }
-// Fifteen seconds after a real result, tell people what happened to their chat and ask them to close the tab.
-// The reader that saw the messages was terminated with the result; an empty one that never saw them takes its place.
+// Fifteen seconds after a real result, say how to leave and how to come back.
 function restart() {
   if (stage !== "result") return;
   if (document.hidden || $("sheet").open) { restartTimer = setTimeout(restart, 1000); return; }
   afterTap(() => {
     if (stage !== "result") return;
-    const fresh = spares.some((x) => x.ready), close = () => $("sheet").close();
+    const close = () => $("sheet").close(), newYear = [0, 11].includes(new Date().getMonth());
     $("sheet").replaceChildren(
-      h("h3", {}, fresh ? L("Sistem yeniden başlatıldı", "El sistema se reinició", "The system has restarted") : L("Sohbet okuyucu kapatıldı", "El lector del chat se cerró", "The chat reader is closed")),
-      h("p", {}, h("strong", {}, L("Şimdi sekmeyi kapatın.", "Ahora cierren la pestaña.", "Now close this tab."))),
-      h("p", { className: "small" }, L("Sohbetinizi okuyan bölüm kapatıldı ve mesajlar bellekten silindi.", "La parte que leyó su chat se cerró y los mensajes se borraron de la memoria.", "The part that read your chat was shut down and the messages were erased from memory."), fresh && L(" Yerine boş bir bölüm geçti.", " Otra vacía ocupó su lugar.", " An empty one took its place."), L(" Ekrandaki sonuç da sekme kapanınca silinir. Kartı istiyorsanız önce kaydedin.", " El resultado se borra al cerrar la pestaña. Si quieren la tarjeta, guárdenla antes.", " The result on screen goes when the tab closes. If you want the card, save it first.")),
-      stack(btn(L("Kartı kaydet", "Guardar tarjeta", "Save the card"), () => { close(); saveCard(); }, "main"), btn(L("Sonucu sil", "Borrar resultado", "Delete the result"), done), btn(L("Sonuca dön", "Volver al resultado", "Back to the result"), close)));
+      h("h3", {}, L("Sekmeyi kapat. Tekrar kullanmak istersen interneti açıp www.knowmyboo.com adresine yine girebilirsin :)", "Cierra la pestaña. Si quieres usarlo otra vez, enciende internet y vuelve a www.knowmyboo.com :)", "Close the tab. If you want to use it again, turn the internet on and go back to www.knowmyboo.com :)"), newYear && ` ${L("Mutlu yıllar!", "¡Feliz año nuevo!", "Happy New Year!")}`),
+      stack(btn(L("Kartı kaydet", "Guardar tarjeta", "Save the card"), () => { close(); saveCard(); }, "main"), btn(L("Sonuca dön", "Volver al resultado", "Back to the result"), close)));
     $("sheet").showModal();
   });
 }
@@ -140,9 +137,10 @@ function intro() {
       stack(demo, err),
       h("div", { className: "panel" }, h("h3", {}, L("Sohbetin sende kalır", "Tu chat se queda contigo", "Your chat stays with you")),
         h("ul", { className: "safe" },
-          h("li", {}, h("strong", {}, L("Adres: ", "Dirección: ", "Address: ")), L("Adres çubuğunda knowmyboo.com yazmalı. Bağlantı şifreli.", "La barra debe decir knowmyboo.com. La conexión está cifrada.", "The address bar should say knowmyboo.com. The connection is encrypted.")),
+          h("li", {}, h("strong", {}, L("Adres: ", "Dirección: ", "Address: ")), L("Adresimiz www.knowmyboo.com. Bağlantı şifreli.", "La dirección es www.knowmyboo.com. La conexión está cifrada.", "The address is www.knowmyboo.com. The connection is encrypted.")),
           h("li", {}, h("strong", {}, L("Çerez: ", "Cookies: ", "Cookies: ")), L(`Bu sayfada ${num(cookies())} çerez var. Seni izlemiyoruz, o yüzden çerez onayı da istemiyoruz.`, `Hay ${num(cookies())} cookies en esta página. No te rastreamos, por eso no pedimos aceptarlas.`, `This page has ${num(cookies())} cookies. We don't track you, so there is no cookie banner either.`)),
-          h("li", {}, h("strong", {}, L("Mesajlar: ", "Mensajes: ", "Messages: ")), L("Mesajların bu cihazdan çıkmaz. Dosyan internet kapalıyken, yalnızca senin tarayıcında okunur. Sonuç çıkınca mesajlar bellekten silinir.", "Tus mensajes no salen de este dispositivo. El archivo se lee solo en tu navegador y sin internet. Con el resultado, los mensajes se borran de la memoria.", "Your messages never leave this device. Your file is read only in your browser, with the internet off. Once the result appears, the messages are erased from memory.")))),
+          h("li", {}, h("strong", {}, L("Mesajlar: ", "Mensajes: ", "Messages: ")), L("Mesajların bu cihazdan çıkmaz, çünkü dosyan internet kapalıyken, yalnızca senin tarayıcında okunur. İnterneti kapatmazsan dosya seçemezsin.", "Tus mensajes no salen de este dispositivo, porque el archivo se lee solo en tu navegador y sin internet. Si no apagas internet, no puedes elegir el archivo.", "Your messages never leave this device, because your file is read only in your browser while the internet is off. If you don't turn the internet off, you can't choose a file.")),
+          h("li", {}, h("strong", {}, L("Analizden sonra: ", "Después del análisis: ", "After the analysis: ")), L("Sekmeyi kapat. Tekrar girmek istediğinde interneti açıp www.knowmyboo.com adresine gir.", "Cierra la pestaña. Para volver, enciende internet y entra en www.knowmyboo.com.", "When you have your result, close the tab. To come back, turn the internet on and go to www.knowmyboo.com."), " ", L("Ha bu arada, analiz çıkınca interneti açsan bile mesajlar kaydedilmez ve işlenmez.", "Ah, y aunque enciendas internet después del resultado, los mensajes no se guardan ni se procesan.", "Oh, and even if you turn the internet on after the result appears, your messages are not saved or processed.")))),
       mute(L("WhatsApp veya Meta ile bağlantımız yok.", "No tenemos relación con WhatsApp ni Meta.", "We have no connection with WhatsApp or Meta."), true),
     ];
   }, { mode: "chat" });
