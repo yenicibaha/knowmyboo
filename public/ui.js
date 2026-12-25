@@ -7,7 +7,7 @@ export const $ = (id) => document.getElementById(id);
 const app = $("app"), toastEl = $("toast"), sheet = $("sheet");
 export const BG = { karne: "#ffd84d", awards: "#eadfae", duel: "#bdeeea", newyear: "#ffe0b8", daily: "#bfebcf", love: "#ffc3d3", travel: "#b5e1ff", future: "#dccfff", custom: "#e9e4f5", chat: "#d9f26e" };
 
-export const LANGS = { tr: "Türkçe", en: "English", es: "Español", zh: "中文", hi: "हिन्दी", ar: "العربية", fr: "Français", bn: "বাংলা", pt: "Português", ru: "Русский", ur: "اردو" };
+export const LANGS = { tr: "Türkçe", en: "English", es: "Español", zh: "中文", hi: "हिन्दी", ar: "العربية", fr: "Français", bn: "বাংলা", pt: "Português", ru: "Русский", ur: "اردو", id: "Bahasa Indonesia" };
 const BUILT_IN = ["tr", "en", "es"], RTL = ["ar", "ur"];
 // Many people in Turkey keep their phone in English, so the time zone counts too.
 function firstLanguage() {

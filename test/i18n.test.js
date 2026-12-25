@@ -36,7 +36,7 @@ test("every English text on the site exists in all other languages", () => {
       else if (/^\[/.test(en)) for (const [s] of en.matchAll(/"(?:[^"\\]|\\.)*"/g)) need.add(JSON.parse(s));
     }
   }
-  assert.ok(need.size > 850 && Object.keys(dicts).length === 8);
+  assert.ok(need.size > 850 && Object.keys(dicts).length === 9);
   for (const [id, d] of Object.entries(dicts)) for (const s of need) if (/\p{L}/u.test(s.replace(/\{\w\}/g, ""))) assert.ok(d[s]?.trim(), `${id}: ${s}`);
 });
 
@@ -52,13 +52,14 @@ test("WhatsApp files in the added languages: dates, own digits, half days, media
   const at = (m) => { const d = new Date(m.t); return [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes()].join(); };
   for (const [name, row, time] of [
     ["fr", "12/03/2026 à 14:05 - Ana: bonjour", "2026,3,12,14,5"], ["ru", "12.03.2026, 14:05 - Ana: привет", "2026,3,12,14,5"],
+    ["id", "12/03/26 14.05 - Ana: halo", "2026,3,12,14,5"], ["id iPhone", "[12/03/26 14.05.11] Ana: halo", "2026,3,12,14,5"],
     ["zh", "2026/3/12 下午2:05 - Ana: 你好", "2026,3,12,14,5"], ["zh iPhone", "[2026/3/12 上午9:05:11] Ana: 你好", "2026,3,12,9,5"],
     ["ar", "١٢‏/٣‏/٢٠٢٦، ٢:٠٥ م - Ana: مرحبا", "2026,3,12,14,5"], ["ur", "۱۲/۳/۲۰۲۶، ۲:۰۵ PM - Ana: سلام", "2026,3,12,14,5"],
     ["hi", "१२/३/२०२६, २:०५ pm - Ana: नमस्ते", "2026,3,12,14,5"], ["bn", "১২/৩/২০২৬, ২:০৫ PM - Ana: হ্যালো", "2026,3,12,14,5"],
   ]) { const [m] = chat([row]); assert.equal(m && `${m.name} ${at(m)} ${m.kind}`, `Ana ${time} text`, name); }
   const kind = (body) => chat([`12.03.2026, 14:05 - Ana: ${body}`])[0]?.kind;
-  for (const s of ["<Médias omis>", "<Mídia oculta>", "<Без медиафайлов>", "<省略多媒体文件>", "<تم استبعاد الوسائط>"]) assert.equal(kind(s), "media", s);
-  for (const s of ["Ce message a été supprimé", "Mensagem apagada", "Данное сообщение удалено", "此消息已删除", "تم حذف هذه الرسالة"]) assert.equal(kind(s), "deleted", s);
+  for (const s of ["<Médias omis>", "<Mídia oculta>", "<Без медиафайлов>", "<省略多媒体文件>", "<Media tidak disertakan>", "<تم استبعاد الوسائط>"]) assert.equal(kind(s), "media", s);
+  for (const s of ["Ce message a été supprimé", "Mensagem apagada", "Данное сообщение удалено", "此消息已删除", "Pesan ini dihapus", "Anda menghapus pesan ini", "تم حذف هذه الرسالة"]) assert.equal(kind(s), "deleted", s);
   assert.equal(kind("<3"), "text");
 });
 
@@ -66,6 +67,7 @@ test("sulking, sorry, love and laughter are recognised in the added languages", 
   for (const [trip, sorry, love, laugh] of [
     ["随便。", "对不起", "爱你", "哈哈哈"], ["ठीक है।", "माफ़ करना", "मेरी जान", "हाहाहा"], ["تمام", "آسف جدًا", "حبيبي وينك", "ههههه"], ["Rien.", "désolé", "mon amour", "mdr"],
     ["ঠিক আছে।", "সরি", "ভালোবাসি", "হাহাহা"], ["tanto faz", "desculpa", "meu amor", "kkkkk"], ["Ладно.", "прости меня", "люблю тебя", "ахахах"], ["ٹھیک ہے۔", "معاف کر دو", "میری جان", "ہاہاہا"],
+    ["Terserah.", "maaf ya", "sayang kamu", "wkwkwk"], ["yaudah", "maafin aku", "sayangku", "wkwk"],
   ]) {
     const all = chat([trip, sorry, love, laugh].map((s, i) => `12.03.2026, 14:0${i} - Ana: ${s}`)), r = analyze(all, ["Ana", "Bob"]);
     assert.deepEqual(["trip", "sorry", "love", "laugh"].map((id) => r.rounds.find((x) => x.id === id)?.v[0]), [1, 1, 1, 1], trip);

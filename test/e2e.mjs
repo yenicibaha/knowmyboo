@@ -191,15 +191,15 @@ const tests = {
     const [en, tr] = [await p.js("return [...document.querySelectorAll('main h2,main li')].length+' '+document.documentElement.lang+' '+document.body.innerText"), await (await p.open(base + "/gizlilik"), p.js("return [...document.querySelectorAll('main h2,main li')].length"))];
     assert.equal(parseInt(en), tr, "both privacy pages must have the same points"); assert.match(en, /^\d+ en [\s\S]*Privacy and use/); assert.doesNotMatch(en, /__|undefined/); return p;
   },
-  async "eight more languages: every screen translated, fits 320 px, right-to-left, offline switch"() {
-    const pages = await Promise.all(["zh", "hi", "ar", "fr", "bn", "pt", "ru", "ur"].map(async (id) => {
+  async "nine more languages: every screen translated, fits 320 px, right-to-left, offline switch"() {
+    const pages = await Promise.all(["zh", "hi", "ar", "fr", "bn", "pt", "ru", "ur", "id"].map(async (id) => {
       const d = (await import(`../public/i18n/${id}.js`)).default, p = await b.page({ lang: id, width: 320, height: 700 }), k = (en) => `K(${JSON.stringify(d[en])});`;
       const clean = async (at) => {
         const [left, over, texts] = await p.js("const w=document.createTreeWalker(document.querySelector('#app'),4),t=[];while(w.nextNode())t.push(w.currentNode.data);return [document.documentElement.dir,document.documentElement.scrollWidth>innerWidth||[...document.querySelectorAll('main *')].some(e=>{const r=e.getBoundingClientRect();return !e.closest('svg,.venn,.sr')&&r.width&&(r.left<-1||r.right>innerWidth+1)}),t]");
         assert.equal(left, ["ar", "ur"].includes(id) ? "rtl" : "ltr"); assert.ok(!over, `${id} ${at} overflows`);
-        for (const t of texts.filter((x) => x !== "Know My BOO!")) { assert.ok(!(Object.hasOwn(d, t) && d[t] !== t), `${id} ${at}: not translated: ${t}`); assert.doesNotMatch(t, /undefined|\{\w\}|[ğış]/, `${id} ${at}: ${t}`); if (!["fr", "pt"].includes(id)) assert.doesNotMatch(t, /[a-z]{3,} [a-z]{2,} [a-z]{2,}/i, `${id} ${at}: ${t}`); }
+        for (const t of texts.filter((x) => x !== "Know My BOO!")) { assert.ok(!(Object.hasOwn(d, t) && d[t] !== t), `${id} ${at}: not translated: ${t}`); assert.doesNotMatch(t, /undefined|\{\w\}|[ğış]/, `${id} ${at}: ${t}`); if (!["fr", "pt", "id"].includes(id)) assert.doesNotMatch(t, /[a-z]{3,} [a-z]{2,} [a-z]{2,}/i, `${id} ${at}: ${t}`); }
       };
-      await p.open(base); await clean("home"); await snap(p, `${id}-home`); await p.js("document.getElementById('lang').click()"); assert.equal(await p.js("return document.querySelectorAll('.langs button').length"), 11); await snap(p, `${id}-menu`); await p.js("document.getElementById('sheet').close()");
+      await p.open(base); await clean("home"); await snap(p, `${id}-home`); await p.js("document.getElementById('lang').click()"); assert.equal(await p.js("return document.querySelectorAll('.langs button').length"), 12); await snap(p, `${id}-menu`); await p.js("document.getElementById('sheet').close()");
       for (const m of ["Report Card 2026", "2026 Report Card", "Daily Life", "Future and Money"].filter((x) => d[x])) {
         await p.open(base); await p.js(k(m)); await clean(m); await p.js("const g=document.querySelector('.check input');if(!g.checked)g.click();" + k("Take turns on one phone") + "['Ann','Bob'].forEach((v,i)=>{const e=document.querySelectorAll('main input[type=text]')[i];e.value=v;e.dispatchEvent(new Event('input'))});" + k("Start")); await clean(m + " question");
       }

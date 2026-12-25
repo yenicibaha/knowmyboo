@@ -1,6 +1,6 @@
 # Know My BOO!
 
-**How alike do you think?** A quiz for two that runs in the browser: answer the same questions on two phones and get one percentage. Eleven languages, no sign-up, no database and no npm dependencies.
+**How alike do you think?** A quiz for two that runs in the browser: answer the same questions on two phones and get one percentage. Twelve languages, no sign-up, no database and no npm dependencies.
 
 [Live demo](https://knowmyboo.com) · [Security notes](SECURITY.md)
 
@@ -26,7 +26,7 @@ node test/e2e.mjs  # every flow in a real browser
 ## Layout
 
 - `public/content.js`: modes, questions and dares as `[Turkish, Spanish, English]` texts
-- `public/i18n/<code>.js`: the other eight languages, keyed by the English text and loaded only when chosen. A changed English text needs the same key in each file; `test/i18n.test.js` lists what is missing
+- `public/i18n/<code>.js`: the other nine languages, keyed by the English text and loaded only when chosen. A changed English text needs the same key in each file; `test/i18n.test.js` lists what is missing
 - `public/core.js`: game state, draws, links, scoring
 - `public/app.js`, `ui.js`, `card.js`, `music.js`: interface, share card, generated music
 - `public/live.js`, `server/rooms.js`: live rooms, see SECURITY.md
