@@ -1,10 +1,10 @@
-# Know My BOO!
+<p align="center"><img src="docs/cover.png" alt="Know My BOO!: two phones, one percentage and an offline WhatsApp report"></p>
 
-**How alike do you think?** A quiz for two that runs in the browser: answer the same questions on two phones and get one percentage. Twelve languages, no sign-up, no database and no npm dependencies.
+<p align="center"><b>How alike do you think?</b></p>
 
-[Live demo](https://knowmyboo.com) · [Security notes](SECURITY.md)
+<p align="center"><a href="https://knowmyboo.com">Play</a> · <a href="#highlights">Highlights</a> · <a href="#run-it">Run it</a> · <a href="#layout">Layout</a> · <a href="SECURITY.md">Security notes</a></p>
 
-![Know My BOO!](public/og.png)
+A quiz for two that runs in the browser: answer the same questions on two phones and get one percentage. Twelve languages, no sign-up, no database and no npm dependencies.
 
 ## Highlights
 
